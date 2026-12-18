@@ -28,6 +28,7 @@ var _salve_cooldown: float = 0.0
 var _dash_timer: float = 0.0
 var _dash_cooldown: float = 0.0
 var _dash_dir: Vector2 = Vector2.DOWN
+var _sneaking: bool = false
 
 var _invuln_timer: float = 0.0
 var _shelter_timer: float = 0.0
@@ -394,13 +395,16 @@ func _handle_movement(delta: float) -> void:
 	var dir := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	var sprinting := Input.is_action_pressed("sprint") and dir.length_squared() > 0.01 and GameManager.hunger > 5.0
 	var speed := SPRINT_SPEED if sprinting else BASE_SPEED
+	var sneaking := false
 	if world!=null:
 		var ranch = world.ranch
 		speed *= ranch.mount_speed()
 		if ranch.web>0:
 			speed *= 0.6
-		if Input.is_key_pressed(KEY_C):
+		if Input.is_key_pressed(KEY_C) and ranch.riding=="":
+			sneaking = true
 			speed *= 0.42
+	_sneaking = sneaking
 	if _charging_tool:
 		speed *= 0.45
 
@@ -1158,6 +1162,10 @@ func _update_interaction_hint() -> void:
 				EventBus.interaction_prompt_changed.emit("[右键 / E] 开关木栅栏门")
 				return
 
+	var r_hint: String = world.ranch.context_hint()
+	if not r_hint.is_empty() and world.ranch.riding=="":
+		EventBus.interaction_prompt_changed.emit(r_hint)
+		return
 	var slot = GameManager.get_selected_item()
 	if slot != null:
 		var idef := ItemDB.get_item(String(slot["id"]))
@@ -1171,6 +1179,12 @@ func _update_interaction_hint() -> void:
 		elif String(slot["id"]) == "herb_salve":
 			EventBus.interaction_prompt_changed.emit("[右键 / E] 使用草药回血膏 (+35 HP)")
 			return
+	if not r_hint.is_empty():
+		EventBus.interaction_prompt_changed.emit(r_hint)
+		return
+	if _sneaking:
+		EventBus.interaction_prompt_changed.emit("潜行慢走中（降低野生动物警戒范围）   靠近按 [F] 互动")
+		return
 	EventBus.interaction_prompt_changed.emit("")
 
 # ==================== 四方向纸娃娃 + 手持物品 + 蓄力/洒水器覆盖网格渲染 ====================
@@ -1204,6 +1218,9 @@ func _draw() -> void:
 		var frame := int(Time.get_ticks_msec()/155)%2 if farm.flying or Input.get_vector("move_left","move_right","move_up","move_down")!=Vector2.ZERO else 0
 		draw_texture_rect(ArtDB.animals[farm.ride_id()+str(frame)],Rect2(-34,-47,68,53),false)
 		draw_set_transform(Vector2.ZERO)
+	elif _sneaking:
+		origin.y += 2.0
+		draw_arc(Vector2(0, 0), 11.0, 0.0, TAU, 16, Color(0.62, 0.94, 0.72, 0.45), 1.4)
 	var outfit := GameManager.equipment.duplicate()
 	for part in outfit:
 		if outfit[part]!=null:

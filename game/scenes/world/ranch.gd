@@ -13,6 +13,7 @@ var serial := 0
 var last_day := 0
 var last_weather := ""
 var bash_delay := 0.0
+var plow_delay := 0.0
 var riding := ""
 var bound := ""
 var flying := false
@@ -47,7 +48,13 @@ func reset(world, state: Dictionary) -> void:
 	height = 0.0
 	timer = 0.0
 	bash_delay = 0.0
+	plow_delay = 0.0
 	poison = 0.0
+	var legacy_dung := {"bird_dung":"manure","goose_dung":"manure","sheep_dung":"manure","rabbit_dung":"manure","pig_dung":"cow_dung"}
+	for y in yards.values():
+		for s in y.get("goods", []):
+			if legacy_dung.has(s.get("id","")):
+				s.id = legacy_dung[s.id]
 	web = 0.0
 	rice.clear()
 	marked.clear()
@@ -80,21 +87,77 @@ func can_remove(key: String) -> bool:
 	if not yards.has(key):
 		return true
 	var y: Dictionary = yards[key]
-	if occupancy(key)>0 or not y.goods.is_empty() or y.feed>0 or y.bait or y.rot>0:
+	if occupancy(key)>0 or not y.goods.is_empty() or y.feed>=1.0 or y.bait or y.rot>0:
 		return say("还有动物或物资，请清空后再拆除。")
 	yards.erase(key)
 	return true
 
-func nearby(key: String, id: String) -> String:
-	var best := ""
-	var limit := 10.01
+func nearby_all(key: String, id: String) -> Array[String]:
+	var matches: Array[String] = []
+	var origin := tile(key)
 	for other in yards:
-		if yards[other].id==id:
-			var d := tile(key).distance_to(tile(other))
-			if d<limit:
-				best = other
-				limit = d
-	return best
+		if yards[other].id==id and origin.distance_to(tile(other))<10.01:
+			matches.append(other)
+	matches.sort_custom(func(a: String, b: String): return origin.distance_to(tile(a)) < origin.distance_to(tile(b)))
+	return matches
+
+func nearby(key: String, id: String) -> String:
+	var all := nearby_all(key, id)
+	return "" if all.is_empty() else all[0]
+
+func effective_id(a: Dictionary) -> String:
+	var c: Dictionary = ItemDB.animals[a.id]
+	return c.tame_to if c.tame_to!="" else a.id
+
+func find_other_home(uid: String) -> String:
+	if not herd.has(uid):
+		return ""
+	var a: Dictionary = herd[uid]
+	var target := effective_id(a)
+	for k in yards:
+		if k!=a.home and space(k, target):
+			return k
+	return ""
+
+func relocate(uid: String, target_key: String = "") -> bool:
+	if not herd.has(uid):
+		return false
+	var a: Dictionary = herd[uid]
+	var dest := target_key if target_key!="" else find_other_home(uid)
+	if dest=="" or dest==a.home or not space(dest, effective_id(a)):
+		return say("没有可用的空闲同类住处。")
+	a.home = dest
+	remove_view(uid)
+	say("已将"+ItemDB.animals[a.id].name+"迁至 "+dest+"。")
+	return true
+
+func dismiss(uid: String) -> bool:
+	if not herd.has(uid):
+		return false
+	var a: Dictionary = herd[uid]
+	for s in a.get("bag", []):
+		if s!=null:
+			return say("请先清空坐骑驮包再放生。")
+	if uid==riding:
+		stop_ride()
+	var refunded := false
+	if a.get("saddle", false):
+		store_good(a.home, a.id+"_saddle")
+		refunded = true
+	if String(a.get("gear", ""))!="":
+		store_good(a.home, a.gear)
+		refunded = true
+	var label: String = ItemDB.animals[a.id].name
+	herd.erase(uid)
+	remove_view(uid)
+	if bound==uid:
+		bound = ""
+		for other in herd.values():
+			if ItemDB.animals[other.id].category=="mount" and other.state=="DOMESTICATED":
+				bound = other.uid
+				break
+	say("已放生"+label+("，鞍具配件已存回原住处。" if refunded else "。"))
+	return true
 
 func occupancy(key: String) -> int:
 	var count := 0
@@ -158,9 +221,13 @@ func deposit(key: String, qty: int) -> bool:
 	var y: Dictionary = yards[key]
 	if qty<0:
 		var n := floori(y.feed)
+		if n<=0:
+			if y.feed>0.0:
+				say("仅剩 %.1f 份散草留在槽内，不阻碍拆舍。"%y.feed)
+			return false
 		y.feed -= n-GameManager.add_item("fiber",n)
-		if y.feed==0.5:
-			y.feed = 0.0
+		if y.feed>0.0 and y.feed<1.0:
+			say("已取回整份干草，余下 %.1f 份散草保留在槽内。"%y.feed)
 		return true
 	var count := mini(qty,GameManager.count_item("fiber"))
 	if count<=0 or not GameManager.remove_item("fiber",count):
@@ -170,15 +237,14 @@ func deposit(key: String, qty: int) -> bool:
 
 func feed(a: Dictionary, id: String) -> bool:
 	var c: Dictionary = ItemDB.animals[a.id]
+	if a.injury>0:
+		return say("动物正在休养，请使用止血绷带治疗或等待自然恢复。")
 	if a.egg or a.treat!="" or not id in c.preferred:
 		return say("请选未喂过的动物和它喜欢的食物。")
 	if not GameManager.remove_item(id,1):
 		return say("缺少"+ItemDB.get_item_name(id))
-	if a.injury>0 and c.category=="mount":
-		recover(a)
-	else:
-		a.treat = id
-		a.energy = minf(100.0,a.energy+40.0)
+	a.treat = id
+	a.energy = minf(100.0,a.energy+40.0)
 	return true
 
 func recover(a: Dictionary) -> void:
@@ -186,18 +252,26 @@ func recover(a: Dictionary) -> void:
 	a.injury = 0
 	a.energy = 100.0
 
-func store_good(key: String, id: String, qty := 1, quality := 0) -> void:
+func store_good(key: String, id: String, qty := 1, quality := 0, age := 0.0) -> void:
 	var goods: Array = yards[key].goods
+	var band := GameManager.fresh_band(age)
 	for s in goods:
-		if s.id==id and s.quality==quality:
+		if s.id==id and int(s.get("quality",0))==quality and GameManager.fresh_band(float(s.get("age",0.0)))==band:
+			GameManager.merge_stack_age(s, qty, age)
 			s.count += qty
 			return
-	goods.append({"id":id,"count":qty,"quality":quality})
+	var entry := {"id":id,"count":qty,"quality":quality}
+	if age>0.001:
+		entry["age"] = snappedf(age, 0.01)
+	goods.append(entry)
 
 func collect(key: String) -> void:
 	var goods: Array = yards[key].goods
 	for s in goods.duplicate():
-		s.count = GameManager.add_item(s.id,int(s.count),{"quality":s.quality})
+		var meta := {"quality":int(s.get("quality",0))}
+		if float(s.get("age",0.0))>0.001:
+			meta["age"] = float(s.age)
+		s.count = GameManager.add_item(s.id,int(s.count),meta)
 		if s.count<=0:
 			goods.erase(s)
 	if not goods.is_empty():
@@ -219,24 +293,37 @@ func release(uid: String, choice: String) -> void:
 	remove_view(uid)
 
 func eat(a: Dictionary, c: Dictionary, graze: bool) -> bool:
-	if a.treat!="" or a.egg:
+	if a.egg:
+		return true
+	if a.state=="TAMING":
+		return a.treat!=""
+	if a.treat!="":
 		return true
 	if c.category!="stock":
-		return a.state=="DOMESTICATED" and a.age>=3
+		return a.age>=3
 	if graze:
 		return true
 	var y: Dictionary = yards[a.home]
-	var feeder := nearby(a.home,"trough")
-	var silo := nearby(feeder,"silo") if feeder!="" else ""
+	var silos: Array[String] = []
+	for feeder in nearby_all(a.home,"trough"):
+		for s in nearby_all(feeder,"silo"):
+			if not silos.has(s):
+				silos.append(s)
 	var available: float = y.feed
-	if silo!="":
-		available += yards[silo].feed
+	for s in silos:
+		available += yards[s].feed
 	if available<c.feed:
 		return false
-	var local := minf(y.feed,c.feed)
+	var need: float = c.feed
+	var local := minf(y.feed,need)
 	y.feed -= local
-	if local<c.feed:
-		yards[silo].feed -= c.feed-local
+	need -= local
+	for s in silos:
+		if need<=0.0001:
+			break
+		var take := minf(yards[s].feed,need)
+		yards[s].feed -= take
+		need -= take
 	return true
 
 func daily(day: int) -> void:
@@ -245,16 +332,19 @@ func daily(day: int) -> void:
 		var season := TimeManager.season_on(last_day)
 		var grazing := last_weather=="sunny" and season!="winter"
 		last_day += 1
+		age_containers()
 		for key in yards:
 			var yard: Dictionary = yards[key]
 			if yard.bait:
 				store_good(key,"live_bunny")
 				yard.bait = false
 			if yard.rot>0:
-				store_good(key,"spoiled",yard.rot)
+				var rot_out := nearby(key,"collector")
+				store_good(key if rot_out=="" else rot_out,"spoiled",yard.rot)
 				yard.rot = 0
 			if yard.id=="hive" and season!="winter" and (last_day-int(yard.built))%2==0:
-				store_good(key,"honey")
+				var honey_out := nearby(key,"collector")
+				store_good(key if honey_out=="" else honey_out,"honey")
 		for uid in herd.keys():
 			var a: Dictionary = herd[uid]
 			var c: Dictionary = ItemDB.animals[a.id]
@@ -262,10 +352,9 @@ func daily(day: int) -> void:
 				c = ItemDB.animals[c.tame_to]
 			var y: Dictionary = yards[a.home]
 			if a.injury>0:
-				if c.category!="mount":
-					a.injury -= 1
-					if a.injury<=0:
-						recover(a)
+				a.injury -= 1
+				if a.injury<=0:
+					recover(a)
 				continue
 			var pasture: bool = grazing and y.pasture
 			a.fed = eat(a,c,pasture)
@@ -311,7 +400,6 @@ func daily(day: int) -> void:
 			var chance := 0.25 if a.id=="bunny" else (0.10 if a.id=="pig" else 0.05)
 			if y.auto and randf()<chance and space(a.home,a.id):
 				admit(a.home,a.id,0,true)
-		age_containers()
 	last_weather = TimeManager.weather
 
 func paddy_bonus(t: Vector2i) -> bool:
@@ -347,10 +435,38 @@ func age_food(slots: Array, amount: float) -> void:
 		if s.age>=12:
 			slots[i] = {"id":"spoiled","count":s.count}
 
+func cat_preservation_rate(at: Vector2i) -> float:
+	for a in herd.values():
+		if a.id=="cat" and a.state=="DOMESTICATED" and tile(a.home).distance_to(at)<=8:
+			return 0.75
+	return 1.0
+
+func age_goods(goods: Array, amount: float) -> void:
+	age_food(goods, amount)
+	var merged: Array = []
+	for s in goods:
+		if s==null:
+			continue
+		var placed := false
+		for m in merged:
+			if m.id==s.id and int(m.get("quality",0))==int(s.get("quality",0)) and GameManager.fresh_band(float(m.get("age",0.0)))==GameManager.fresh_band(float(s.get("age",0.0))):
+				GameManager.merge_stack_age(m, int(s.count), float(s.get("age",0.0)))
+				m.count += int(s.count)
+				placed = true
+				break
+		if not placed:
+			merged.append(s)
+	goods.clear()
+	goods.append_array(merged)
+
 func age_containers() -> void:
 	for a in herd.values():
 		if a.id=="ox" or a.id=="horse":
 			age_food(a.bag,0.5 if a.gear=="icebag" else 1.0)
+	for key in yards:
+		var y: Dictionary = yards[key]
+		if not y.goods.is_empty():
+			age_goods(y.goods, cat_preservation_rate(tile(key)))
 	for ck in w.chunks:
 		var chunk: Dictionary = w.chunks[ck]
 		for sk in chunk.structures:
@@ -358,12 +474,12 @@ func age_containers() -> void:
 			if box.id!="chest":
 				continue
 			var at := tile(ck)*16+tile(sk)
-			var rate := 1.0
-			for a in herd.values():
-				if a.id=="cat" and a.state=="DOMESTICATED" and tile(a.home).distance_to(at)<=8:
-					rate = 0.75
-			age_food(box.get("inventory",[]),rate)
+			age_food(box.get("inventory",[]),cat_preservation_rate(at))
 			chunk.dirty = true
+	for sk in w.interior_data.get("structures",{}):
+		var box: Dictionary = w.interior_data.structures[sk]
+		if box.id=="chest":
+			age_food(box.get("inventory",[]),0.5)
 
 func command(a: Dictionary, mode: String) -> void:
 	if a.state!="DOMESTICATED" or a.injury>0 or a.id=="cat" or w.in_interior:
@@ -447,11 +563,11 @@ func injure(a: Dictionary, damage: int) -> void:
 	a.hp = maxi(0,int(a.hp)-damage)
 	if a.hp<=0:
 		a.mode = "home"
-		a.injury = 2
+		a.injury = 3 if ItemDB.animals[a.id].category=="mount" else 2
 		if a.uid==riding:
 			stop_ride()
 			w.player.global_position = w.safe_standing_position(w.player.global_position)
-		say(ItemDB.animals[a.id].name+"需要休养，可用绷带恢复。")
+		say(ItemDB.animals[a.id].name+"需要休养 %d 天，也可用绷带立即恢复。"%a.injury)
 
 func closest_mob():
 	var target = null
@@ -475,6 +591,36 @@ func roster_page() -> String:
 		if ItemDB.animals[a.id].home in ["kennel","stable"]:
 			return "team"
 	return "guide" if herd.is_empty() else "stock"
+
+func context_hint() -> String:
+	if w==null or w.in_interior:
+		return ""
+	if riding!="":
+		if flying:
+			return "巡风巨隼   耐力 %d%%    [R] 在空地降落"%herd[riding].energy
+		var rid := ride_id()
+		if rid=="ox":
+			var plow_tip := "[按住T] 翻耕3格   " if herd[riding].gear=="plow" else ""
+			return "草原驮牛   "+plow_tip+"[Shift] 冲刺撞击   [R] 下骑   [V] 驮包"
+		if rid=="horse":
+			return "疾风骏马   [Shift] 疾驰   [R] 下骑   [V] 驮包"
+	for k in nests:
+		if close_to(k,2.5) and int(nests[k].day)<=TimeManager.day:
+			return "[F] 拾取鸟巢：%s"%ItemDB.get_item_name(nests[k].id)
+	var m = closest_mob()
+	if m!=null:
+		var id: String = m.creature_id
+		var cfg: Dictionary = ItemDB.animals[id]
+		if id=="bee" and not m.looted:
+			return "[F] 采摘野蜜（会激怒周围蜂群）"
+		if id=="wild_rabbit":
+			return "[F] 捕兔提示（草原放活捕笼诱捕）   [按住C] 潜行靠近"
+		if id=="oak_boar" and m.cub and GameManager.count_item("lead")==0:
+			return "[F] 抱走野猪幼崽（注意母猪反击）   [按住C] 潜行靠近"
+		if id in ["oak_boar","wild_goat","bison","dog","horse","badger","cat"]:
+			var rope_tip := "需套绳+" if id in ["oak_boar","wild_goat"] else "偏好："
+			return "[F] 驯养%s（%s%s）   [按住C] 潜行靠近"%[cfg.name,rope_tip,KitchenRules.names(cfg.preferred)]
+	return ""
 
 func forage() -> void:
 	if w.in_interior or flying:
@@ -578,6 +724,7 @@ func _process(delta: float) -> void:
 			w.player.global_position = w.safe_standing_position(w.player.global_position)
 			say("巨隼体力耗尽，已在附近空地降落。")
 	bash_delay = maxf(0,bash_delay-delta)
+	plow_delay = maxf(0,plow_delay-delta)
 	timer -= delta
 	if timer>0:
 		return
@@ -612,13 +759,22 @@ func _process(delta: float) -> void:
 					mob.take_damage(ItemDB.animals.ox.power,step.normalized())
 					bash_delay = 1
 					break
-		if ox.gear=="plow" and Input.is_key_pressed(KEY_T):
-			var center: Vector2i = w.world_to_tile(w.player.global_position)
-			var side := Vector2i.RIGHT if absf(w.player.facing.y)>0.5 else Vector2i.DOWN
-			for i in range(-1,2):
-				var t := center+side*i
-				if w.get_tile_type(t.x,t.y) in ["grass","savanna_grass","forest_floor"]:
-					w.till_tile(t.x,t.y,true)
+		if ox.gear=="plow" and plow_delay<=0 and Input.is_key_pressed(KEY_T):
+			if GameManager.hunger<=5.0:
+				say("饱食度不足，无法继续驱使驮牛翻耕。")
+				plow_delay = 1.0
+			else:
+				var center: Vector2i = w.world_to_tile(w.player.global_position)
+				var side := Vector2i.RIGHT if absf(w.player.facing.y)>0.5 else Vector2i.DOWN
+				var tilled := 0
+				for i in range(-1,2):
+					var t := center+side*i
+					if w.get_tile_type(t.x,t.y) in ["grass","savanna_grass","forest_floor"]:
+						if w.till_tile(t.x,t.y,true):
+							tilled += 1
+				if tilled>0:
+					GameManager.modify_stats(0.0, -0.4 * float(tilled))
+					plow_delay = 0.45
 	scan -= 0.25
 	if scan<=0:
 		scan = 3.0

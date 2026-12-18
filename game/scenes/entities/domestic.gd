@@ -10,6 +10,8 @@ var walking := false
 var mirror := false
 var state := "ROAM_GRAZE"
 var phase := 0.0
+var fetch_target: Node2D = null
+var carrying := false
 
 func setup(owner_farm, pet: Dictionary, start: Vector2) -> void:
 	farm = owner_farm
@@ -49,47 +51,58 @@ func _process(delta: float) -> void:
 				if farm.w.get_tile_type(p.x,p.y)=="water":
 					aim = farm.w.tile_to_world_center(p)
 					break
+	if data.mode!="follow" or data.injury>0:
+		fetch_target = null
+		carrying = false
 	if data.mode=="stay":
 		aim = target
 	if data.mode=="follow":
 		aim = target+Vector2(-24,15)
-		if global_position.distance_to(target)>285:
-			global_position = target
+		if global_position.distance_to(target)>320:
+			global_position = target+Vector2(-18,-28 if data.id=="owl" else 12)
+			fetch_target = null
+			carrying = false
 	if state=="SLEEP":
 		aim = target
-	if data.id=="owl" and data.mode=="follow":
-		global_position = target+Vector2(-15,-32)
-		aim = global_position
+	var owl_follow: bool = data.id=="owl" and data.mode=="follow"
+	if owl_follow:
+		aim = target+Vector2(-18.0+cos(phase*1.5)*7.0,-32.0+sin(phase*2.4)*4.5)
 	if data.state=="DOMESTICATED" and data.injury==0 and (helper or data.id=="goose"):
 		assist()
 	var step := aim-global_position
-	walking = step.length()>7
-	if walking:
+	walking = step.length()>7 or owl_follow
+	if owl_follow and fetch_target==null and step.length()<72.0:
+		if absf(step.x)>1.5:
+			mirror = step.x<0
+		global_position = global_position.lerp(aim,minf(1.0,delta*6.5))
+	elif step.length()>5.0:
 		mirror = step.x<0
-		var speed := 158.0 if helper else 27.0
+		var speed := (215.0 if fetch_target!=null or owl_follow else 158.0) if helper else 27.0
 		var dest := global_position.move_toward(aim,speed*delta)
 		var t: Vector2i = farm.w.world_to_tile(dest)
 		if data.id=="owl" or farm.w.is_circle_walkable(dest,5) or (data.id=="duck" and farm.w.get_tile_type(t.x,t.y)=="water"):
 			global_position = dest
 		else:
+			if fetch_target!=null and not carrying:
+				fetch_target = null
 			aim = global_position
+	if carrying and is_instance_valid(fetch_target) and not fetch_target.is_queued_for_deletion():
+		fetch_target.global_position = global_position+Vector2(0,-4 if data.id=="dog" else 10)
 	queue_redraw()
+
+func _can_fetch_drop(drop: Node2D, owl: bool) -> bool:
+	if not is_instance_valid(drop) or drop.is_queued_for_deletion() or drop._age<0.35:
+		return false
+	if not owl and not (drop.item_id.ends_with("hide") or drop.item_id.ends_with("meat") or drop.item_id in ["pork","beef","venison","mutton","poultry","fur"]):
+		return false
+	var d_player := drop.global_position.distance_to(target)
+	return d_player<192.0 and d_player>22.0
 
 func assist() -> void:
 	if data.id in ["cat","badger"]:
 		return
 	var owl: bool = data.id=="owl"
-	if data.id=="dog" or owl:
-		if data.mode=="follow" and cooldown<=0:
-			for drop in get_tree().get_nodes_in_group("pasture_pickups"):
-				if not is_instance_valid(drop) or drop.is_queued_for_deletion() or drop._age<0.35:
-					continue
-				if not owl and not (drop.item_id.ends_with("hide") or drop.item_id.ends_with("meat") or drop.item_id in ["pork","beef","venison","mutton","poultry","fur"]):
-					continue
-				if drop.global_position.distance_to(target)<192 and drop.global_position.distance_to(target)>20:
-					drop.global_position = target
-					cooldown = 0.45
-					break
+	var busy_combat := false
 	for mob in get_tree().get_nodes_in_group("creatures"):
 		if not mob.visible or mob.is_queued_for_deletion() or mob.global_position.distance_to(target)>340:
 			continue
@@ -103,6 +116,9 @@ func assist() -> void:
 		if data.id=="dog":
 			var hunt: bool = data.mode=="follow" and mob.creature_id in ["deer","wild_rabbit"]
 			if hostile or hunt:
+				busy_combat = true
+				fetch_target = null
+				carrying = false
 				aim = mob.global_position
 				var d := global_position.distance_to(aim)
 				if hunt and d<85:
@@ -110,7 +126,34 @@ func assist() -> void:
 				if d<36 and cooldown<=0 and hostile:
 					mob.take_damage(12,global_position.direction_to(aim))
 					cooldown = 1.1
-				return
+				break
+	if (data.id=="dog" or owl) and data.mode=="follow" and not busy_combat:
+		if fetch_target!=null and (not is_instance_valid(fetch_target) or fetch_target.is_queued_for_deletion() or fetch_target.global_position.distance_to(target)>260.0):
+			fetch_target = null
+			carrying = false
+		if fetch_target==null and cooldown<=0:
+			var best: Node2D = null
+			var best_d := 9999.0
+			for drop in get_tree().get_nodes_in_group("pasture_pickups"):
+				if _can_fetch_drop(drop,owl):
+					var d := global_position.distance_to(drop.global_position)
+					if d<best_d:
+						best_d = d
+						best = drop
+			fetch_target = best
+			carrying = false
+		if fetch_target!=null:
+			if not carrying:
+				aim = fetch_target.global_position
+				if global_position.distance_to(fetch_target.global_position)<=20.0:
+					carrying = true
+			if carrying:
+				aim = target
+				if global_position.distance_to(target)<=28.0:
+					fetch_target.global_position = target
+					fetch_target = null
+					carrying = false
+					cooldown = 0.35
 
 func _draw() -> void:
 	var scale_by := 0.6 if data.age<3 else 1.0

@@ -109,7 +109,7 @@ func wild_step(dt: float) -> void:
 		state = "return"
 		_provoked = false
 		step = global_position.direction_to(home_pos)
-	elif timid and (dist<cfg.alert*32*(0.42 if Input.is_key_pressed(KEY_C) else 1.0) or _provoked or burrow>=0):
+	elif timid and (dist<cfg.alert*32*(0.42 if (Input.is_key_pressed(KEY_C) and farm.riding=="") else 1.0) or _provoked or burrow>=0):
 		state = "flee"
 		step = -aim
 		_provoked = false

@@ -102,6 +102,7 @@ func run() -> void:
 	farm.collect("96,93")
 	check(gm.count_item("egg")==4 and gm.count_item("duck_egg")==2 and gm.count_item("goose_egg")==1,"egg cycles")
 	check(gm.count_item("cow_dung")==8 and gm.count_item("milk")==4,"cow cycles")
+	check(gm.count_item("manure")>=12,"consolidated manure output")
 	check(gm.count_item("duck_down")==1 and gm.count_item("goose_down")==1,"down cycles")
 	world.till_tile(97,96)
 	check(world.fertilize(97,96,"wet_dung") and world.get_fertility(97,96)==62 and world.get_tile_type(97,96)=="tilled_wet","wet manure")
@@ -177,17 +178,71 @@ func run() -> void:
 	world.ysort_root.add_child(goat)
 	goat.setup("wild_goat",world.player.global_position+Vector2(24,0))
 	gm.add_item("lead")
-	gm.add_item("lettuce")
+	gm.add_item("lettuce",4)
 	key(KEY_F)
 	check(farm.herd.has("a12") and farm.herd.a12.state=="TAMING","capture goat")
-	farm.yards["95,95"].feed=30
-	next_day(3)
+	# Day 1 already has initial treat; next day advances to 1/3
+	next_day(1)
+	check(farm.herd.a12.progress==1 and farm.herd.a12.state=="TAMING","taming day 1")
+	# Without manual feeding, sunny pasture must NOT advance taming for free
+	farm.yards["96,93"].pasture = true
+	next_day(1)
+	check(farm.herd.a12.progress==1,"missed taming feed pauses even on sunny pasture")
+	# Feeding preferred food completes taming over remaining 2 days
+	for i in 2:
+		check(farm.feed(farm.herd.a12,"lettuce"),"taming feed %d"%i)
+		next_day(1)
 	check(farm.herd.has("a12") and farm.herd.a12.id=="goat","goat domesticated")
-	var box = [{"id":"egg","count":2},{"id":"honey","count":1}]
+	# Test multi-silo fallback (nearest silo empty, second silo within 10 tiles has feed)
+	check(world.place_structure(94,95,"silo"),"second silo")
+	farm.yards["95,95"].feed = 0.0
+	farm.yards["94,95"].feed = 20.0
+	farm.yards["96,93"].pasture = false
+	var cow_clock_before: int = farm.herd.a4.clock
+	next_day(1)
+	check(farm.herd.a4.clock==cow_clock_before+1 and farm.yards["94,95"].feed<20.0,"multi-silo fallback")
+	# Test relocate & dismiss (with mount gear refund) and dismantle after emptying
+	horse = farm.herd.a9
+	falcon = farm.herd.a11
+	check(world.place_structure(101,94,"stable"),"second stable")
+	check(farm.relocate(horse.uid,"101,94") and horse.home=="101,94","relocate mount")
+	check(farm.dismiss(horse.uid) and not farm.herd.has(horse.uid),"dismiss mount")
+	check(farm.yards["101,94"].goods.any(func(s): return s.id=="horse_saddle"),"dismiss refunds saddle")
+	farm.collect("101,94")
+	check(world.dismantle_structure(101,94),"dismantle emptied stable")
+	# Test mount injury cannot be bypassed by food, heals with bandage or 3 days rest
+	farm.injure(falcon,100)
+	check(falcon.injury==3,"mount injury 3 days")
+	gm.add_item("raw_meat",1)
+	check(not farm.feed(falcon,"raw_meat"),"injured mount rejects food bypass")
+	next_day(3)
+	check(falcon.injury==0 and falcon.hp==db.animals.falcon.hp,"mount recovers naturally")
+	# Test freshness bands merge within same tier, separate far tiers, and spoil after 12 days
+	var box = [{"id":"egg","count":2,"age":1.0},{"id":"honey","count":1}]
+	check(gm.same_stack(box[0],{"id":"egg","age":2.0,"count":1}),"same freshness tier stacks")
 	check(not gm.same_stack(box[0],{"id":"egg","age":11,"count":1}),"separate aged food")
-	for i in 12:
+	for i in 11:
 		farm.age_food(box,1.0)
 	check(box[0].id=="spoiled" and box[0].count==2 and box[1].id=="honey","preservation")
+	# Test rare eggs/live animals protected from selling and truffle price raised
+	check(not db.is_sellable("falcon_egg") and not db.is_sellable("live_bunny") and db.get_sell_price("truffle")==95,"economy & rare egg protection")
+	# Test contextual wild animal hint and dog real fetch behavior
+	var deer = load("res://scenes/entities/creature.gd").new()
+	world.ysort_root.add_child(deer)
+	deer.setup("oak_boar",world.player.global_position+Vector2(30,0))
+	check(farm.context_hint().contains("[F]"),"contextual wild animal hint")
+	deer.queue_free()
+	farm.command(farm.herd.a7,"follow")
+	farm._process(0.3)
+	var dog_view = farm.views.get("a7")
+	check(dog_view!=null,"dog follow view")
+	if dog_view!=null:
+		world.spawn_dropped_item(world.player.global_position+Vector2(90,0),"raw_meat",1,false)
+		var meat_drop = world.ysort_root.get_child(-1)
+		meat_drop._age = 0.5
+		dog_view._process(0.05)
+		check(dog_view.fetch_target==meat_drop and not dog_view.carrying,"dog runs to fetch instead of teleporting")
+		meat_drop.queue_free()
 	gm.in_game = false
 	game.queue_free()
 	await process_frame

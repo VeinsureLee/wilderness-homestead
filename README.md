@@ -15,8 +15,10 @@
 ## 目录结构
 
 - [`game/`](./game/)：Godot 4 游戏工程根目录（含 `project.godot`、GDScript 源码、Shader、JSON 数据配置表与无头回归测试套件 `tests/`）
+- [`CHANGELOG.md`](./CHANGELOG.md)：各版本更新日志（玩法新增、优化调整与 Bug 修复记录）
 - [`docs/`](./docs/)：玩法设计文档与参考手册
   - [GDD_MVP.md](./docs/GDD_MVP.md)：核心玩法架构与版本演进规格
+  - [动物与牧场手册.md](./docs/动物与牧场手册.md)：28 种动物驯养、牧场自动化与骑乘指南
   - [四季种植手册.md](./docs/四季种植手册.md)：48 种作物日历、地力与采收指南
   - [美食食谱.md](./docs/美食食谱.md)：加工设备与全料理配方速查
 - [`tools/`](./tools/)：像素美术图集生成辅助脚本（Python）
