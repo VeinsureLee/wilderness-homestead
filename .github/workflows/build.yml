@@ -1,39 +1,57 @@
-name: Build & Release Windows Game
+name: Windows x64 Build
 
 on:
   push:
     branches:
       - main
-      - master
     tags:
       - "v*"
   pull_request:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 env:
   GODOT_VERSION: "4.8-stable"
   GODOT_TEMPLATE_FOLDER: "4.8.stable"
 
 jobs:
-  test-and-build:
+  build:
     name: Headless Tests & Windows x64 Export
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      package: ${{ steps.version.outputs.package }}
 
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Read and Validate Game Version
+        id: version
+        run: |
+          version=$(sed -n 's/^config\/version="\([^"]*\)"\r*$/\1/p' game/project.godot)
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Expected a version in MAJOR.MINOR.PATCH format in game/project.godot."
+            exit 1
+          fi
+          if [[ "$GITHUB_REF_TYPE" == tag && "$GITHUB_REF_NAME" != "v$version" ]]; then
+            echo "::error::Tag $GITHUB_REF_NAME must match project version v$version."
+            exit 1
+          fi
+          echo "package=Homestead-$version-Windows-x64" >> "$GITHUB_OUTPUT"
 
       - name: Install CJK Font Support for Headless UI Checks
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends fonts-noto-cjk unzip zip
+          sudo apt-get install -y --no-install-recommends fonts-noto-cjk unzip
 
       - name: Cache Godot Engine & Export Templates
         id: cache-godot
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: |
             ~/.cache/godot-bin
@@ -50,16 +68,16 @@ jobs:
           MIRROR_BASE="https://godot-releases.nbg1.your-objectstorage.com/${GODOT_VERSION}"
 
           echo "Downloading Godot ${GODOT_VERSION} Linux x86_64..."
-          curl -fL --retry 3 "${GH_BASE}/Godot_v${GODOT_VERSION}_linux.x86_64.zip" -o /tmp/godot.zip \
-            || curl -fL --retry 3 "${MIRROR_BASE}/Godot_v${GODOT_VERSION}_linux.x86_64.zip" -o /tmp/godot.zip
+          curl -fL --retry 2 --connect-timeout 15 --max-time 180 "${GH_BASE}/Godot_v${GODOT_VERSION}_linux.x86_64.zip" -o /tmp/godot.zip \
+            || curl -fL --retry 2 --connect-timeout 15 --max-time 180 "${MIRROR_BASE}/Godot_v${GODOT_VERSION}_linux.x86_64.zip" -o /tmp/godot.zip
           unzip -o /tmp/godot.zip -d ~/.cache/godot-bin
           mv ~/.cache/godot-bin/Godot_v${GODOT_VERSION}_linux.x86_64 ~/.cache/godot-bin/godot
           chmod +x ~/.cache/godot-bin/godot
           rm -f /tmp/godot.zip
 
           echo "Downloading Windows x86_64 Release Export Template..."
-          curl -fL --retry 3 "${GH_BASE}/Godot_v${GODOT_VERSION}_export_templates.tpz" -o /tmp/templates.tpz \
-            || curl -fL --retry 3 "${MIRROR_BASE}/Godot_v${GODOT_VERSION}_export_templates.tpz" -o /tmp/templates.tpz
+          curl -fL --retry 2 --connect-timeout 15 --max-time 300 "${GH_BASE}/Godot_v${GODOT_VERSION}_export_templates.tpz" -o /tmp/templates.tpz \
+            || curl -fL --retry 2 --connect-timeout 15 --max-time 300 "${MIRROR_BASE}/Godot_v${GODOT_VERSION}_export_templates.tpz" -o /tmp/templates.tpz
           unzip -j -o /tmp/templates.tpz \
             "templates/windows_release_x86_64.exe" \
             "templates/windows_debug_x86_64.exe" \
@@ -83,12 +101,14 @@ jobs:
           godot --headless --path game --script res://tests/animal_check.gd
 
       - name: Export Windows 64-bit Standalone Package
+        env:
+          PACKAGE: ${{ steps.version.outputs.package }}
         run: |
           export PATH="$HOME/.cache/godot-bin:$PATH"
           mkdir -p dist/Homestead
 
           godot --headless --path game --export-release "Windows Desktop" ../dist/Homestead/Homestead.exe
-          test -f dist/Homestead/Homestead.exe
+          test -s dist/Homestead/Homestead.exe
 
           # Generate third-party Godot license notice
           cat << 'EOF' > /tmp/gen_notices.gd
@@ -109,6 +129,7 @@ jobs:
           	quit()
           EOF
           godot --headless --path game --script /tmp/gen_notices.gd
+          test -s dist/Homestead/Godot-Licenses.txt
 
           # Bundle player quick-start guide & manuals
           cp docs/四季种植手册.md dist/Homestead/
@@ -129,20 +150,68 @@ jobs:
           - G：四季作物图鉴  |  K：美食食谱  |  M：探索大地图与标点  |  Esc：暂停与存读档
           EOF
 
-          cd dist
-          mv Homestead 荒野小农庄
-          zip -r -9 Homestead-Windows-x64.zip 荒野小农庄
+          python3 -m zipfile -c "dist/$PACKAGE.zip" dist/Homestead
+          python3 -m zipfile -t "dist/$PACKAGE.zip"
 
       - name: Upload Playable Build Artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
-          name: Homestead-Windows-x64
-          path: dist/Homestead-Windows-x64.zip
+          name: ${{ steps.version.outputs.package }}
+          path: dist/${{ steps.version.outputs.package }}.zip
+          if-no-files-found: error
+          compression-level: 0
           retention-days: 30
 
-      - name: Publish to GitHub Releases (on v* tag)
-        if: startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@v2
+  smoke-test:
+    name: Launch Standalone Build on Windows
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v8
         with:
-          files: dist/Homestead-Windows-x64.zip
-          generate_release_notes: true
+          name: ${{ needs.build.outputs.package }}
+      - name: Extract and Launch the Game
+        env:
+          PACKAGE: ${{ needs.build.outputs.package }}
+        shell: pwsh
+        run: |
+          Expand-Archive -LiteralPath "$env:PACKAGE.zip" -DestinationPath extracted
+          $exe = (Resolve-Path -LiteralPath 'extracted/Homestead/Homestead.exe').Path
+          $workingDirectory = Split-Path -Parent $exe
+          $logFile = Join-Path $workingDirectory 'smoke.log'
+          $game = Start-Process -FilePath $exe -WorkingDirectory $workingDirectory `
+            -ArgumentList '--headless', '--quit-after', '30', '--log-file', 'smoke.log' `
+            -WindowStyle Hidden -PassThru
+          if (-not $game.WaitForExit(60000)) {
+            Stop-Process -Id $game.Id -ErrorAction SilentlyContinue
+            throw 'The extracted game did not finish its startup check.'
+          }
+          $log = Get-Content -LiteralPath $logFile
+          $log | Write-Output
+          if ($game.ExitCode -ne 0 -or $log -match '^(SCRIPT )?ERROR:') {
+            throw 'The extracted game exited with an error.'
+          }
+
+  release:
+    name: Publish Tagged Windows Release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [build, smoke-test]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: ${{ needs.build.outputs.package }}
+      - name: Publish to GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PACKAGE: ${{ needs.build.outputs.package }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "$PACKAGE.zip" --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create "$GITHUB_REF_NAME" "$PACKAGE.zip" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes
+          fi

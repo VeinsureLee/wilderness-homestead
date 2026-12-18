@@ -31,7 +31,6 @@
 
 本仓库已配置 **GitHub Actions** 自动化流水线：
 
-1. **日常提交 / Pull Request 自动构建**：
-   - 每次推送到 `main` 分支（或在仓库 **Actions** 页面手动点击 **Run workflow**），云端会自动运行全部 5 套无头回归测试，并编译生成 `Homestead-Windows-x64.zip` 免安装压缩包，可直接在当次 Action 运行页底部 **Artifacts** 下载分享。
-2. **正式发版（Releases）**：
-   - 当推送以 `v` 开头的版本标签（例如 `git tag v0.4.0 && git push origin v0.4.0`，或在 GitHub 网页直接创建新 Tag Release）时，GitHub Actions 会自动将打包好的 `Homestead-Windows-x64.zip` 挂载到仓库的 **Releases** 页面供朋友一键下载。
+1. 推送到 `main`、提交 Pull Request，或在 **Actions → Windows x64 Build** 手动运行工作流。流水线运行 6 套无头回归测试，随后导出 Windows x64 免安装包，并在 Windows 运行器上解压和验证启动。
+2. 构建成功后，从该次运行的 **Artifacts** 下载 `Homestead-0.1.0-Windows-x64`。解开 GitHub 下载的外层压缩包，再解压里面的 `Homestead-0.1.0-Windows-x64.zip`，双击 `Homestead/Homestead.exe` 即可游玩。包名随 `game/project.godot` 中的版本号更新。
+3. 正式发版时推送与工程版本一致的标签，例如 `v0.1.0`。全部检查通过后，工作流会将同一个免安装 ZIP 上传到 **Releases**。
