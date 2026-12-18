@@ -7,6 +7,7 @@ signal request_load_slot(slot: int)
 
 var mode: String = "none" # "none" | "map" | "pause"
 var _panel_holder: CenterContainer
+var _just_saved_slot: int = -1
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -34,6 +35,7 @@ func open_map() -> void:
 
 func open_pause() -> void:
 	mode = "pause"
+	_just_saved_slot = -1
 	visible = true
 	GameManager.ui_modal_open = true
 	TimeManager.paused = true
@@ -278,11 +280,16 @@ func _build_pause_panel() -> void:
 		row.add_child(info)
 
 		var slot_idx := s
+		var saved_here := (_just_saved_slot == slot_idx)
 		var save_b := Button.new()
-		save_b.text = "保存至此"
-		UIHelper.style_button(save_b)
+		save_b.text = "✓ 已保存" if saved_here else "保存至此"
+		if saved_here:
+			UIHelper.style_button(save_b, Color("#2e6b48"), Color("#3e885d"))
+		else:
+			UIHelper.style_button(save_b)
 		save_b.pressed.connect(func():
-			SaveManager.save_game(slot_idx, false)
+			if SaveManager.save_game(slot_idx, false):
+				_just_saved_slot = slot_idx
 			SfxManager.play("craft")
 			_rebuild()
 		)

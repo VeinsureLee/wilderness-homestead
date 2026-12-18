@@ -113,10 +113,14 @@ func run() -> void:
 	await region(book,"close")
 	check(shop.visible and gm.ui_modal_open,"close returns to cooking")
 	await press("制作")
-	check(gm.count_item("tomato_noodles")==1 and pot.slots.count(null)==4,"click makes meal")
+	check(pot.has("job") and gm.count_item("tomato_noodles")==0 and pot.slots.count(null)==4,"click starts background cooking")
 	key(KEY_ESCAPE)
 	await settle()
-	check(not gm.ui_modal_open and not shop.visible,"release movement after closing")
+	check(not gm.ui_modal_open and not shop.visible,"release movement while dish cooks")
+	tm.time_of_day += 40.0 / 1440.0
+	world.player._interact_with_structure(Vector2i(97,96),pot)
+	await settle()
+	check(gm.count_item("tomato_noodles")==1 and not pot.has("job") and not shop.visible,"one-press E claims finished dish directly")
 	gm.set_selected_slot(0)
 	gm.hunger = 5
 	gm.hp = 30
@@ -143,12 +147,41 @@ func run() -> void:
 	await settle()
 	key(KEY_ESCAPE)
 	tm.day += 1
-	world.player._interact_with_structure(Vector2i(97,96),bin)
+	shop.open_cookpot(bin)
 	await settle()
 	await press("领取成品")
-	check(gm.count_item("compost")==2 and not bin.has("job"),"claim finished compost")
+	check(gm.count_item("compost")==2 and not bin.has("job"),"claim finished compost from panel")
 	key(KEY_ESCAPE)
-	check(not gm.ui_modal_open,"all panels closed")
+	await settle()
+	# Verify background furnace smelting + campfire roasting + sleep confirmation cancel
+	var furnace := {"id":"stone_furnace","fuel":60.0}
+	gm.add_item("copper_ore",2)
+	shop.open_furnace(furnace)
+	await settle()
+	await press("投入烧炼")
+	check(furnace.has("job") and gm.count_item("copper_ingot")==0,"furnace starts background smelting")
+	key(KEY_ESCAPE)
+	await settle()
+	tm.time_of_day += 30.0 / 1440.0
+	world.player._interact_with_structure(Vector2i(97,96),furnace)
+	check(gm.count_item("copper_ingot")==1 and not furnace.has("job"),"one-press E claims smelted ingot")
+	var fire := {"id":"campfire","fuel":90.0}
+	gm.reset_player_state()
+	gm.add_item("raw_meat",1)
+	gm.set_selected_slot(0)
+	world.player._interact_with_structure(Vector2i(97,96),fire)
+	check(fire.has("job") and gm.count_item("raw_meat")==0 and gm.count_item("cooked_meat")==0,"campfire starts background roast")
+	tm.time_of_day += 20.0 / 1440.0
+	world.player._interact_with_structure(Vector2i(97,96),fire)
+	check(gm.count_item("cooked_meat")==1 and not fire.has("job"),"one-press E claims roasted meat")
+	tm.time_of_day = 0.80
+	var day_before: int = tm.day
+	world.player._interact_with_structure(Vector2i(97,96),{"id":"tent"})
+	await settle()
+	check(game.transition._dialog_open and gm.ui_modal_open,"sleep asks for confirmation first")
+	key(KEY_ESCAPE)
+	await settle()
+	check(not game.transition._dialog_open and tm.day==day_before and not gm.ui_modal_open,"Esc cancels sleep safely")
 	gm.in_game = false
 	game.queue_free()
 	await process_frame

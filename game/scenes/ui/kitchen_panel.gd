@@ -79,13 +79,9 @@ func _fill(recipe: Dictionary) -> void:
 	EventBus.inventory_changed.emit()
 
 func _start() -> void:
-	var r := KitchenRules.result(station,data.slots)
 	if KitchenRules.start(data):
-		message = "已开始加工，合上界面后时间继续。"
-		if station=="cookpot":
-			message = "完成 · "+ItemDB.get_item_name(r.output) if not data.has("job") else "背包已满，成品暂存锅内。"
-		else:
-			SfxManager.play("ui_click")
+		message = "已下锅炖煮！合上面板即可自由活动，做好后靠近按 E 直接端菜。" if station=="cookpot" else "已开始加工，合上面板后时间继续，完成后靠近按 E 直接领取。"
+		SfxManager.play("craft")
 		EventBus.inventory_changed.emit()
 
 func _collect() -> void:
@@ -104,8 +100,8 @@ func build(structure: Dictionary, title: Label, subtitle: Label, left: VBoxConta
 	subtitle.text = "点左侧背包投料，点槽位取回。自动补料优先用低星材料。按 K 查食谱和原料来源。"
 	if station=="compost_bin":
 		subtitle.text = "有机料可混用干草、野花、蘑菇、苹果及作物。投入 3 份可发酵，加入动物粪便或怪物骨粉可提高产量。"
-	elif station!="cookpot":
-		subtitle.text += "   合上界面后计时。"
+	else:
+		subtitle.text += "   合上面板后后台加工，完成后按 E 一键领取。"
 	_text(left,"背包  ·  领取成品后可再次投料" if data.has("job") else "背包  ·  亮色物品可以投入",15,GOLD)
 	var grid := GridContainer.new()
 	grid.columns = 8
@@ -303,7 +299,7 @@ func _recipe_card(parent: Control, recipe: Dictionary, missing: Array, fillable:
 	var title := ("家常 · " if recipe.get("family",false) else "")+String(item.name)+(" ×%d" % recipe.count if recipe.count>1 else "")
 	if int(recipe.minutes)>0:
 		title += "   ·   "+KitchenRules.duration(recipe.minutes)
-	elif item.has("hunger"):
+	if item.has("hunger"):
 		title += "    饱食 +%d   生命 +%d" % [item.hunger,item.hp]
 	_text(col,title,14,GOLD,true)
 	_text(col,KitchenRules.names(ingredients),13,PAPER,true)

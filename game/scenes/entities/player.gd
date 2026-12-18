@@ -605,6 +605,10 @@ func _trigger_respawn() -> void:
 	SfxManager.play("sleep")
 	EventBus.player_died.emit()
 	EventBus.player_respawned.emit(global_position)
+	EventBus.transition_requested.emit("respawn", {
+		"title": "力竭倒下…",
+		"detail": "已在营地/农舍旁平安醒来（未丢失任何物品，时间不变）"
+	})
 	EventBus.toast_requested.emit("你力竭倒下了，已在营地/农舍旁醒来（未丢失任何物品，时间不变）。", Color("#80deea"))
 
 # ==================== 左键动作与右键交互 ====================
@@ -694,13 +698,37 @@ func _perform_primary_action(mpos: Vector2 = get_global_mouse_position()) -> voi
 			"aim":facing, "mouse":mpos, "remaining":duration*0.35,
 			"interior":world.in_interior, "origin":global_position}
 		return
-	_action_cooldown = 0.38
-	if world.harvest_or_pick(target_tile.x, target_tile.y):
-		motion.play("pick",facing,0.30)
+	if _start_hand_gather(target_tile):
 		return
+	_action_cooldown = 0.38
 	motion.play("punch",facing,0.28)
 	SfxManager.play("swing")
 	_try_melee_attack(int(round(7.0 * GameManager.get_damage_multiplier())))
+
+func _start_hand_gather(target_tile: Vector2i) -> bool:
+	var world = GameManager.world_node
+	if world == null or world.in_interior:
+		return false
+	var dur: float = world.can_hand_gather(target_tile.x, target_tile.y)
+	if dur <= 0.0:
+		return false
+	_action_cooldown = dur + 0.05
+	motion.play("pick", facing, dur)
+	world.shake_gather_target(target_tile.x, target_tile.y)
+	SfxManager.play("swing", 0.14, -7.0)
+	_pending = {
+		"action": "gather",
+		"slot": GameManager.get_selected_item(),
+		"index": GameManager.selected_slot,
+		"tile": target_tile,
+		"aim": facing,
+		"remaining": dur,
+		"duration": dur,
+		"mid_shook": false,
+		"interior": world.in_interior,
+		"origin": global_position
+	}
+	return true
 
 func _update_strike(delta: float) -> void:
 	if _pending.is_empty():
@@ -712,9 +740,17 @@ func _update_strike(delta: float) -> void:
 		motion.cancel()
 		return
 	_pending.remaining -= delta
+	if _pending.get("action", "") == "gather" and not bool(_pending.get("mid_shook", true)) and _pending.remaining <= float(_pending.duration) * 0.5:
+		_pending["mid_shook"] = true
+		world.shake_gather_target(_pending.tile.x, _pending.tile.y)
 	if _pending.remaining > 0:
 		return
 	var target_tile: Vector2i = _pending.tile
+	if _pending.get("action", "") == "gather":
+		facing = _pending.aim
+		_pending = {}
+		world.harvest_or_pick(target_tile.x, target_tile.y)
+		return
 	var mpos: Vector2 = _pending.mouse
 	facing = _pending.aim
 	_pending = {}
@@ -887,15 +923,13 @@ func _perform_context_interact() -> void:
 		if crop_here.get("mature",false) and ItemDB.get_crop(crop_here.id).harvest_tool != "hand":
 			EventBus.toast_requested.emit(SoilRules.harvest_tip(ItemDB.get_crop(crop_here.id)), Color("#ffe09d"))
 			return
-		if world.harvest_or_pick(target_tile.x, target_tile.y):
-			motion.play("pick",facing,0.30)
-		else:
-			EventBus.toast_requested.emit(world.inspect_tile(target_tile.x, target_tile.y).detail, Color("#c1e493"))
+		if _start_hand_gather(target_tile):
+			return
+		EventBus.toast_requested.emit(world.inspect_tile(target_tile.x, target_tile.y).detail, Color("#c1e493"))
 		return
 	var prop_here: Dictionary = world.get_prop_at(target_tile.x, target_tile.y)
 	if not prop_here.is_empty():
-		if world.harvest_or_pick(target_tile.x, target_tile.y):
-			motion.play("pick",facing,0.30)
+		if _start_hand_gather(target_tile):
 			return
 
 	var sinfo := _find_interactable_structure(target_tile)
@@ -949,6 +983,17 @@ func _perform_context_interact() -> void:
 			EventBus.floating_text_requested.emit(global_position + Vector2(0, -24), "+%d HP" % int(heal), Color("#69f0ae"))
 			return
 
+func _refresh_structure_view(anchor: Vector2i) -> void:
+	var world = GameManager.world_node
+	if world == null:
+		return
+	if world.in_interior:
+		var ik := "%d,%d:structure" % [anchor.x, anchor.y]
+		if world._interior_views.has(ik) and is_instance_valid(world._interior_views[ik]):
+			world._interior_views[ik].refresh()
+	else:
+		world._refresh_view(anchor.x, anchor.y, "structure")
+
 func _interact_with_structure(anchor: Vector2i, sdata: Dictionary) -> void:
 	var sid := String(sdata.get("id", ""))
 	if ItemDB.get_item(sid).get("ranch",false):
@@ -956,6 +1001,10 @@ func _interact_with_structure(anchor: Vector2i, sdata: Dictionary) -> void:
 		ranch.requested.emit("home",ranch.key_at(anchor))
 		return
 	if ItemDB.preparations.has(sid):
+		if sdata.has("job") and KitchenRules.minutes_left(sdata) == 0:
+			if KitchenRules.collect(sdata):
+				_refresh_structure_view(anchor)
+			return
 		SfxManager.play("ui_click")
 		EventBus.open_cookpot_requested.emit(sdata)
 		return
@@ -968,12 +1017,19 @@ func _interact_with_structure(anchor: Vector2i, sdata: Dictionary) -> void:
 			GameManager.world_node.enter_farmhouse(anchor)
 		"indoor_bed":
 			if TimeManager.can_sleep():
-				SfxManager.play("sleep")
-				GameManager.modify_stats(20.0, 0.0) # 农舍大木床额外回血加成
-				TimeManager.advance_to_next_morning(true)
+				if EventBus.sleep_prompt_requested.get_connections().is_empty():
+					SfxManager.play("sleep")
+					GameManager.modify_stats(20.0, 0.0)
+					TimeManager.advance_to_next_morning(true)
+				else:
+					EventBus.sleep_prompt_requested.emit(true)
 			else:
 				EventBus.toast_requested.emit("农舍温暖舒适！黄昏或夜晚可在大木床上睡觉至天亮（+70 HP 并存档）。", Color("#ffe082"))
 		"stone_furnace":
+			if sdata.has("job") and KitchenRules.minutes_left(sdata) == 0:
+				if KitchenRules.collect(sdata):
+					_refresh_structure_view(anchor)
+				return
 			SfxManager.play("ui_click")
 			EventBus.open_furnace_requested.emit(sdata)
 		"sprinkler_t1", "sprinkler_t2", "sprinkler_t3":
@@ -998,11 +1054,18 @@ func _interact_with_structure(anchor: Vector2i, sdata: Dictionary) -> void:
 		"tent":
 			respawn_position = GameManager.world_node.tile_to_world_center(Vector2i(anchor.x, anchor.y + 2))
 			if TimeManager.can_sleep():
-				SfxManager.play("sleep")
-				TimeManager.advance_to_next_morning(true)
+				if EventBus.sleep_prompt_requested.get_connections().is_empty():
+					SfxManager.play("sleep")
+					TimeManager.advance_to_next_morning(true)
+				else:
+					EventBus.sleep_prompt_requested.emit(false)
 			else:
 				EventBus.toast_requested.emit("复活点已绑定！黄昏或夜晚可在帐篷睡觉至天亮。", Color("#81d4fa"))
 		"campfire":
+			if sdata.has("job") and KitchenRules.minutes_left(sdata) == 0:
+				if KitchenRules.collect(sdata):
+					_refresh_structure_view(anchor)
+				return
 			if held_def.has("fuel_value"):
 				var cur_f := float(sdata.get("fuel", 0.0))
 				if cur_f >= 175.0:
@@ -1010,32 +1073,42 @@ func _interact_with_structure(anchor: Vector2i, sdata: Dictionary) -> void:
 					return
 				sdata["fuel"] = minf(180.0, cur_f + float(held_def["fuel_value"]))
 				GameManager.consume_slot(GameManager.selected_slot, 1)
-				GameManager.world_node._refresh_view(anchor.x, anchor.y, "structure")
+				_refresh_structure_view(anchor)
 				SfxManager.play("craft")
 				EventBus.toast_requested.emit("已向篝火添柴！", Color("#ffb74d"))
+				return
+			if sdata.has("job"):
+				var r_left := KitchenRules.minutes_left(sdata)
+				EventBus.toast_requested.emit("篝火正在烤制 %s（还需 %s），烤熟后按 E 直接取下。" % [ItemDB.get_item_name(String(sdata.job.output)), KitchenRules.duration(r_left)], Color("#ffcc80"))
 				return
 			if held_def.has("roast_to"):
 				if float(sdata.get("fuel", 0.0)) <= 0.0:
 					EventBus.toast_requested.emit("篝火已熄灭，请先添柴点火！", Color("#ef5350"))
 					return
+				var qty := mini(int(slot["count"]), 4 if Input.is_key_pressed(KEY_SHIFT) else 1)
 				var cooked_id := String(held_def["roast_to"])
-				GameManager.consume_slot(GameManager.selected_slot, 1)
-				var rem := GameManager.add_item(cooked_id, 1)
-				if rem > 0:
-					GameManager.world_node.spawn_dropped_item(global_position, cooked_id, rem)
+				var r_mins := 16 * qty
+				GameManager.consume_slot(GameManager.selected_slot, qty)
+				sdata["job"] = {
+					"output": cooked_id,
+					"count": qty,
+					"finish": TimeManager.game_minutes() + float(r_mins),
+					"minutes": r_mins
+				}
+				_refresh_structure_view(anchor)
 				SfxManager.play("craft")
-				EventBus.floating_text_requested.emit(global_position + Vector2(0, -24), "烤制：%s" % ItemDB.get_item_name(cooked_id), Color("#ffcc80"))
+				EventBus.floating_text_requested.emit(GameManager.world_node.tile_to_world_center(anchor) + Vector2(0, -24), "架火烤制 ×%d" % qty, Color("#ffcc80"))
 				return
 			if float(sdata.get("fuel", 0.0)) <= 0.0:
 				if GameManager.remove_item("wood", 1):
 					sdata["fuel"] = 90.0
-					GameManager.world_node._refresh_view(anchor.x, anchor.y, "structure")
+					_refresh_structure_view(anchor)
 					SfxManager.play("craft")
 					EventBus.toast_requested.emit("消耗 1 个木头重新点燃了篝火！", Color("#ffb74d"))
 				else:
 					EventBus.toast_requested.emit("篝火已熄灭，需要木头、木炭、干草或凝胶点燃。", Color("#ffb74d"))
 			else:
-				EventBus.toast_requested.emit("篝火燃烧中（剩余 %.0f 秒）— 手持生食按 E 烤熟，或按 Tab 批量烤制。" % float(sdata["fuel"]), Color("#ffcc80"))
+				EventBus.toast_requested.emit("篝火燃烧中（剩余 %.0f 秒）— 手持生食按 E 架火烘烤（Shift+E 连烤 4 份）。" % float(sdata["fuel"]), Color("#ffcc80"))
 		"workbench":
 			EventBus.toast_requested.emit("已靠近工作台，按 Tab 即可打造金属工具、三级自动洒水器与农舍木屋。", Color("#81c784"))
 
@@ -1124,17 +1197,27 @@ func _update_interaction_hint() -> void:
 			EventBus.interaction_prompt_changed.emit("[E] 管理"+ItemDB.get_item_name(sid)+"   [V] 牧场手册")
 			return
 		if ItemDB.preparations.has(sid):
-			EventBus.interaction_prompt_changed.emit("[右键 / E] %s · %s   [K] 食谱" % [ItemDB.get_item_name(sid), KitchenRules.status(sinfo.data)])
+			var sd: Dictionary = sinfo.data
+			if sd.has("job") and KitchenRules.minutes_left(sd) == 0:
+				EventBus.interaction_prompt_changed.emit("[右键 / E] 一键领取 %s ×%d   [K] 食谱" % [ItemDB.get_item_name(String(sd.job.output)), int(sd.job.count)])
+			else:
+				EventBus.interaction_prompt_changed.emit("[右键 / E] %s · %s   [K] 食谱" % [ItemDB.get_item_name(sid), KitchenRules.status(sd)])
 			return
 		match sid:
 			"farmhouse":
 				EventBus.interaction_prompt_changed.emit("[右键 / E] 推门进入温馨农舍木屋")
 				return
 			"indoor_bed":
-				EventBus.interaction_prompt_changed.emit("[右键 / E] 在舒适大木床睡觉 (+70 HP 并存档)" if TimeManager.can_sleep() else "[右键 / E] 农舍舒适大木床（黄昏/夜晚可睡）")
+				EventBus.interaction_prompt_changed.emit("[右键 / E] 在舒适大木床休息过夜 (+70 HP 并存档)" if TimeManager.can_sleep() else "[右键 / E] 农舍舒适大木床（黄昏/夜晚可睡）")
 				return
 			"stone_furnace":
-				EventBus.interaction_prompt_changed.emit("[右键 / E] 打开石制熔炉（冶炼铜/铁/金锭、木炭与精钻）")
+				var fd: Dictionary = sinfo.data
+				if fd.has("job") and KitchenRules.minutes_left(fd) == 0:
+					EventBus.interaction_prompt_changed.emit("[右键 / E] 一键取出 %s ×%d" % [ItemDB.get_item_name(String(fd.job.output)), int(fd.job.count)])
+				elif fd.has("job"):
+					EventBus.interaction_prompt_changed.emit("[右键 / E] 石制熔炉 · %s" % KitchenRules.status(fd))
+				else:
+					EventBus.interaction_prompt_changed.emit("[右键 / E] 打开石制熔炉（冶炼铜/铁/金锭、木炭与精钻）")
 				return
 			"sprinkler_t1", "sprinkler_t2", "sprinkler_t3":
 				EventBus.interaction_prompt_changed.emit("[右键 / E] 手动触发洒水器喷淋")
@@ -1156,7 +1239,13 @@ func _update_interaction_hint() -> void:
 				EventBus.interaction_prompt_changed.emit("[右键 / E] 睡觉过夜并存档" if TimeManager.can_sleep() else "[右键 / E] 绑定帐篷复活点")
 				return
 			"campfire":
-				EventBus.interaction_prompt_changed.emit("[右键 / E] 篝火（添柴 / 烤熟手中生食）")
+				var cd: Dictionary = sinfo.data
+				if cd.has("job") and KitchenRules.minutes_left(cd) == 0:
+					EventBus.interaction_prompt_changed.emit("[右键 / E] 取下烤好的 %s ×%d" % [ItemDB.get_item_name(String(cd.job.output)), int(cd.job.count)])
+				elif cd.has("job"):
+					EventBus.interaction_prompt_changed.emit("[右键 / E] 篝火烤制中 · %s" % KitchenRules.status(cd))
+				else:
+					EventBus.interaction_prompt_changed.emit("[右键 / E] 篝火（添柴 / 架烤手中生食，Shift+E 连烤 4 份）")
 				return
 			"wood_fence":
 				EventBus.interaction_prompt_changed.emit("[右键 / E] 开关木栅栏门")
@@ -1254,6 +1343,12 @@ func draw_placement_preview(canvas: Node2D) -> void:
 				var ok := at.distance_to(global_position) <= TILE_SIZE*5
 				canvas.draw_arc(at,9.0,0,TAU,16,Color("#feecad") if ok else Color("#f46955"),1.4)
 		return
+
+	if _pending.get("action", "") == "gather":
+		var gpos: Vector2 = world.tile_to_world_center(_pending.tile) + Vector2(0, -14)
+		var gprog := clampf(1.0 - float(_pending.remaining) / maxf(0.05, float(_pending.duration)), 0.0, 1.0)
+		canvas.draw_arc(gpos, 11.0, 0.0, TAU, 20, Color(0.08, 0.08, 0.10, 0.65), 3.2)
+		canvas.draw_arc(gpos, 11.0, -PI * 0.5, -PI * 0.5 + TAU * gprog, 20, Color("#a5d6a7").lerp(Color("#ffd54f"), gprog), 2.4)
 
 	# 1. 鼠标悬停已放置洒水器时：显示其 3×3 / 4×4 / 5×5 精准蓝色覆盖网格
 	var mpos := get_global_mouse_position()

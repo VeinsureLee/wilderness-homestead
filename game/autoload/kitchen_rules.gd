@@ -132,7 +132,7 @@ static func result(station: String, slots: Array) -> Dictionary:
 		for id in present:
 			if not accepts(station,id):
 				return {}
-		return {"output":ItemDB.evaluate_cookpot(present),"count":1,"minutes":0,"station":station,"family":true,"ingredients":present}
+		return {"output":ItemDB.evaluate_cookpot(present),"count":1,"minutes":28,"station":station,"family":true,"ingredients":present}
 	return {}
 
 static func choices(station: String, slots: Array) -> Array[Dictionary]:
@@ -201,7 +201,7 @@ static func _try_family(present: Array, extra: Array, pools: Array, start_at: in
 				var shortage := missing_from_bag(more)
 				var score := more.size()+5+(0 if shortage.is_empty() else 10+shortage.size())
 				if not best.has(output) or score < int(best[output].score):
-					var recipe := {"station":"cookpot","output":output,"count":1,"minutes":0,"ingredients":ingredients,"family":true}
+					var recipe := {"station":"cookpot","output":output,"count":1,"minutes":28,"ingredients":ingredients,"family":true}
 					best[output] = {"recipe":recipe,"missing":more,"can_fill":shortage.is_empty(),"score":score}
 		if ingredients.size()<4:
 			_try_family(present,more,pools,i,number+1,best,dishes,current)

@@ -25,6 +25,9 @@ var _hotbar_panels: Array[PanelContainer] = []
 var _held_name_label: Label
 var _prompt_label: Label
 var _toast_box: VBoxContainer
+var _save_badge: PanelContainer
+var _save_badge_label: Label
+var _save_badge_timer: float = 0.0
 
 var _minimap_timer: float = 0.0
 
@@ -45,6 +48,7 @@ func _ready() -> void:
 	EventBus.toast_requested.connect(_on_toast)
 	EventBus.chunk_explored.connect(func(_c: Vector2i): _minimap_ctrl.queue_redraw())
 	EventBus.map_markers_changed.connect(func(): _minimap_ctrl.queue_redraw())
+	EventBus.game_saved.connect(_on_game_saved)
 
 func _process(delta: float) -> void:
 	if not visible or not GameManager.in_game:
@@ -59,6 +63,13 @@ func _process(delta: float) -> void:
 		if pos.y + _hover_panel.size.y > vp.y - 12:
 			pos.y = mp.y - _hover_panel.size.y - 14
 		_hover_panel.position = pos
+
+	if _save_badge != null and _save_badge.visible:
+		_save_badge_timer -= delta
+		if _save_badge_timer <= 0.0:
+			_save_badge.visible = false
+		else:
+			_save_badge.modulate.a = clampf(_save_badge_timer / 0.55, 0.0, 1.0)
 
 	_minimap_timer -= delta
 	if _minimap_timer <= 0.0:
@@ -306,7 +317,34 @@ func _build_ui() -> void:
 		hb_row.add_child(slot_p)
 		_hotbar_panels.append(slot_p)
 
+	_save_badge = PanelContainer.new()
+	var sbst := UIHelper.make_panel_style(Color(0.11, 0.24, 0.16, 0.92), Color("#81c784"), 5)
+	sbst.set_content_margin_all(7)
+	_save_badge.add_theme_stylebox_override("panel", sbst)
+	_save_badge.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	_save_badge.offset_left = -212
+	_save_badge.offset_right = -16
+	_save_badge.offset_top = -48
+	_save_badge.offset_bottom = -16
+	_save_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_save_badge.visible = false
+	add_child(_save_badge)
+
+	_save_badge_label = Label.new()
+	_save_badge_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_save_badge_label.add_theme_font_size_override("font_size", 12)
+	_save_badge_label.add_theme_color_override("font_color", Color("#c8e6c9"))
+	_save_badge.add_child(_save_badge_label)
+
 	refresh_all()
+
+func _on_game_saved(slot: int) -> void:
+	if _save_badge == null:
+		return
+	_save_badge_label.text = "✓ 存档槽 %d 已保存" % slot
+	_save_badge_timer = 2.8
+	_save_badge.modulate.a = 1.0
+	_save_badge.visible = true
 
 func refresh_all() -> void:
 	_refresh_hotbar()

@@ -80,7 +80,7 @@ func _cache_sprite() -> void:
 		sprite = ArtDB.get_crop_texture(cid,bucket)
 	else:
 		var sid := String(data_ref.id)
-		_workstation = ItemDB.preparations.has(sid)
+		_workstation = ItemDB.preparations.has(sid) or sid in ["stone_furnace", "campfire"]
 		match sid:
 			"campfire":
 				sprite = ArtDB.get_prop_texture("campfire" if _burning() and ResourceLoader.exists("res://assets/props/campfire.png") else "campfire_out")
@@ -185,9 +185,13 @@ func _process(delta: float) -> void:
 		var step := -1
 		if data_ref.has("job"):
 			var left := KitchenRules.minutes_left(data_ref)
-			step = 24 if left==0 else clampi(floori(24.0*(1.0-left/maxf(1.0,data_ref.job.minutes))),0,23)
+			step = 24 if left==0 else clampi(floori(24.0*(1.0-left/maxf(1.0,float(data_ref.job.minutes)))),0,23)
 		if step != _job_step:
+			if _job_step >= 0 and _job_step < 24 and step == 24:
+				SfxManager.play("cook_done", 0.04, -5.0)
 			_job_step = step
+			queue_redraw()
+		elif step == 24:
 			queue_redraw()
 	if _tall or _plant or kind == "crop":
 		var player := GameManager.player_node
@@ -244,8 +248,10 @@ func _process(delta: float) -> void:
 
 	if kind == "structure":
 		var sid := String(data_ref.id)
-		var emit := (sid in ["campfire","stone_furnace"] and _burning()) or sid in ["cookpot","farmhouse"]
-		if emit and _rng.randf() < delta*6.0 and _sparks.size()<11:
+		var cooking_pot := sid == "cookpot" and data_ref.has("job") and KitchenRules.minutes_left(data_ref) > 0
+		var emit := (sid in ["campfire","stone_furnace"] and (_burning() or data_ref.has("job"))) or sid in ["cookpot","farmhouse"]
+		var rate := 12.0 if cooking_pot else (3.0 if sid == "cookpot" else 6.0)
+		if emit and _rng.randf() < delta*rate and _sparks.size()<14:
 			var smoke := sid in ["cookpot","farmhouse"]
 			var y := -20.0 if sid=="cookpot" else (-100.0 if sid=="farmhouse" else -18.0)
 			var x := 26.0 if sid=="farmhouse" else _rng.randf_range(-4,4)
@@ -325,14 +331,16 @@ func _draw() -> void:
 	_draw_sway(sprite,draw_pos,tint)
 	if _job_step>=0 and data_ref.has("job"):
 		if _job_step==24:
-			draw_rect(Rect2(-10,-56,20,20),Color("#532c26"))
-			draw_rect(Rect2(-9,-55,18,18),Color("#ffefa7"))
-			draw_texture_rect(ArtDB.get_item_icon(data_ref.job.output),Rect2(-8,-54,16,16),false)
-			draw_rect(Rect2(-2,-36,4,3),Color("#ffdf79"))
+			var bob := roundf(sin(float(Time.get_ticks_msec()) * 0.006) * 2.0)
+			draw_rect(Rect2(-10,-56+bob,20,20),Color("#532c26"))
+			draw_rect(Rect2(-9,-55+bob,18,18),Color("#ffefa7"))
+			draw_texture_rect(ArtDB.get_item_icon(data_ref.job.output),Rect2(-8,-54+bob,16,16),false)
+			draw_rect(Rect2(-2,-36+bob,4,3),Color("#ffdf79"))
 		else:
+			var pulse := 0.85 + 0.15 * sin(float(Time.get_ticks_msec()) * 0.01)
 			draw_rect(Rect2(-13,-43,26,5),Color("#301d29"))
 			draw_rect(Rect2(-12,-42,24,3),Color("#77442e"))
-			draw_rect(Rect2(-12,-42,maxi(1,_job_step),3),Color("#ffca6a"))
+			draw_rect(Rect2(-12,-42,maxi(1,_job_step),3),Color("#ffca6a") * Color(1, 1, 1, pulse))
 	if _crop_fx >= 0:
 		_draw_crop_fx()
 	if _fruit:

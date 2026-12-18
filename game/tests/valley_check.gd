@@ -76,7 +76,13 @@ func run() -> void:
 	game.inv_modal.close_modal()
 	check(gm.appearance=={"hair":1,"skin":1,"style":1,"shirt":1},"wardrobe")
 	tm.load_state({"day":31,"time_of_day":0.2})
-	check(world.harvest_or_pick(100,98) and not world.harvest_or_pick(100,98),"apple cooldown")
+	gm.inventory[0] = null
+	p.global_position = world.tile_to_world_center(Vector2i(100,99))
+	p._action_cooldown = 0.0
+	p._perform_primary_action(world.tile_to_world_center(Vector2i(100,98)))
+	check(p._pending.get("action","")=="gather" and world.has_ripe_apple(100,98,world.get_prop_at(100,98)),"hand gather starts timed animation")
+	p._update_strike(0.40)
+	check(not world.has_ripe_apple(100,98,world.get_prop_at(100,98)) and not world.harvest_or_pick(100,98),"apple gathered after animation & cooldown")
 	var data = JSON.parse_string(JSON.stringify({"player":gm.serialize_player(),"world":world.serialize_world_deltas()}))
 	gm.load_player_dict(data.player)
 	world.start_world(12345,data)

@@ -33,6 +33,7 @@ var _campfire_chunks: Dictionary = {}
 var _sprinkler_chunks: Dictionary = {}
 var _floating_texts: Array = []
 var _burst_particles: Array = []
+var _break_fx: Array = []
 var atmosphere := preload("res://scenes/world/valley_atmosphere.gd").new()
 
 var terrain_root: Node2D
@@ -167,16 +168,26 @@ func enter_farmhouse(house_anchor: Vector2i) -> void:
 	if in_interior or player == null:
 		return
 	outdoor_return_pos = tile_to_world_center(Vector2i(house_anchor.x + 1, house_anchor.y + 3))
-	_set_interior_mode(true, true)
 	SfxManager.play("ui_click")
-	EventBus.toast_requested.emit("推门进入了温馨农舍（室内恒温明亮，可在屋内自由布置工作台/熔炉/烹饪锅/储物箱）。", Color("#ffe082"))
+	var do_enter := func():
+		_set_interior_mode(true, true)
+		EventBus.toast_requested.emit("推门进入了温馨农舍（室内恒温明亮，可在屋内自由布置工作台/熔炉/烹饪锅/储物箱）。", Color("#ffe082"))
+	if EventBus.transition_requested.get_connections().is_empty():
+		do_enter.call()
+	else:
+		EventBus.transition_requested.emit("door", {"action": do_enter})
 
 func exit_farmhouse() -> void:
 	if not in_interior or player == null:
 		return
-	_set_interior_mode(false, true)
 	SfxManager.play("ui_click")
-	EventBus.toast_requested.emit("走出了农舍木屋。", Color("#b2dfdb"))
+	var do_exit := func():
+		_set_interior_mode(false, true)
+		EventBus.toast_requested.emit("走出了农舍木屋。", Color("#b2dfdb"))
+	if EventBus.transition_requested.get_connections().is_empty():
+		do_exit.call()
+	else:
+		EventBus.transition_requested.emit("door", {"action": do_exit})
 
 func _set_interior_mode(enter: bool, relocate_player: bool) -> void:
 	in_interior = enter
@@ -274,6 +285,7 @@ func _clear_all_active() -> void:
 			if is_instance_valid(c):
 				c.queue_free()
 	_chunk_creatures.clear()
+	_break_fx.clear()
 
 func _process(delta: float) -> void:
 	if not GameManager.in_game or player == null:
@@ -285,6 +297,7 @@ func _process(delta: float) -> void:
 	if not TimeManager.paused and not GameManager.ui_modal_open:
 		_tick_campfires_and_furnaces(delta)
 		_tick_burst_particles(delta)
+		_tick_break_fx(delta)
 		atmosphere.tick(delta)
 
 	if not _floating_texts.is_empty():
@@ -294,6 +307,12 @@ func _process(delta: float) -> void:
 			if float(_floating_texts[i]["age"]) >= 1.1:
 				_floating_texts.remove_at(i)
 	overlay_root.queue_redraw()
+
+func _tick_break_fx(delta: float) -> void:
+	for i in range(_break_fx.size() - 1, -1, -1):
+		_break_fx[i]["age"] = float(_break_fx[i]["age"]) + delta
+		if float(_break_fx[i]["age"]) >= float(_break_fx[i]["dur"]):
+			_break_fx.remove_at(i)
 
 func _tick_burst_particles(delta: float) -> void:
 	for i in range(_burst_particles.size() - 1, -1, -1):
@@ -995,6 +1014,18 @@ func hit_prop(tx: int, ty: int, tool_type: String, power: int, tool_tier: int = 
 	EventBus.floating_text_requested.emit(center_pos + Vector2(0, -18), "-%d" % power, Color("#ffcc80"))
 
 	if int(prop["hp"]) <= 0:
+		var break_tex: Texture2D = null
+		if _active_views.has(vkey) and is_instance_valid(_active_views[vkey]):
+			break_tex = _active_views[vkey].sprite
+		if break_tex == null:
+			break_tex = ArtDB.get_prop_texture(ptype)
+		if break_tex != null:
+			var base_pos := Vector2((tx + 0.5) * TILE_SIZE, (ty + 0.85) * TILE_SIZE)
+			if ptype in ["tree", "dead_tree"]:
+				var fall_dir := 1.0 if (player == null or center_pos.x >= player.global_position.x) else -1.0
+				_break_fx.append({"kind": "tree", "tex": break_tex, "pos": base_pos, "dir": fall_dir, "age": 0.0, "dur": 0.38})
+			else:
+				_break_fx.append({"kind": "shatter", "tex": break_tex, "pos": base_pos, "age": 0.0, "dur": 0.28})
 		cdata["props"].erase(lkey)
 		_remove_view(Vector2i(tx, ty), "prop")
 		match ptype:
@@ -1031,6 +1062,54 @@ func has_ripe_apple(tx: int, ty: int, tree: Dictionary) -> bool:
 	if TimeManager.day - int(tree.get("picked_day", -10)) < 3:
 		return false
 	return WorldGenerator.tree_species(Vector2i(tx, ty), generator.seed_value, get_biome_at(tx, ty)) == "apple"
+
+func can_hand_gather(tx: int, ty: int) -> float:
+	if in_interior:
+		return 0.0
+	var sp := _split_tile(tx, ty)
+	var cdata := _ensure_chunk(sp[0], sp[1])
+	if cdata.is_empty():
+		return 0.0
+	var lkey := "%d,%d" % [sp[2], sp[3]]
+	if cdata["crops"].has(lkey):
+		var crop: Dictionary = cdata["crops"][lkey]
+		if bool(crop.get("mature", false)):
+			var cdef := ItemDB.get_crop(String(crop.get("id", "")))
+			if not cdef.is_empty() and String(cdef.get("harvest_tool", "")) == "hand":
+				return 0.30
+	if cdata["props"].has(lkey):
+		var prop: Dictionary = cdata["props"][lkey]
+		var ptype := String(prop.get("type", ""))
+		match ptype:
+			"tree":
+				if has_ripe_apple(tx, ty, prop):
+					return 0.34
+			"berry_bush":
+				if bool(prop.get("has_fruit", true)):
+					return 0.34
+			"grass_tuft", "wild_flower", "mushroom_patch":
+				return 0.30
+			"twig_pile", "pebble_pile":
+				return 0.36
+			"wild_radish":
+				return 0.38
+	return 0.0
+
+func shake_gather_target(tx: int, ty: int) -> void:
+	for k in ["%d,%d:crop" % [tx, ty], "%d,%d:prop" % [tx, ty]]:
+		if _active_views.has(k) and is_instance_valid(_active_views[k]):
+			_active_views[k].trigger_hit_shake()
+	var center_pos := tile_to_world_center(Vector2i(tx, ty))
+	var prop := get_prop_at(tx, ty)
+	var pcol := Color("#81c784")
+	var ptype := String(prop.get("type", ""))
+	if ptype == "pebble_pile":
+		pcol = Color("#b0bec5")
+	elif ptype in ["twig_pile", "wild_radish"]:
+		pcol = Color("#a17954")
+	elif ptype == "berry_bush":
+		pcol = Color("#e57373")
+	spawn_hit_particles(center_pos + Vector2(0, -6), pcol, 3)
 
 func harvest_or_pick(tx: int, ty: int, tool: String = "hand") -> bool:
 	if in_interior:
@@ -1754,6 +1833,31 @@ func _on_floating_text_requested(wpos: Vector2, text: String, col: Color) -> voi
 	})
 
 func _draw_world_overlay() -> void:
+	for fx in _break_fx:
+		var tex: Texture2D = fx["tex"]
+		if tex == null:
+			continue
+		var u := clampf(float(fx["age"]) / maxf(0.01, float(fx["dur"])), 0.0, 1.0)
+		var sz := tex.get_size()
+		var pos: Vector2 = fx["pos"]
+		if fx["kind"] == "tree":
+			var angle := float(fx["dir"]) * (u * u) * 1.38
+			var alpha := 1.0 - maxf(0.0, (u - 0.62) / 0.38)
+			overlay_root.draw_set_transform(pos, angle, Vector2.ONE)
+			overlay_root.draw_texture(tex, Vector2(-sz.x * 0.5, -sz.y + 4.0), Color(1, 1, 1, alpha))
+			overlay_root.draw_set_transform(Vector2.ZERO)
+		else:
+			var hw := sz.x * 0.5
+			var hh := sz.y * 0.5
+			var alpha2 := 1.0 - u
+			for qy in 2:
+				for qx in 2:
+					var sx := -1.0 if qx == 0 else 1.0
+					var drift := Vector2(sx * (9.0 + qy * 4.0) * u, (-14.0 * u + 32.0 * u * u) - (1 - qy) * 5.0 * u)
+					var src := Rect2(qx * hw, qy * hh, hw, hh)
+					var dst := Rect2(pos + Vector2(-sz.x * 0.5 + qx * hw, -sz.y + 4.0 + qy * hh) + drift, Vector2(hw, hh))
+					overlay_root.draw_texture_rect_region(tex, dst, src, Color(1, 1, 1, alpha2))
+
 	ranch.draw_overlay(overlay_root)
 	if player != null and player.has_method("draw_placement_preview"):
 		player.draw_placement_preview(overlay_root)

@@ -409,8 +409,8 @@ func _transfer_single(from_arr: Array, idx: int, to_arr: Array, require_sellable
 
 func _build_furnace_view() -> void:
 	var cur_fuel := float(_active_struct_data.get("fuel", 0.0))
-	_title_label.text = "石制熔炉 — 矿物冶炼与烧炭（当前炉火热量：%.0f / 240）" % cur_fuel
-	_sub_label.text = "先投入木头或高效木炭补充炉火热量，即可将铜矿、铁矿、金矿与原钻烧炼成锭（按住 Shift 点击冶炼可一次连炼 5 个）！"
+	_title_label.text = "石制熔炉 — 矿物冶炼与烧炭（当前炉火热量：%.0f / 240 · %s）" % [cur_fuel, KitchenRules.status(_active_struct_data)]
+	_sub_label.text = "投入矿石后合上面板即可自由活动，烧炼完成后炉顶会弹出气泡，路过按 E 直接取锭（Shift+点击一次连投最多 5 份）！"
 
 	# 左栏：炉火进度条 + 快捷添柴/添炭按钮 + 背包物资总览
 	var fuel_bar := ProgressBar.new()
@@ -470,7 +470,55 @@ func _build_furnace_view() -> void:
 		)
 		inv_grid.add_child(p)
 
-	# 右栏：可拓展冶炼配方列表（来自 data/furnace_recipes.json）
+	# 右栏：当前烧炼进度卡片（若有） + 可拓展冶炼配方列表（来自 data/furnace_recipes.json）
+	var has_job := _active_struct_data.has("job")
+	if has_job:
+		var job: Dictionary = _active_struct_data["job"]
+		var left_m := KitchenRules.minutes_left(_active_struct_data)
+		var jcard := PanelContainer.new()
+		var jst := UIHelper.make_panel_style(Color(0.22, 0.16, 0.12, 0.95), Color("#ffb74d") if left_m > 0 else Color("#81c784"), 6)
+		jst.set_content_margin_all(8)
+		jcard.add_theme_stylebox_override("panel", jst)
+		_right_box.add_child(jcard)
+
+		var jv := VBoxContainer.new()
+		jv.add_theme_constant_override("separation", 6)
+		jcard.add_child(jv)
+
+		var jh := HBoxContainer.new()
+		jh.add_theme_constant_override("separation", 10)
+		jv.add_child(jh)
+
+		var jicon := TextureRect.new()
+		jicon.texture = ArtDB.get_item_icon(String(job.output))
+		jicon.custom_minimum_size = Vector2(36, 36)
+		jicon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		jicon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		jh.add_child(jicon)
+
+		var jlbl := Label.new()
+		jlbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		jlbl.text = "%s ×%d  —  %s" % [ItemDB.get_item_name(String(job.output)), int(job.count), "烧炼完成！" if left_m == 0 else ("还需 " + KitchenRules.duration(left_m) + "（关闭界面后继续烧炼）")]
+		jlbl.add_theme_color_override("font_color", Color("#a5d6a7") if left_m == 0 else Color("#ffe082"))
+		jh.add_child(jlbl)
+
+		var claim_b := Button.new()
+		claim_b.text = "领取成品" if left_m == 0 else "烧炼中..."
+		claim_b.disabled = left_m > 0
+		UIHelper.style_button(claim_b, Color("#32674e"), Color("#4d8762"))
+		claim_b.pressed.connect(func():
+			if KitchenRules.collect(_active_struct_data):
+				_sync_furnace_world_visual()
+				refresh()
+		)
+		jh.add_child(claim_b)
+
+		var jbar := ProgressBar.new()
+		jbar.max_value = maxf(1.0, float(job.get("minutes", 20)))
+		jbar.value = jbar.max_value - float(left_m)
+		jbar.custom_minimum_size.y = 14
+		jv.add_child(jbar)
+
 	var r_lbl := Label.new()
 	r_lbl.text = "选择要烧炼的金属锭或木炭："
 	r_lbl.add_theme_color_override("font_color", Color("#fff59d"))
@@ -489,19 +537,22 @@ func _build_furnace_view() -> void:
 		var out_id := String(frec["output"])
 		var out_cnt := int(frec.get("count", 1))
 		var fcost := float(frec.get("fuel_cost", 20.0))
+		var umins := int(frec.get("minutes", 24))
 		var ings: Dictionary = frec.get("ingredients", {})
 		var mat_ok := GameManager.has_ingredients(ings)
 		var fuel_ok := cur_fuel >= fcost
-		var can_smelt := mat_ok and fuel_ok
+		var can_smelt := mat_ok and fuel_ok and not has_job
 
 		var parts: Array[String] = []
 		for ing_id in ings.keys():
 			parts.append("%s %d/%d" % [ItemDB.get_item_name(String(ing_id)), GameManager.count_item(String(ing_id)), int(ings[ing_id])])
-		var req_line := "原料：%s  |  消耗炉火：%.0f" % [" + ".join(parts), fcost]
+		var req_line := "原料：%s  |  炉火：%.0f  |  耗时：%s" % [" + ".join(parts), fcost, KitchenRules.duration(umins)]
 		var desc_line := "%s\n%s" % [req_line, String(frec.get("desc", ""))]
 
-		var btn_txt := "冶炼"
-		if not fuel_ok:
+		var btn_txt := "投入烧炼"
+		if has_job:
+			btn_txt = "炉膛占用"
+		elif not fuel_ok:
 			btn_txt = "需添炉火"
 		elif not mat_ok:
 			btn_txt = "矿石不足"
@@ -532,9 +583,12 @@ func _add_furnace_fuel(fuel_item_id: String) -> void:
 	refresh()
 
 func _smelt_furnace_recipe(frec: Dictionary, times: int) -> void:
+	if _active_struct_data.has("job"):
+		return
 	var out_id := String(frec["output"])
 	var out_cnt := int(frec.get("count", 1))
 	var fcost := float(frec.get("fuel_cost", 20.0))
+	var unit_mins := int(frec.get("minutes", 24))
 	var ings: Dictionary = frec.get("ingredients", {})
 	var done := 0
 
@@ -545,15 +599,19 @@ func _smelt_furnace_recipe(frec: Dictionary, times: int) -> void:
 		for ing_id in ings.keys():
 			GameManager.remove_item(String(ing_id), int(ings[ing_id]))
 		_active_struct_data["fuel"] = maxf(0.0, cur_f - fcost)
-		var rem := GameManager.add_item(out_id, out_cnt)
-		if rem > 0 and GameManager.world_node != null and GameManager.player_node != null:
-			GameManager.world_node.spawn_dropped_item(GameManager.player_node.global_position, out_id, rem)
 		done += 1
 
 	if done > 0:
+		var total_mins := unit_mins + (done - 1) * maxi(8, unit_mins / 2)
+		_active_struct_data["job"] = {
+			"output": out_id,
+			"count": done * out_cnt,
+			"finish": TimeManager.game_minutes() + float(total_mins),
+			"minutes": total_mins
+		}
 		_sync_furnace_world_visual()
-		SfxManager.play("cook_done")
-		EventBus.toast_requested.emit("冶炼完成：获得 %s ×%d！" % [ItemDB.get_item_name(out_id), done * out_cnt], Color("#ffe082"))
+		SfxManager.play("craft")
+		EventBus.toast_requested.emit("已投入烧炼：%s ×%d（合上面板后自动冶炼，完成后按 E 领取）" % [ItemDB.get_item_name(out_id), done * out_cnt], Color("#ffe082"))
 		refresh()
 
 func _sync_furnace_world_visual() -> void:

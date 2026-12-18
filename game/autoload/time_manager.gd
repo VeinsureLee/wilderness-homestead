@@ -52,6 +52,10 @@ func _process(delta: float) -> void:
 	time_of_day += (delta * speed_multiplier) / DAY_DURATION
 	if time_of_day >= 1.0:
 		advance_to_next_morning(false)
+		EventBus.transition_requested.emit("dawn", {
+			"title": "夜深拂晓 · %s 第 %d 天（%s）" % [get_season_cn(), get_season_day(), get_weather_cn()],
+			"sub": "✓ 进度已自动保存至 存档槽 %d" % GameManager.active_save_slot
+		})
 		return
 	var cur_phase := get_phase()
 	if cur_phase != _last_phase:

@@ -398,7 +398,9 @@ func all_recipes() -> void:
 		gm.reset_player_state()
 		var pot := station("cookpot",r.example)
 		check(db.evaluate_cookpot(r.example)==r.output,"classic example "+r.output)
-		check(kitchen.start(pot) and gm.count_item(r.output)==1,"classic dish "+r.output)
+		check(kitchen.start(pot) and pot.has("job"),"classic dish starts simmering "+r.output)
+		elapse(28)
+		check(kitchen.collect(pot) and gm.count_item(r.output)==1,"classic dish "+r.output)
 	check(tested==107 and db.cookpot_recipes.size()==7,"recipes covered")
 	print("Tested batches: ",tested," exact, ",db.cookpot_recipes.size()," family dishes")
 
@@ -426,8 +428,10 @@ func matching() -> void:
 		check(db.evaluate_cookpot(next)==p.recipe.output,"recommendations agree with outcome")
 	check(exact==6 and family>0 and choices[0].recipe.output=="tomato_noodles" and choices[0].can_fill,"partial tomato suggestions")
 	check(kitchen.withdraw(pot,0) and gm.inventory[0].quality==3,"withdraw preserves quality")
-	check(kitchen.fill(pot,choices[0].recipe) and kitchen.start(pot),"cook from inventory")
-	check(gm.count_item("tomato_noodles")==1 and gm.count_item("tomato")==0,"noodle ingredients consumed")
+	check(kitchen.fill(pot,choices[0].recipe) and kitchen.start(pot) and pot.has("job"),"cook from inventory starts background simmer")
+	check(gm.count_item("tomato_noodles")==0 and gm.count_item("tomato")==0,"noodle ingredients consumed while simmering")
+	elapse(32)
+	check(kitchen.collect(pot) and gm.count_item("tomato_noodles")==1,"collect cooked noodles")
 	var bin := station("compost_bin")
 	var compost: Dictionary = db.preparations.compost_bin[0]
 	gm.reset_player_state()
@@ -444,9 +448,11 @@ func matching() -> void:
 	gm.inventory[1] = null
 	check(kitchen.collect(bin) and gm.inventory[1].id=="compost" and gm.inventory[1].count==1,"collect last item")
 	pot = station("cookpot",["tomato","noodles","scallion"])
-	check(kitchen.start(pot) and pot.job.output=="tomato_noodles","full bag keeps instant result")
+	check(kitchen.start(pot) and pot.job.output=="tomato_noodles","cookpot queues background job")
+	elapse(32)
+	check(not kitchen.collect(pot) and pot.has("job"),"full bag keeps finished dish in pot")
 	gm.inventory[1] = null
-	check(kitchen.collect(pot) and gm.count_item("tomato_noodles")==1,"no instant result lost")
+	check(kitchen.collect(pot) and gm.count_item("tomato_noodles")==1,"no finished dish lost")
 	pot = station("cookpot",["wood","tomato"])
 	check(not kitchen.start(pot) and kitchen.ids(pot.slots).size()==2,"unsupported old slots recoverable")
 	gm.inventory[2] = null

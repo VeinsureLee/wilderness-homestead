@@ -11,6 +11,7 @@ var title_screen: TitleScreen
 var pasture := preload("res://scenes/ui/pasture.gd").new()
 var cookbook := preload("res://scenes/ui/cookbook.gd").new()
 var almanac := preload("res://scenes/ui/crop_almanac.gd").new()
+var transition := preload("res://scenes/ui/transition_overlay.gd").new()
 
 func _ready() -> void:
 	world = MainWorld.new()
@@ -55,6 +56,8 @@ func _ready() -> void:
 	title_screen.load_game_requested.connect(_on_load_game)
 	ui_layer.add_child(title_screen)
 
+	ui_layer.add_child(transition)
+
 	EventBus.open_chest_requested.connect(func(cdata: Dictionary):
 		_close_all_modals()
 		container_shop_modal.open_chest(cdata)
@@ -89,6 +92,8 @@ func _read_recipe(station: String, target: Dictionary) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not GameManager.in_game:
+		return
+	if transition != null and transition.is_active():
 		return
 
 	if event is InputEventKey and event.pressed and not event.echo:
@@ -193,9 +198,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 
 func _is_any_modal_open() -> bool:
-	return inv_modal.visible or container_shop_modal.visible or map_pause_modal.visible or almanac.visible or cookbook.visible or pasture.visible
+	return inv_modal.visible or container_shop_modal.visible or map_pause_modal.visible or almanac.visible or cookbook.visible or pasture.visible or (transition != null and transition._dialog_open)
 
 func _close_all_modals() -> void:
+	if transition != null:
+		transition.cancel_dialog()
 	pasture.close_modal()
 	cookbook.close_modal()
 	almanac.close_modal()

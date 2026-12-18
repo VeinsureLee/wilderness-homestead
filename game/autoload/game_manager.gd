@@ -8,6 +8,7 @@ const EQUIP_SLOTS := ["hat", "shirt", "pants", "boots", "cloak", "ring"]
 
 var world_seed: int = 123456
 var active_save_slot: int = 1
+var last_shipping_income: int = 0
 var ui_modal_open: bool = false
 var in_game: bool = false
 
@@ -677,6 +678,7 @@ func settle_new_day(slept_in_tent: bool, season_switched: bool = false) -> void:
 			var price := ItemDB.slot_price(slot)
 			shipping_income += price * int(slot["count"])
 			shipping_bin[i] = null
+	last_shipping_income = shipping_income
 	if shipping_income > 0:
 		add_gold(shipping_income)
 		SfxManager.play("coin")

@@ -136,7 +136,7 @@ func _draw_recipe(r: Dictionary) -> void:
 	_panel(Rect2(527,143,82,82),Color("#f9d89e"),Color("#c68c51"))
 	_sprite(ArtDB.get_item_icon(r.output),568,184,3)
 	_label(625,160,348,"%s ×%d" % [item.name,count],23,INK)
-	_label(625,191,445,"%s    ·    %s    ·    每份 %d 金" % [ItemDB.get_item_name(machine),KitchenRules.duration(int(r.get("minutes",0))),ItemDB.get_sell_price(r.output)],15,FADED)
+	_label(625,191,445,"%s    ·    %s    ·    每份 %d 金" % [ItemDB.get_item_name(machine),KitchenRules.duration(int(r.get("minutes",28 if station=="classic" else 0))),ItemDB.get_sell_price(r.output)],15,FADED)
 	if not history.is_empty():
 		_button("back",Rect2(989,142,98,32),"返回上级")
 	var summary := String(item.desc)
