@@ -12,6 +12,7 @@ var _glow: Texture2D
 
 var valley: Dictionary = {}
 var kitchen: Dictionary = {}
+var animals := {}
 
 func _load_atlas(sheet: Texture2D, regions: Dictionary) -> Dictionary:
 	var out := {}
@@ -54,6 +55,14 @@ func _ready() -> void:
 		match key.get_slice("/",0):
 			"prop": _prop_textures[key.get_file()] = kitchen[key]
 			"item": _item_textures[key.get_file()] = kitchen[key]
+	animals = _load_atlas(preload("res://assets/animals.png"),preload("res://assets/animals.gd").REGIONS)
+	for key: String in animals:
+		if key.contains("/"):
+			kitchen[key] = animals[key]
+			if key.begins_with("prop/"):
+				_prop_textures[key.get_file()] = animals[key]
+			else:
+				_item_textures[key.get_file()] = animals[key]
 	var harvest := _load_atlas(preload("res://assets/harvest.png"), preload("res://assets/harvest.gd").REGIONS)
 	for key: String in harvest:
 		var id := key.get_file()

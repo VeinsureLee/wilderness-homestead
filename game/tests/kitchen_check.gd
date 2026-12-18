@@ -399,7 +399,7 @@ func all_recipes() -> void:
 		var pot := station("cookpot",r.example)
 		check(db.evaluate_cookpot(r.example)==r.output,"classic example "+r.output)
 		check(kitchen.start(pot) and gm.count_item(r.output)==1,"classic dish "+r.output)
-	check(tested==75 and db.cookpot_recipes.size()==7,"recipes covered")
+	check(tested==117 and db.cookpot_recipes.size()==7,"recipes covered")
 	print("Tested batches: ",tested," exact, ",db.cookpot_recipes.size()," family dishes")
 
 func matching() -> void:
@@ -424,7 +424,7 @@ func matching() -> void:
 			exact += 1
 		var next: Array = kitchen.ids(pot.slots)+p.missing
 		check(db.evaluate_cookpot(next)==p.recipe.output,"recommendations agree with outcome")
-	check(exact==5 and family>0 and choices[0].recipe.output=="tomato_noodles" and choices[0].can_fill,"partial tomato suggestions")
+	check(exact==6 and family>0 and choices[0].recipe.output=="tomato_noodles" and choices[0].can_fill,"partial tomato suggestions")
 	check(kitchen.withdraw(pot,0) and gm.inventory[0].quality==3,"withdraw preserves quality")
 	check(kitchen.fill(pot,choices[0].recipe) and kitchen.start(pot),"cook from inventory")
 	check(gm.count_item("tomato_noodles")==1 and gm.count_item("tomato")==0,"noodle ingredients consumed")

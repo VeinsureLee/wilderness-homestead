@@ -14,6 +14,7 @@ const INTERIOR_H := 12
 const PlayerScript := preload("res://scenes/entities/player.gd")
 const CreatureScript := preload("res://scenes/entities/creature.gd")
 
+var ranch := preload("res://scenes/world/ranch.gd").new()
 var generator: WorldGenerator
 var chunks: Dictionary = {}
 var explored_chunks: Dictionary = {}
@@ -44,6 +45,7 @@ var _current_player_chunk := Vector2i(-999, -999)
 
 func _ready() -> void:
 	GameManager.world_node = self
+	add_child(ranch)
 
 	terrain_root = Node2D.new()
 	terrain_root.name = "TerrainRoot"
@@ -79,6 +81,7 @@ func _ready() -> void:
 	EventBus.season_changed.connect(func(_s: String): refresh_all_active_visuals())
 
 func start_world(p_seed: int, save_payload: Dictionary = {}) -> void:
+	ranch.reset(self,save_payload.get("world",{}).get("ranch",{}))
 	_clear_all_active()
 	chunks.clear()
 	explored_chunks.clear()
@@ -467,16 +470,40 @@ func _spawn_chunk_creatures(coord: Vector2i, cdata: Dictionary) -> void:
 	if bdef.is_empty() or bool(bdef.get("safe_zone", false)):
 		return
 	var creature_defs: Array = bdef.get("creatures", [])
-	if creature_defs.is_empty():
-		return
+	creature_defs = creature_defs.duplicate()
+	creature_defs = creature_defs.filter(func(row): return row.id!="wild_rabbit")
+	for c in ItemDB.animals.values():
+		if c.zone==center_biome and c.weight>0:
+			creature_defs.append({"id":c.animal_id,"chance_per_chunk":c.weight,"max_per_chunk":2 if c.animal_id in ["wolf","wild_rabbit"] else 1})
 
 	var spawned: Array = []
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(Vector3i(GameManager.world_seed, coord.x * 13 + TimeManager.day, coord.y * 29))
 
+	var nest_rng := RandomNumberGenerator.new()
+	nest_rng.seed = hash(Vector3i(GameManager.world_seed,coord.x,coord.y))
+	if center_biome!="rocky_mine" and nest_rng.randf()<0.35:
+		# 先在区块内找岸边空地，避免只有随机落点恰好临水才有水禽蛋。
+		var offset := nest_rng.randi_range(0,195)
+		for n in 196:
+			var index := (n+offset)%196
+			var shore := coord*CHUNK_SIZE+Vector2i(1+index%14,1+floori(index/14.0))
+			if _near_water(shore.x,shore.y) and not is_tile_blocked(shore.x,shore.y,true):
+				ranch.place_nest(center_biome,shore)
+				break
+	if nest_rng.randf()<0.46:
+		for step in 12:
+			var nt := coord*CHUNK_SIZE+Vector2i(nest_rng.randi_range(1,14),nest_rng.randi_range(1,14))
+			if not is_tile_blocked(nt.x,nt.y,true):
+				ranch.place_nest(center_biome,nt)
+				break
 	for cdef in creature_defs:
 		if rng.randf() <= float(cdef.get("chance_per_chunk", 0.5)):
 			var count := rng.randi_range(1, int(cdef.get("max_per_chunk", 1)))
+			if cdef.id=="bison":
+				count = rng.randi_range(3,5)
+			if cdef.id=="bee":
+				count = rng.randi_range(3,4)
 			for _i in range(count):
 				for _attempt in range(8):
 					var lx := rng.randi_range(2, CHUNK_SIZE - 3)
@@ -1034,6 +1061,8 @@ func harvest_or_pick(tx: int, ty: int, tool: String = "hand") -> bool:
 			var pollinated := _flower_bonus(tx, ty, cdef)
 			var qty := randi_range(int(cdef.yield_min), int(cdef.yield_max)) + autumn_bonus + int(pollinated)
 			spawn_dropped_item(center_pos, String(cdef.produce_id), qty, true, grade)
+			if cid=="wheat":
+				spawn_dropped_item(center_pos,"fiber",2)
 			var delta := SoilRules.harvest_delta(cdef)
 			set_fertility(tx,ty,soil_value+delta)
 			if delta > 0:
@@ -1215,6 +1244,8 @@ func fertilize(tx: int, ty: int, item_id: String) -> bool:
 		EventBus.toast_requested.emit("地力已满，肥料已保留。",Color("#ffeaad"))
 		return false
 	set_fertility(tx,ty,previous+amount)
+	if item_id=="wet_dung":
+		water_tile(tx,ty,true)
 	var here := tile_to_world_center(Vector2i(tx,ty))
 	var now := get_fertility(tx,ty)
 	EventBus.floating_text_requested.emit(here,"地力 +%d · %s" % [now-previous,SoilRules.label(now)],Color("#b8ff90"))
@@ -1368,6 +1399,8 @@ func can_place_structure(tx: int, ty: int, item_id: String) -> bool:
 	var idef := ItemDB.get_item(item_id)
 	if idef.is_empty() or idef.get("category", "") != "structure":
 		return false
+	if in_interior and idef.get("ranch",false):
+		return false
 	if in_interior:
 		# 室内禁止再套娃放置木屋、露天篝火、洒水器或地板
 		if item_id in ["farmhouse", "campfire", "sprinkler_t1", "sprinkler_t2", "sprinkler_t3", "wood_floor", "tent"]:
@@ -1435,6 +1468,8 @@ func place_structure(tx: int, ty: int, item_id: String) -> bool:
 		player.respawn_position = tile_to_world_center(Vector2i(tx + 1, ty + 3))
 		EventBus.toast_requested.emit("温馨农舍木屋已落成！靠近按 E 即可推门进屋，复活点已绑定至门前。", Color("#ffe082"))
 
+	if idef.get("ranch",false):
+		ranch.build(item_id,Vector2i(tx,ty))
 	cdata["structures"][lkey] = sdict
 	cdata["dirty"] = true
 	if _is_chunk_active(sp[0], sp[1]):
@@ -1466,6 +1501,8 @@ func dismantle_structure(tx: int, ty: int) -> bool:
 	var anchor: Vector2i = sinfo["anchor"]
 	var sid := String(sdata.get("id", ""))
 
+	if not in_interior and not ranch.can_remove(ranch.key_at(anchor)):
+		return false
 	if sdata.has("job"):
 		EventBus.toast_requested.emit("请先等加工完成并领取成品，再拆除设备。", Color("#ffb74d"))
 		return false
@@ -1524,6 +1561,7 @@ func dismantle_structure(tx: int, ty: int) -> bool:
 
 func on_new_day(new_day: int, wet_weather: bool, season: String) -> void:
 	# 第 N 天的浇水在 N+1 日清晨结算，跨季也按浇水当天判断。
+	ranch.daily(new_day)
 	var yesterday := TimeManager.season_on(new_day - 1)
 	for ckey in chunks.keys():
 		var cdata: Dictionary = chunks[ckey]
@@ -1552,7 +1590,7 @@ func on_new_day(new_day: int, wet_weather: bool, season: String) -> void:
 					var cdef := ItemDB.get_crop(crop.id)
 					irrigated = cdef.get("water_edge", false) and _near_water(tx, ty)
 					if t == "tilled_wet" and not crop.mature and cdef.get("seasons", []).has(yesterday):
-						CropRules.grow(cdef, crop, int(cdata.fertility.get(lkey, SoilRules.DEFAULT)))
+						SoilRules.grow(cdef,crop,int(cdata.fertility.get(lkey,SoilRules.DEFAULT)),crop.id=="rice" and ranch.paddy_bonus(Vector2i(tx,ty)))
 						cdata["dirty"] = true
 						# 室内过夜也要刷新仍驻留在内存中的室外作物。
 						if _active_terrains.has(ckey):
@@ -1649,6 +1687,7 @@ func serialize_world_deltas() -> Dictionary:
 			"structures": cdata["structures"].duplicate(true)
 		}
 	return {
+		"ranch": ranch.snapshot(),
 		"landscape_version": generator.landscape_version,
 		"explored_chunks": explored_chunks.keys(),
 		"modified_chunks": mod_chunks,
@@ -1715,6 +1754,7 @@ func _on_floating_text_requested(wpos: Vector2, text: String, col: Color) -> voi
 	})
 
 func _draw_world_overlay() -> void:
+	ranch.draw_overlay(overlay_root)
 	if player != null and player.has_method("draw_placement_preview"):
 		player.draw_placement_preview(overlay_root)
 

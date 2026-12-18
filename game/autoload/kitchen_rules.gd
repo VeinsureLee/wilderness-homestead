@@ -62,6 +62,17 @@ static func source(id: String) -> String:
 		return "野外采集或种植"
 	if id=="mushroom":
 		return "林地采集"
+	if id=="spoiled":
+		return "猪圈的沤料槽"
+	if id=="monster_meat":
+		return "暗林毒蛛"
+	if ItemDB.get_item(id).has("fertility_bonus"):
+		return "畜舍收集"
+	for a in ItemDB.animals.values():
+		for field in ["produce","drops"]:
+			for entry in a[field]:
+				if entry.get_slice(":",0)==id:
+					return a.name
 	if id=="salt":
 		return "货摊 · 物资"
 	if id=="manure":

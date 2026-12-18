@@ -17,6 +17,7 @@ const EQUIP_SLOT_NAMES := {
 	"ring": "戒指"
 }
 
+var animals := {}
 var items: Dictionary = {}
 var recipes: Array = []
 var crops: Dictionary = {}
@@ -63,11 +64,32 @@ func _load_all_data() -> void:
 	uses.clear()
 	furnace_recipes.clear()
 
+	animals.clear()
+	var csv := FileAccess.open("res://data/animals_core.csv",FileAccess.READ)
+	var fields := csv.get_csv_line()
+	while not csv.eof_reached():
+		var values := csv.get_csv_line()
+		if values.size()!=fields.size():
+			continue
+		var a := {}
+		for j in fields.size():
+			var field := fields[j]
+			a[field] = values[j]
+			if field in ["hp","power","days","price","alert","leash"]:
+				a[field] = int(values[j])
+			if field in ["feed","interval","speed","weight"]:
+				a[field] = float(values[j])
+			if field in ["produce","preferred","drops"]:
+				a[field] = Array(values[j].split("|",false))
+		animals[a.animal_id] = a
+	var pasture := _load_json("res://data/pasture.json")
 	var items_data := _load_json("res://data/items.json")
+	items_data["items"].append_array(pasture["items"])
 	for entry in items_data.get("items", []):
 		items[entry["id"]] = entry
 
 	var recipes_data := _load_json("res://data/recipes.json")
+	recipes_data["recipes"].append_array(pasture["recipes"])
 	for entry in recipes_data.get("recipes", []):
 		recipes.append(entry)
 
@@ -91,12 +113,14 @@ func _load_all_data() -> void:
 		shop_items.append(entry)
 
 	var culinary := _load_json("res://data/preparations.json")
+	culinary["preparations"].append_array(pasture["preparations"])
 	for recipe in culinary.get("preparations",[]):
 		var id := String(recipe.station)
 		if not preparations.has(id):
 			preparations[id] = []
 		preparations[id].append(recipe)
-		sources[recipe.output] = id
+		if not sources.has(recipe.output):
+			sources[recipe.output] = id
 		for material in recipe.ingredients:
 			if not uses.has(material):
 				uses[material] = []

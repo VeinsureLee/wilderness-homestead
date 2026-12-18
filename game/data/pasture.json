@@ -1,0 +1,2244 @@
+{
+ "items": [
+  {
+   "id": "bird_dung",
+   "name": "鸡粪",
+   "sell_price": 2,
+   "sellable": true,
+   "desc": "对耕地左键施肥，地力 +10。",
+   "max_stack": 60,
+   "category": "material",
+   "fertility_bonus": 10
+  },
+  {
+   "id": "wet_dung",
+   "name": "湿鸭粪",
+   "sell_price": 2,
+   "sellable": true,
+   "desc": "对耕地左键施肥，地力 +12。同时浇透土地。",
+   "max_stack": 60,
+   "category": "material",
+   "fertility_bonus": 12
+  },
+  {
+   "id": "goose_dung",
+   "name": "鹅粪",
+   "sell_price": 2,
+   "sellable": true,
+   "desc": "对耕地左键施肥，地力 +12。",
+   "max_stack": 60,
+   "category": "material",
+   "fertility_bonus": 12
+  },
+  {
+   "id": "cow_dung",
+   "name": "厚牛粪",
+   "sell_price": 2,
+   "sellable": true,
+   "desc": "对耕地左键施肥，地力 +20。",
+   "max_stack": 60,
+   "category": "material",
+   "fertility_bonus": 20
+  },
+  {
+   "id": "pig_dung",
+   "name": "浓猪粪",
+   "sell_price": 2,
+   "sellable": true,
+   "desc": "对耕地左键施肥，地力 +18。",
+   "max_stack": 60,
+   "category": "material",
+   "fertility_bonus": 18
+  },
+  {
+   "id": "sheep_dung",
+   "name": "羊粪球",
+   "sell_price": 2,
+   "sellable": true,
+   "desc": "对耕地左键施肥，地力 +15。",
+   "max_stack": 60,
+   "category": "material",
+   "fertility_bonus": 15
+  },
+  {
+   "id": "rabbit_dung",
+   "name": "兔粪",
+   "sell_price": 2,
+   "sellable": true,
+   "desc": "对耕地左键施肥，地力 +8。",
+   "max_stack": 60,
+   "category": "material",
+   "fertility_bonus": 8
+  },
+  {
+   "id": "rich_fertilizer",
+   "name": "高级有机肥",
+   "sell_price": 15,
+   "sellable": true,
+   "desc": "对耕地左键施肥，地力 +35。",
+   "max_stack": 60,
+   "category": "material",
+   "fertility_bonus": 35
+  },
+  {
+   "id": "feather",
+   "name": "彩色箭羽",
+   "sell_price": 8,
+   "sellable": true,
+   "desc": "动物物资，可用于生产、驯养或制作。",
+   "max_stack": 60,
+   "category": "material"
+  },
+  {
+   "id": "duck_down",
+   "name": "防水鸭绒",
+   "sell_price": 22,
+   "sellable": true,
+   "desc": "动物物资，可用于生产、驯养或制作。",
+   "max_stack": 60,
+   "category": "material"
+  },
+  {
+   "id": "goose_down",
+   "name": "鹅绒",
+   "sell_price": 42,
+   "sellable": true,
+   "desc": "动物物资，可用于生产、驯养或制作。",
+   "max_stack": 60,
+   "category": "material"
+  },
+  {
+   "id": "wool",
+   "name": "羊毛",
+   "sell_price": 65,
+   "sellable": true,
+   "desc": "动物物资，可用于生产、驯养或制作。",
+   "max_stack": 60,
+   "category": "material"
+  },
+  {
+   "id": "fur",
+   "name": "细兔毛",
+   "sell_price": 24,
+   "sellable": true,
+   "desc": "动物物资，可用于生产、驯养或制作。",
+   "max_stack": 60,
+   "category": "material"
+  },
+  {
+   "id": "hide",
+   "name": "硬牛皮",
+   "sell_price": 36,
+   "sellable": true,
+   "desc": "动物物资，可用于生产、驯养或制作。",
+   "max_stack": 60,
+   "category": "material"
+  },
+  {
+   "id": "pig_hide",
+   "name": "厚猪皮",
+   "sell_price": 30,
+   "sellable": true,
+   "desc": "动物物资，可用于生产、驯养或制作。",
+   "max_stack": 60,
+   "category": "material"
+  },
+  {
+   "id": "goat_hide",
+   "name": "柔韧羊皮",
+   "sell_price": 28,
+   "sellable": true,
+   "desc": "动物物资，可用于生产、驯养或制作。",
+   "max_stack": 60,
+   "category": "material"
+  },
+  {
+   "id": "horn",
+   "name": "弯角",
+   "sell_price": 22,
+   "sellable": true,
+   "desc": "动物物资，可用于生产、驯养或制作。",
+   "max_stack": 60,
+   "category": "material"
+  },
+  {
+   "id": "tusk",
+   "name": "野猪獠牙",
+   "sell_price": 35,
+   "sellable": true,
+   "desc": "动物物资，可用于生产、驯养或制作。",
+   "max_stack": 60,
+   "category": "material"
+  },
+  {
+   "id": "fang",
+   "name": "狼牙",
+   "sell_price": 22,
+   "sellable": true,
+   "desc": "动物物资，可用于生产、驯养或制作。",
+   "max_stack": 60,
+   "category": "material"
+  },
+  {
+   "id": "bone",
+   "name": "兽骨",
+   "sell_price": 12,
+   "sellable": true,
+   "desc": "动物物资，可用于生产、驯养或制作。",
+   "max_stack": 60,
+   "category": "material"
+  },
+  {
+   "id": "wolf_hide",
+   "name": "厚狼皮",
+   "sell_price": 45,
+   "sellable": true,
+   "desc": "动物物资，可用于生产、驯养或制作。",
+   "max_stack": 60,
+   "category": "material"
+  },
+  {
+   "id": "deer_hide",
+   "name": "鹿皮",
+   "sell_price": 37,
+   "sellable": true,
+   "desc": "动物物资，可用于生产、驯养或制作。",
+   "max_stack": 60,
+   "category": "material"
+  },
+  {
+   "id": "antler",
+   "name": "鹿角",
+   "sell_price": 34,
+   "sellable": true,
+   "desc": "动物物资，可用于生产、驯养或制作。",
+   "max_stack": 60,
+   "category": "material"
+  },
+  {
+   "id": "wax",
+   "name": "蜂蜡",
+   "sell_price": 18,
+   "sellable": true,
+   "desc": "动物物资，可用于生产、驯养或制作。",
+   "max_stack": 60,
+   "category": "material"
+  },
+  {
+   "id": "queen",
+   "name": "蜂后",
+   "sell_price": 68,
+   "sellable": true,
+   "desc": "动物物资，可用于生产、驯养或制作。",
+   "max_stack": 60,
+   "category": "material"
+  },
+  {
+   "id": "sting",
+   "name": "蜂毒针",
+   "sell_price": 9,
+   "sellable": true,
+   "desc": "动物物资，可用于生产、驯养或制作。",
+   "max_stack": 60,
+   "category": "material"
+  },
+  {
+   "id": "venom",
+   "name": "毒腺",
+   "sell_price": 14,
+   "sellable": true,
+   "desc": "动物物资，可用于生产、驯养或制作。",
+   "max_stack": 60,
+   "category": "material"
+  },
+  {
+   "id": "silk",
+   "name": "坚韧蛛丝",
+   "sell_price": 26,
+   "sellable": true,
+   "desc": "动物物资，可用于生产、驯养或制作。",
+   "max_stack": 60,
+   "category": "material"
+  },
+  {
+   "id": "glow_dust",
+   "name": "萤光粉",
+   "sell_price": 24,
+   "sellable": true,
+   "desc": "动物物资，可用于生产、驯养或制作。",
+   "max_stack": 60,
+   "category": "material"
+  },
+  {
+   "id": "carapace",
+   "name": "甲壳",
+   "sell_price": 18,
+   "sellable": true,
+   "desc": "动物物资，可用于生产、驯养或制作。",
+   "max_stack": 60,
+   "category": "material"
+  },
+  {
+   "id": "rock_shell",
+   "name": "坚硬岩壳",
+   "sell_price": 40,
+   "sellable": true,
+   "desc": "动物物资，可用于生产、驯养或制作。",
+   "max_stack": 60,
+   "category": "material"
+  },
+  {
+   "id": "shadow",
+   "name": "暗影精华",
+   "sell_price": 75,
+   "sellable": true,
+   "desc": "动物物资，可用于生产、驯养或制作。",
+   "max_stack": 60,
+   "category": "material"
+  },
+  {
+   "id": "bat_wing",
+   "name": "蝙蝠翼",
+   "sell_price": 15,
+   "sellable": true,
+   "desc": "动物物资，可用于生产、驯养或制作。",
+   "max_stack": 60,
+   "category": "material"
+  },
+  {
+   "id": "worm",
+   "name": "蚯蚓",
+   "sell_price": 3,
+   "sellable": true,
+   "desc": "动物物资，可用于生产、驯养或制作。",
+   "max_stack": 60,
+   "category": "material"
+  },
+  {
+   "id": "sugar",
+   "name": "白糖",
+   "sell_price": 6,
+   "sellable": true,
+   "desc": "动物物资，可用于生产、驯养或制作。",
+   "max_stack": 60,
+   "category": "material"
+  },
+  {
+   "id": "salt_block",
+   "name": "盐砖",
+   "sell_price": 6,
+   "sellable": true,
+   "desc": "动物物资，可用于生产、驯养或制作。",
+   "max_stack": 60,
+   "category": "material"
+  },
+  {
+   "id": "spoiled",
+   "name": "腐烂果蔬",
+   "sell_price": 1,
+   "sellable": true,
+   "desc": "喂猪，或与粪肥混合发酵。",
+   "max_stack": 60,
+   "category": "material"
+  },
+  {
+   "id": "owl_egg",
+   "name": "夜瞳猫头鹰蛋",
+   "sell_price": 80,
+   "sellable": true,
+   "desc": "带到对应畜舍按 E 安置或孵化。",
+   "max_stack": 60,
+   "category": "material"
+  },
+  {
+   "id": "falcon_egg",
+   "name": "巨隼蛋",
+   "sell_price": 120,
+   "sellable": true,
+   "desc": "带到对应畜舍按 E 安置或孵化。",
+   "max_stack": 60,
+   "category": "material"
+  },
+  {
+   "id": "wild_egg",
+   "name": "野雉蛋",
+   "sell_price": 20,
+   "sellable": true,
+   "desc": "带到对应畜舍按 E 安置或孵化。",
+   "max_stack": 60,
+   "category": "material"
+  },
+  {
+   "id": "water_egg",
+   "name": "野鸭蛋",
+   "sell_price": 24,
+   "sellable": true,
+   "desc": "带到对应畜舍按 E 安置或孵化。",
+   "max_stack": 60,
+   "category": "material"
+  },
+  {
+   "id": "live_bunny",
+   "name": "活兔",
+   "sell_price": 14,
+   "sellable": true,
+   "desc": "带到对应畜舍按 E 安置或孵化。",
+   "max_stack": 60,
+   "category": "material"
+  },
+  {
+   "id": "piglet",
+   "name": "野猪幼崽",
+   "sell_price": 32,
+   "sellable": true,
+   "desc": "带到对应畜舍按 E 安置或孵化。",
+   "max_stack": 60,
+   "category": "material"
+  },
+  {
+   "id": "lead",
+   "name": "套绳",
+   "sell_price": 5,
+   "sellable": true,
+   "desc": "背包带套绳和对应诱饵，靠近野猪或山羊按 F。",
+   "max_stack": 60,
+   "category": "material"
+  },
+  {
+   "id": "bandage",
+   "name": "止血绷带",
+   "sell_price": 12,
+   "sellable": true,
+   "desc": "在牧场面板为受伤伙伴或力竭坐骑包扎。",
+   "max_stack": 60,
+   "category": "material"
+  },
+  {
+   "id": "whistle",
+   "name": "驯兽口哨",
+   "sell_price": 0,
+   "sellable": false,
+   "desc": "携带时按 F 可在更远处投喂犬、猫、岩獾、马和野牛。",
+   "max_stack": 60,
+   "category": "material"
+  },
+  {
+   "id": "ox_saddle",
+   "name": "木制牛鞍",
+   "sell_price": 0,
+   "sellable": false,
+   "desc": "动物物资，可用于生产、驯养或制作。",
+   "max_stack": 60,
+   "category": "material"
+  },
+  {
+   "id": "horse_saddle",
+   "name": "轻便皮鞍",
+   "sell_price": 0,
+   "sellable": false,
+   "desc": "动物物资，可用于生产、驯养或制作。",
+   "max_stack": 60,
+   "category": "material"
+  },
+  {
+   "id": "falcon_saddle",
+   "name": "轻羽飞行鞍",
+   "sell_price": 0,
+   "sellable": false,
+   "desc": "动物物资，可用于生产、驯养或制作。",
+   "max_stack": 60,
+   "category": "material"
+  },
+  {
+   "id": "icebag",
+   "name": "冰袋保鲜鞍",
+   "sell_price": 0,
+   "sellable": false,
+   "desc": "动物物资，可用于生产、驯养或制作。",
+   "max_stack": 60,
+   "category": "material"
+  },
+  {
+   "id": "plow",
+   "name": "铁犁架",
+   "sell_price": 0,
+   "sellable": false,
+   "desc": "动物物资，可用于生产、驯养或制作。",
+   "max_stack": 60,
+   "category": "material"
+  },
+  {
+   "id": "shoes",
+   "name": "铁马蹄铁",
+   "sell_price": 0,
+   "sellable": false,
+   "desc": "动物物资，可用于生产、驯养或制作。",
+   "max_stack": 60,
+   "category": "material"
+  },
+  {
+   "id": "harness",
+   "name": "舒风飞翼束带",
+   "sell_price": 0,
+   "sellable": false,
+   "desc": "动物物资，可用于生产、驯养或制作。",
+   "max_stack": 60,
+   "category": "material"
+  },
+  {
+   "id": "lard",
+   "name": "猪油",
+   "sell_price": 20,
+   "sellable": true,
+   "desc": "可用油炸锅炼成食用油。",
+   "max_stack": 60,
+   "category": "material",
+   "can_cookpot": true,
+   "cook_tags": {
+    "seasoning": 1
+   }
+  },
+  {
+   "id": "monster_meat",
+   "name": "怪物肉",
+   "sell_price": 7,
+   "sellable": true,
+   "desc": "动物物资，可用于生产、驯养或制作。",
+   "max_stack": 60,
+   "category": "material"
+  },
+  {
+   "id": "egg",
+   "name": "鸡蛋",
+   "sell_price": 15,
+   "sellable": true,
+   "desc": "可直接食用或入锅，按 K 查看做法。",
+   "max_stack": 30,
+   "category": "food",
+   "hunger": 12,
+   "hp": 4,
+   "can_cookpot": true,
+   "cook_tags": {
+    "dairy": 1
+   },
+   "animal_product": true
+  },
+  {
+   "id": "duck_egg",
+   "name": "鸭蛋",
+   "sell_price": 37,
+   "sellable": true,
+   "desc": "可直接食用或入锅，按 K 查看做法。",
+   "max_stack": 30,
+   "category": "food",
+   "hunger": 12,
+   "hp": 4,
+   "can_cookpot": true,
+   "cook_tags": {
+    "dairy": 1
+   },
+   "animal_product": true
+  },
+  {
+   "id": "goose_egg",
+   "name": "巨型鹅蛋",
+   "sell_price": 60,
+   "sellable": true,
+   "desc": "可直接食用或入锅，按 K 查看做法。",
+   "max_stack": 30,
+   "category": "food",
+   "hunger": 20,
+   "hp": 4,
+   "can_cookpot": true,
+   "cook_tags": {
+    "dairy": 1
+   },
+   "animal_product": true
+  },
+  {
+   "id": "milk",
+   "name": "鲜牛奶",
+   "sell_price": 58,
+   "sellable": true,
+   "desc": "可直接食用或入锅，按 K 查看做法。",
+   "max_stack": 30,
+   "category": "food",
+   "hunger": 12,
+   "hp": 4,
+   "can_cookpot": true,
+   "cook_tags": {
+    "dairy": 1
+   },
+   "animal_product": true
+  },
+  {
+   "id": "goat_milk",
+   "name": "山羊奶",
+   "sell_price": 65,
+   "sellable": true,
+   "desc": "可直接食用或入锅，按 K 查看做法。",
+   "max_stack": 30,
+   "category": "food",
+   "hunger": 12,
+   "hp": 4,
+   "can_cookpot": true,
+   "cook_tags": {
+    "dairy": 1
+   },
+   "animal_product": true
+  },
+  {
+   "id": "truffle",
+   "name": "松露",
+   "sell_price": 39,
+   "sellable": true,
+   "desc": "可直接食用或入锅，按 K 查看做法。",
+   "max_stack": 30,
+   "category": "food",
+   "hunger": 12,
+   "hp": 4,
+   "can_cookpot": true,
+   "cook_tags": {
+    "veggie": 1
+   },
+   "animal_product": true
+  },
+  {
+   "id": "honey",
+   "name": "蜂蜜",
+   "sell_price": 29,
+   "sellable": true,
+   "desc": "可直接食用或入锅，按 K 查看做法。",
+   "max_stack": 30,
+   "category": "food",
+   "hunger": 12,
+   "hp": 4,
+   "can_cookpot": true,
+   "cook_tags": {
+    "dairy": 1
+   },
+   "animal_product": true
+  },
+  {
+   "id": "poultry",
+   "name": "禽肉",
+   "sell_price": 20,
+   "sellable": true,
+   "desc": "可直接食用或入锅，按 K 查看做法。",
+   "max_stack": 30,
+   "category": "food",
+   "hunger": 12,
+   "hp": 0,
+   "can_cookpot": true,
+   "cook_tags": {
+    "meat": 1
+   },
+   "animal_product": true
+  },
+  {
+   "id": "rabbit_meat",
+   "name": "鲜兔肉",
+   "sell_price": 20,
+   "sellable": true,
+   "desc": "可直接食用或入锅，按 K 查看做法。",
+   "max_stack": 30,
+   "category": "food",
+   "hunger": 12,
+   "hp": 0,
+   "can_cookpot": true,
+   "cook_tags": {
+    "meat": 1
+   },
+   "animal_product": true
+  },
+  {
+   "id": "beef",
+   "name": "精牛肉",
+   "sell_price": 36,
+   "sellable": true,
+   "desc": "可直接食用或入锅，按 K 查看做法。",
+   "max_stack": 30,
+   "category": "food",
+   "hunger": 12,
+   "hp": 0,
+   "can_cookpot": true,
+   "cook_tags": {
+    "meat": 1
+   },
+   "animal_product": true
+  },
+  {
+   "id": "pork",
+   "name": "猪肉",
+   "sell_price": 27,
+   "sellable": true,
+   "desc": "可直接食用或入锅，按 K 查看做法。",
+   "max_stack": 30,
+   "category": "food",
+   "hunger": 12,
+   "hp": 0,
+   "can_cookpot": true,
+   "cook_tags": {
+    "meat": 1
+   },
+   "animal_product": true
+  },
+  {
+   "id": "mutton",
+   "name": "羊肉",
+   "sell_price": 31,
+   "sellable": true,
+   "desc": "可直接食用或入锅，按 K 查看做法。",
+   "max_stack": 30,
+   "category": "food",
+   "hunger": 12,
+   "hp": 0,
+   "can_cookpot": true,
+   "cook_tags": {
+    "meat": 1
+   },
+   "animal_product": true
+  },
+  {
+   "id": "venison",
+   "name": "鹿肉",
+   "sell_price": 35,
+   "sellable": true,
+   "desc": "可直接食用或入锅，按 K 查看做法。",
+   "max_stack": 30,
+   "category": "food",
+   "hunger": 12,
+   "hp": 0,
+   "can_cookpot": true,
+   "cook_tags": {
+    "meat": 1
+   },
+   "animal_product": true
+  },
+  {
+   "id": "crab_meat",
+   "name": "鲜蟹肉",
+   "sell_price": 38,
+   "sellable": true,
+   "desc": "可直接食用或入锅，按 K 查看做法。",
+   "max_stack": 30,
+   "category": "food",
+   "hunger": 12,
+   "hp": 0,
+   "can_cookpot": true,
+   "cook_tags": {
+    "meat": 1
+   },
+   "animal_product": true
+  },
+  {
+   "id": "butter",
+   "name": "黄油",
+   "sell_price": 65,
+   "sellable": true,
+   "desc": "可直接食用或入锅，按 K 查看做法。",
+   "max_stack": 30,
+   "category": "food",
+   "hunger": 12,
+   "hp": 4,
+   "can_cookpot": true,
+   "cook_tags": {
+    "dairy": 1
+   },
+   "animal_product": true
+  },
+  {
+   "id": "cheese",
+   "name": "奶酪",
+   "sell_price": 75,
+   "sellable": true,
+   "desc": "可直接食用或入锅，按 K 查看做法。",
+   "max_stack": 30,
+   "category": "food",
+   "hunger": 20,
+   "hp": 4,
+   "can_cookpot": true,
+   "cook_tags": {
+    "dairy": 1
+   },
+   "animal_product": true
+  },
+  {
+   "id": "goat_cheese",
+   "name": "羊奶酪",
+   "sell_price": 89,
+   "sellable": true,
+   "desc": "可直接食用或入锅，按 K 查看做法。",
+   "max_stack": 30,
+   "category": "food",
+   "hunger": 20,
+   "hp": 4,
+   "can_cookpot": true,
+   "cook_tags": {
+    "dairy": 1
+   },
+   "animal_product": true
+  },
+  {
+   "id": "jerky",
+   "name": "肉干",
+   "sell_price": 25,
+   "sellable": true,
+   "desc": "可直接食用或入锅，按 K 查看做法。",
+   "max_stack": 30,
+   "category": "food",
+   "hunger": 12,
+   "hp": 0,
+   "can_cookpot": true,
+   "cook_tags": {
+    "meat": 1
+   },
+   "animal_product": true
+  },
+  {
+   "id": "coop",
+   "name": "禽舍",
+   "sell_price": 0,
+   "sellable": false,
+   "desc": "供鸡鸭鹅与彩羽鸡居住，养鸭需邻水。 靠近按 E。",
+   "max_stack": 8,
+   "category": "structure",
+   "structure_id": "coop",
+   "size": [
+    1,
+    1
+   ],
+   "blocks": true,
+   "ranch": true
+  },
+  {
+   "id": "barn",
+   "name": "畜棚",
+   "sell_price": 0,
+   "sellable": false,
+   "desc": "饲养奶牛、绵羊与奶山羊。 靠近按 E。",
+   "max_stack": 8,
+   "category": "structure",
+   "structure_id": "barn",
+   "size": [
+    1,
+    1
+   ],
+   "blocks": true,
+   "ranch": true
+  },
+  {
+   "id": "pigpen",
+   "name": "猪圈",
+   "sell_price": 0,
+   "sellable": false,
+   "desc": "放牧可找松露。 靠近按 E。",
+   "max_stack": 8,
+   "category": "structure",
+   "structure_id": "pigpen",
+   "size": [
+    1,
+    1
+   ],
+   "blocks": true,
+   "ranch": true
+  },
+  {
+   "id": "hutch",
+   "name": "兔笼",
+   "sell_price": 0,
+   "sellable": false,
+   "desc": "可安置捕获的野兔。 靠近按 E。",
+   "max_stack": 8,
+   "category": "structure",
+   "structure_id": "hutch",
+   "size": [
+    1,
+    1
+   ],
+   "blocks": true,
+   "ranch": true
+  },
+  {
+   "id": "kennel",
+   "name": "伙伴小屋",
+   "sell_price": 0,
+   "sellable": false,
+   "desc": "猎犬、猫、岩獾和猫头鹰的家。 靠近按 E。",
+   "max_stack": 8,
+   "category": "structure",
+   "structure_id": "kennel",
+   "size": [
+    1,
+    1
+   ],
+   "blocks": true,
+   "ranch": true
+  },
+  {
+   "id": "stable",
+   "name": "兽厩",
+   "sell_price": 0,
+   "sellable": false,
+   "desc": "可安置驮牛、马和巨隼。 靠近按 E。",
+   "max_stack": 8,
+   "category": "structure",
+   "structure_id": "stable",
+   "size": [
+    1,
+    1
+   ],
+   "blocks": true,
+   "ranch": true
+  },
+  {
+   "id": "trap",
+   "name": "活捕笼",
+   "sell_price": 0,
+   "sellable": false,
+   "desc": "放在草原，用生菜或胡萝卜诱捕野兔。 靠近按 E。",
+   "max_stack": 8,
+   "category": "structure",
+   "structure_id": "trap",
+   "size": [
+    1,
+    1
+   ],
+   "blocks": true,
+   "ranch": true
+  },
+  {
+   "id": "silo",
+   "name": "蓄料仓",
+   "sell_price": 0,
+   "sellable": false,
+   "desc": "给周围十格内的自动食槽供草。 靠近按 E。",
+   "max_stack": 8,
+   "category": "structure",
+   "structure_id": "silo",
+   "size": [
+    1,
+    1
+   ],
+   "blocks": true,
+   "ranch": true
+  },
+  {
+   "id": "trough",
+   "name": "自动食槽",
+   "sell_price": 0,
+   "sellable": false,
+   "desc": "从料仓供给周围十格的畜舍。 靠近按 E。",
+   "max_stack": 8,
+   "category": "structure",
+   "structure_id": "trough",
+   "size": [
+    1,
+    1
+   ],
+   "blocks": true,
+   "ranch": true
+  },
+  {
+   "id": "collector",
+   "name": "自动收集箱",
+   "sell_price": 0,
+   "sellable": false,
+   "desc": "收集十格内的畜产品，可批量取出。 靠近按 E。",
+   "max_stack": 8,
+   "category": "structure",
+   "structure_id": "collector",
+   "size": [
+    1,
+    1
+   ],
+   "blocks": true,
+   "ranch": true
+  },
+  {
+   "id": "hive",
+   "name": "养蜂箱",
+   "sell_price": 0,
+   "sellable": false,
+   "desc": "非冬季每两天生产蜂蜜。 靠近按 E。",
+   "max_stack": 8,
+   "category": "structure",
+   "structure_id": "hive",
+   "size": [
+    1,
+    1
+   ],
+   "blocks": true,
+   "ranch": true
+  },
+  {
+   "id": "dairy",
+   "name": "乳品桶",
+   "sell_price": 0,
+   "sellable": false,
+   "desc": "将牛奶和羊奶制成乳品。 靠近按 E。",
+   "max_stack": 8,
+   "category": "structure",
+   "structure_id": "dairy",
+   "size": [
+    1,
+    1
+   ],
+   "blocks": true,
+   "ranch": false
+  },
+  {
+   "id": "down_coat",
+   "name": "鹅绒冬衣",
+   "category": "equipment",
+   "equip_slot": "shirt",
+   "max_stack": 1,
+   "sellable": false,
+   "sell_price": 0,
+   "defense": 4,
+   "warmth": 55,
+   "visual_color": "#5c6bc0",
+   "desc": "鹅绒冬衣，由野外材料制作。",
+   "visual_base": "winter_coat"
+  },
+  {
+   "id": "boar_vest",
+   "name": "野猪中甲",
+   "category": "equipment",
+   "equip_slot": "shirt",
+   "max_stack": 1,
+   "sellable": false,
+   "sell_price": 0,
+   "defense": 12,
+   "warmth": 12,
+   "visual_color": "#8d5a2b",
+   "desc": "野猪中甲，由野外材料制作。",
+   "visual_base": "leather_vest"
+  },
+  {
+   "id": "wolf_cloak",
+   "name": "狼皮披风",
+   "category": "equipment",
+   "equip_slot": "cloak",
+   "max_stack": 1,
+   "sellable": false,
+   "sell_price": 0,
+   "defense": 4,
+   "warmth": 35,
+   "visual_color": "#6d4c41",
+   "desc": "狼皮披风，由野外材料制作。",
+   "visual_base": "fur_mantle"
+  },
+  {
+   "id": "crab_mail",
+   "name": "岩壳重甲",
+   "category": "equipment",
+   "equip_slot": "shirt",
+   "max_stack": 1,
+   "sellable": false,
+   "sell_price": 0,
+   "defense": 18,
+   "warmth": 30,
+   "coolness": 30,
+   "speed_bonus": 0.08,
+   "visual_color": "#4dd0e1",
+   "desc": "岩壳重甲，由野外材料制作。",
+   "visual_base": "diamond_armor"
+  },
+  {
+   "id": "fang_spear",
+   "name": "狼牙长矛",
+   "category": "weapon",
+   "tool_type": "weapon",
+   "max_stack": 1,
+   "sellable": false,
+   "sell_price": 0,
+   "combat_damage": 35,
+   "durability": 55,
+   "hunger_cost": 1.5,
+   "desc": "狼牙长矛，由野外材料制作。",
+   "visual_base": "wood_spear"
+  },
+  {
+   "id": "night_cap",
+   "name": "幽光头灯",
+   "category": "equipment",
+   "equip_slot": "hat",
+   "max_stack": 1,
+   "sellable": false,
+   "sell_price": 0,
+   "defense": 6,
+   "glow_radius": 5.2,
+   "visual_color": "#ffd54f",
+   "desc": "幽光头灯，由野外材料制作。",
+   "visual_base": "miner_helmet"
+  },
+  {
+   "id": "venom_spear",
+   "name": "蜂刺毒矛",
+   "category": "weapon",
+   "tool_type": "weapon",
+   "max_stack": 1,
+   "sellable": false,
+   "sell_price": 0,
+   "combat_damage": 29,
+   "durability": 55,
+   "hunger_cost": 1.5,
+   "desc": "蜂刺毒矛，由野外材料制作。",
+   "visual_base": "wood_spear"
+  },
+  {
+   "id": "egg_rice",
+   "name": "蛋炒饭",
+   "sell_price": 72,
+   "sellable": true,
+   "desc": "牧场料理，恢复饱食和生命。",
+   "max_stack": 60,
+   "category": "food",
+   "hunger": 63,
+   "hp": 21,
+   "buff": "hunger_save",
+   "buff_duration": 150
+  },
+  {
+   "id": "duck_soup",
+   "name": "咸鸭蛋粥",
+   "sell_price": 80,
+   "sellable": true,
+   "desc": "牧场料理，恢复饱食和生命。",
+   "max_stack": 60,
+   "category": "food",
+   "hunger": 65,
+   "hp": 22,
+   "buff": "warm",
+   "buff_duration": 150
+  },
+  {
+   "id": "goose_roll",
+   "name": "巨蛋卷",
+   "sell_price": 149,
+   "sellable": true,
+   "desc": "牧场料理，恢复饱食和生命。",
+   "max_stack": 60,
+   "category": "food",
+   "hunger": 82,
+   "hp": 33,
+   "buff": "feast",
+   "buff_duration": 150
+  },
+  {
+   "id": "truffle_egg",
+   "name": "松露煎蛋",
+   "sell_price": 137,
+   "sellable": true,
+   "desc": "牧场料理，恢复饱食和生命。",
+   "max_stack": 60,
+   "category": "food",
+   "hunger": 79,
+   "hp": 31,
+   "buff": "feast",
+   "buff_duration": 150
+  },
+  {
+   "id": "milk_bread",
+   "name": "牛奶面包",
+   "sell_price": 167,
+   "sellable": true,
+   "desc": "牧场料理，恢复饱食和生命。",
+   "max_stack": 60,
+   "category": "food",
+   "hunger": 87,
+   "hp": 36,
+   "buff": "hunger_save",
+   "buff_duration": 150
+  },
+  {
+   "id": "honey_cake",
+   "name": "蜂蜜蛋糕",
+   "sell_price": 83,
+   "sellable": true,
+   "desc": "牧场料理，恢复饱食和生命。",
+   "max_stack": 60,
+   "category": "food",
+   "hunger": 66,
+   "hp": 22,
+   "buff": "speed",
+   "buff_duration": 150
+  },
+  {
+   "id": "chicken_stew",
+   "name": "菌菇鸡汤",
+   "sell_price": 86,
+   "sellable": true,
+   "desc": "牧场料理，恢复饱食和生命。",
+   "max_stack": 60,
+   "category": "food",
+   "hunger": 67,
+   "hp": 23,
+   "buff": "warm",
+   "buff_duration": 150
+  },
+  {
+   "id": "rabbit_hotpot",
+   "name": "萝卜兔肉煲",
+   "sell_price": 98,
+   "sellable": true,
+   "desc": "牧场料理，恢复饱食和生命。",
+   "max_stack": 60,
+   "category": "food",
+   "hunger": 70,
+   "hp": 25,
+   "buff": "warm",
+   "buff_duration": 150
+  },
+  {
+   "id": "beef_pie",
+   "name": "牛肉馅饼",
+   "sell_price": 123,
+   "sellable": true,
+   "desc": "牧场料理，恢复饱食和生命。",
+   "max_stack": 60,
+   "category": "food",
+   "hunger": 76,
+   "hp": 29,
+   "buff": "feast",
+   "buff_duration": 150
+  },
+  {
+   "id": "pork_bowl",
+   "name": "卤肉饭",
+   "sell_price": 101,
+   "sellable": true,
+   "desc": "牧场料理，恢复饱食和生命。",
+   "max_stack": 60,
+   "category": "food",
+   "hunger": 70,
+   "hp": 25,
+   "buff": "hunger_save",
+   "buff_duration": 150
+  },
+  {
+   "id": "mutton_soup",
+   "name": "姜丝羊肉汤",
+   "sell_price": 116,
+   "sellable": true,
+   "desc": "牧场料理，恢复饱食和生命。",
+   "max_stack": 60,
+   "category": "food",
+   "hunger": 74,
+   "hp": 28,
+   "buff": "warm",
+   "buff_duration": 150
+  },
+  {
+   "id": "deer_wrap",
+   "name": "香草鹿肉卷",
+   "sell_price": 123,
+   "sellable": true,
+   "desc": "牧场料理，恢复饱食和生命。",
+   "max_stack": 60,
+   "category": "food",
+   "hunger": 76,
+   "hp": 29,
+   "buff": "speed",
+   "buff_duration": 150
+  },
+  {
+   "id": "crab_bisque",
+   "name": "奶油蟹汤",
+   "sell_price": 142,
+   "sellable": true,
+   "desc": "牧场料理，恢复饱食和生命。",
+   "max_stack": 60,
+   "category": "food",
+   "hunger": 81,
+   "hp": 32,
+   "buff": "warm",
+   "buff_duration": 150
+  },
+  {
+   "id": "potato_gratin",
+   "name": "奶酪焗薯",
+   "sell_price": 114,
+   "sellable": true,
+   "desc": "牧场料理，恢复饱食和生命。",
+   "max_stack": 60,
+   "category": "food",
+   "hunger": 74,
+   "hp": 28,
+   "buff": "hunger_save",
+   "buff_duration": 150
+  },
+  {
+   "id": "goat_salad",
+   "name": "羊酪沙拉",
+   "sell_price": 170,
+   "sellable": true,
+   "desc": "牧场料理，恢复饱食和生命。",
+   "max_stack": 60,
+   "category": "food",
+   "hunger": 88,
+   "hp": 37,
+   "buff": "cool",
+   "buff_duration": 150
+  },
+  {
+   "id": "berry_shake",
+   "name": "浆果奶昔",
+   "sell_price": 120,
+   "sellable": true,
+   "desc": "牧场料理，恢复饱食和生命。",
+   "max_stack": 60,
+   "category": "food",
+   "hunger": 75,
+   "hp": 29,
+   "buff": "cool",
+   "buff_duration": 150
+  },
+  {
+   "id": "lard_noodles",
+   "name": "猪油拌面",
+   "sell_price": 85,
+   "sellable": true,
+   "desc": "牧场料理，恢复饱食和生命。",
+   "max_stack": 60,
+   "category": "food",
+   "hunger": 66,
+   "hp": 23,
+   "buff": "speed",
+   "buff_duration": 150
+  },
+  {
+   "id": "garlic_roast",
+   "name": "蒜香烤肉",
+   "sell_price": 83,
+   "sellable": true,
+   "desc": "牧场料理，恢复饱食和生命。",
+   "max_stack": 60,
+   "category": "food",
+   "hunger": 66,
+   "hp": 22,
+   "buff": "feast",
+   "buff_duration": 150
+  },
+  {
+   "id": "goat_pudding",
+   "name": "羊奶布丁",
+   "sell_price": 127,
+   "sellable": true,
+   "desc": "牧场料理，恢复饱食和生命。",
+   "max_stack": 60,
+   "category": "food",
+   "hunger": 77,
+   "hp": 30,
+   "buff": "cool",
+   "buff_duration": 150
+  },
+  {
+   "id": "cheese_burger",
+   "name": "田园牛堡",
+   "sell_price": 191,
+   "sellable": true,
+   "desc": "牧场料理，恢复饱食和生命。",
+   "max_stack": 60,
+   "category": "food",
+   "hunger": 93,
+   "hp": 40,
+   "buff": "feast",
+   "buff_duration": 150
+  }
+ ],
+ "recipes": [
+  {
+   "id": "farm_coop",
+   "output": "coop",
+   "category": "structure",
+   "station": "hand",
+   "count": 1,
+   "ingredients": {
+    "wood": 8,
+    "fiber": 4
+   }
+  },
+  {
+   "id": "farm_barn",
+   "output": "barn",
+   "category": "structure",
+   "station": "hand",
+   "count": 1,
+   "ingredients": {
+    "wood": 12,
+    "stone": 6
+   }
+  },
+  {
+   "id": "farm_pigpen",
+   "output": "pigpen",
+   "category": "structure",
+   "station": "hand",
+   "count": 1,
+   "ingredients": {
+    "wood": 9,
+    "fiber": 4
+   }
+  },
+  {
+   "id": "farm_hutch",
+   "output": "hutch",
+   "category": "structure",
+   "station": "hand",
+   "count": 1,
+   "ingredients": {
+    "wood": 4,
+    "fiber": 3
+   }
+  },
+  {
+   "id": "farm_kennel",
+   "output": "kennel",
+   "category": "structure",
+   "station": "hand",
+   "count": 1,
+   "ingredients": {
+    "wood": 6,
+    "fiber": 3
+   }
+  },
+  {
+   "id": "farm_stable",
+   "output": "stable",
+   "category": "structure",
+   "station": "hand",
+   "count": 1,
+   "ingredients": {
+    "wood": 14,
+    "stone": 5
+   }
+  },
+  {
+   "id": "farm_trap",
+   "output": "trap",
+   "category": "structure",
+   "station": "hand",
+   "count": 1,
+   "ingredients": {
+    "wood": 4,
+    "fiber": 2
+   }
+  },
+  {
+   "id": "farm_silo",
+   "output": "silo",
+   "category": "structure",
+   "station": "workbench",
+   "count": 1,
+   "ingredients": {
+    "wood": 10,
+    "copper_ingot": 2
+   }
+  },
+  {
+   "id": "farm_trough",
+   "output": "trough",
+   "category": "structure",
+   "station": "workbench",
+   "count": 1,
+   "ingredients": {
+    "wood": 6,
+    "copper_ingot": 1
+   }
+  },
+  {
+   "id": "farm_collector",
+   "output": "collector",
+   "category": "structure",
+   "station": "workbench",
+   "count": 1,
+   "ingredients": {
+    "wood": 8,
+    "iron_ingot": 1,
+    "copper_ingot": 1
+   }
+  },
+  {
+   "id": "farm_hive",
+   "output": "hive",
+   "category": "structure",
+   "station": "hand",
+   "count": 1,
+   "ingredients": {
+    "wood": 6,
+    "wax": 2,
+    "queen": 1
+   }
+  },
+  {
+   "id": "farm_dairy",
+   "output": "dairy",
+   "category": "structure",
+   "station": "workbench",
+   "count": 1,
+   "ingredients": {
+    "wood": 6,
+    "copper_ingot": 1
+   }
+  },
+  {
+   "id": "farm_lead",
+   "output": "lead",
+   "category": "material",
+   "station": "hand",
+   "count": 1,
+   "ingredients": {
+    "rope": 1,
+    "fiber": 2
+   }
+  },
+  {
+   "id": "farm_whistle",
+   "output": "whistle",
+   "category": "material",
+   "station": "hand",
+   "count": 1,
+   "ingredients": {
+    "wood": 2,
+    "fiber": 1
+   }
+  },
+  {
+   "id": "farm_bandage",
+   "output": "bandage",
+   "category": "material",
+   "station": "hand",
+   "count": 1,
+   "ingredients": {
+    "fiber": 3,
+    "wild_flower": 1
+   }
+  },
+  {
+   "id": "farm_bone_meal",
+   "output": "bone_meal",
+   "category": "material",
+   "station": "hand",
+   "count": 1,
+   "ingredients": {
+    "bone": 2
+   }
+  },
+  {
+   "id": "farm_salt_block",
+   "output": "salt_block",
+   "category": "material",
+   "station": "hand",
+   "count": 1,
+   "ingredients": {
+    "salt": 2
+   }
+  },
+  {
+   "id": "farm_sugar",
+   "output": "sugar",
+   "category": "material",
+   "station": "hand",
+   "count": 1,
+   "ingredients": {
+    "beet": 1
+   }
+  },
+  {
+   "id": "farm_arrow",
+   "output": "arrow",
+   "category": "material",
+   "station": "hand",
+   "count": 6,
+   "ingredients": {
+    "feather": 1,
+    "wood": 1
+   }
+  },
+  {
+   "id": "farm_ox_saddle",
+   "output": "ox_saddle",
+   "category": "material",
+   "station": "hand",
+   "count": 1,
+   "ingredients": {
+    "hide": 1,
+    "wood": 4
+   }
+  },
+  {
+   "id": "farm_horse_saddle",
+   "output": "horse_saddle",
+   "category": "material",
+   "station": "hand",
+   "count": 1,
+   "ingredients": {
+    "deer_hide": 2,
+    "silk": 2
+   }
+  },
+  {
+   "id": "farm_falcon_saddle",
+   "output": "falcon_saddle",
+   "category": "material",
+   "station": "hand",
+   "count": 1,
+   "ingredients": {
+    "deer_hide": 1,
+    "feather": 4,
+    "silk": 2
+   }
+  },
+  {
+   "id": "farm_icebag",
+   "output": "icebag",
+   "category": "material",
+   "station": "workbench",
+   "count": 1,
+   "ingredients": {
+    "summer_melon": 1,
+    "iron_ingot": 1
+   }
+  },
+  {
+   "id": "farm_plow",
+   "output": "plow",
+   "category": "material",
+   "station": "workbench",
+   "count": 1,
+   "ingredients": {
+    "copper_ingot": 1,
+    "iron_ingot": 2
+   }
+  },
+  {
+   "id": "farm_shoes",
+   "output": "shoes",
+   "category": "material",
+   "station": "workbench",
+   "count": 1,
+   "ingredients": {
+    "iron_ingot": 2
+   }
+  },
+  {
+   "id": "farm_harness",
+   "output": "harness",
+   "category": "material",
+   "station": "hand",
+   "count": 1,
+   "ingredients": {
+    "silk": 3,
+    "bat_wing": 2,
+    "feather": 3
+   }
+  },
+  {
+   "id": "farm_trellis",
+   "output": "trellis",
+   "category": "material",
+   "station": "hand",
+   "count": 1,
+   "ingredients": {
+    "wood": 1,
+    "horn": 1
+   }
+  },
+  {
+   "id": "farm_rope",
+   "output": "rope",
+   "category": "material",
+   "station": "hand",
+   "count": 1,
+   "ingredients": {
+    "silk": 1
+   }
+  },
+  {
+   "id": "farm_herb_salve",
+   "output": "herb_salve",
+   "category": "supply",
+   "station": "hand",
+   "count": 1,
+   "ingredients": {
+    "venom": 1,
+    "wild_flower": 2
+   }
+  },
+  {
+   "id": "farm_down_coat",
+   "output": "down_coat",
+   "category": "equipment",
+   "station": "workbench",
+   "count": 1,
+   "ingredients": {
+    "goose_down": 3,
+    "duck_down": 2,
+    "wool": 2
+   }
+  },
+  {
+   "id": "farm_boar_vest",
+   "output": "boar_vest",
+   "category": "equipment",
+   "station": "workbench",
+   "count": 1,
+   "ingredients": {
+    "pig_hide": 3,
+    "tusk": 1,
+    "rope": 2
+   }
+  },
+  {
+   "id": "farm_wolf_cloak",
+   "output": "wolf_cloak",
+   "category": "equipment",
+   "station": "workbench",
+   "count": 1,
+   "ingredients": {
+    "wolf_hide": 2,
+    "fur": 2
+   }
+  },
+  {
+   "id": "farm_crab_mail",
+   "output": "crab_mail",
+   "category": "equipment",
+   "station": "workbench",
+   "count": 1,
+   "ingredients": {
+    "rock_shell": 3,
+    "carapace": 2,
+    "iron_ingot": 2
+   }
+  },
+  {
+   "id": "farm_fang_spear",
+   "output": "fang_spear",
+   "category": "weapon",
+   "station": "workbench",
+   "count": 1,
+   "ingredients": {
+    "wood": 3,
+    "fang": 2,
+    "antler": 1
+   }
+  },
+  {
+   "id": "farm_night_cap",
+   "output": "night_cap",
+   "category": "equipment",
+   "station": "workbench",
+   "count": 1,
+   "ingredients": {
+    "glow_dust": 3,
+    "shadow": 1,
+    "bat_wing": 1
+   }
+  },
+  {
+   "id": "farm_venom_spear",
+   "output": "venom_spear",
+   "category": "weapon",
+   "station": "workbench",
+   "count": 1,
+   "ingredients": {
+    "wood": 3,
+    "sting": 3,
+    "venom": 1
+   }
+  }
+ ],
+ "preparations": [
+  {
+   "id": "ranch_rich_fertilizer0",
+   "station": "compost_bin",
+   "output": "rich_fertilizer",
+   "ingredients": [
+    "bird_dung",
+    "spoiled"
+   ],
+   "minutes": 360,
+   "count": 2
+  },
+  {
+   "id": "ranch_rich_fertilizer1",
+   "station": "compost_bin",
+   "output": "rich_fertilizer",
+   "ingredients": [
+    "bird_dung",
+    "@organic",
+    "@organic"
+   ],
+   "minutes": 480,
+   "count": 2
+  },
+  {
+   "id": "ranch_rich_fertilizer2",
+   "station": "compost_bin",
+   "output": "rich_fertilizer",
+   "ingredients": [
+    "wet_dung",
+    "spoiled"
+   ],
+   "minutes": 360,
+   "count": 2
+  },
+  {
+   "id": "ranch_rich_fertilizer3",
+   "station": "compost_bin",
+   "output": "rich_fertilizer",
+   "ingredients": [
+    "wet_dung",
+    "@organic",
+    "@organic"
+   ],
+   "minutes": 480,
+   "count": 2
+  },
+  {
+   "id": "ranch_rich_fertilizer4",
+   "station": "compost_bin",
+   "output": "rich_fertilizer",
+   "ingredients": [
+    "goose_dung",
+    "spoiled"
+   ],
+   "minutes": 360,
+   "count": 2
+  },
+  {
+   "id": "ranch_rich_fertilizer5",
+   "station": "compost_bin",
+   "output": "rich_fertilizer",
+   "ingredients": [
+    "goose_dung",
+    "@organic",
+    "@organic"
+   ],
+   "minutes": 480,
+   "count": 2
+  },
+  {
+   "id": "ranch_rich_fertilizer6",
+   "station": "compost_bin",
+   "output": "rich_fertilizer",
+   "ingredients": [
+    "cow_dung",
+    "spoiled"
+   ],
+   "minutes": 360,
+   "count": 2
+  },
+  {
+   "id": "ranch_rich_fertilizer7",
+   "station": "compost_bin",
+   "output": "rich_fertilizer",
+   "ingredients": [
+    "cow_dung",
+    "@organic",
+    "@organic"
+   ],
+   "minutes": 480,
+   "count": 2
+  },
+  {
+   "id": "ranch_rich_fertilizer8",
+   "station": "compost_bin",
+   "output": "rich_fertilizer",
+   "ingredients": [
+    "pig_dung",
+    "spoiled"
+   ],
+   "minutes": 180,
+   "count": 2
+  },
+  {
+   "id": "ranch_rich_fertilizer9",
+   "station": "compost_bin",
+   "output": "rich_fertilizer",
+   "ingredients": [
+    "pig_dung",
+    "@organic",
+    "@organic"
+   ],
+   "minutes": 240,
+   "count": 2
+  },
+  {
+   "id": "ranch_rich_fertilizer10",
+   "station": "compost_bin",
+   "output": "rich_fertilizer",
+   "ingredients": [
+    "sheep_dung",
+    "spoiled"
+   ],
+   "minutes": 360,
+   "count": 2
+  },
+  {
+   "id": "ranch_rich_fertilizer11",
+   "station": "compost_bin",
+   "output": "rich_fertilizer",
+   "ingredients": [
+    "sheep_dung",
+    "@organic",
+    "@organic"
+   ],
+   "minutes": 480,
+   "count": 2
+  },
+  {
+   "id": "ranch_rich_fertilizer12",
+   "station": "compost_bin",
+   "output": "rich_fertilizer",
+   "ingredients": [
+    "rabbit_dung",
+    "spoiled"
+   ],
+   "minutes": 360,
+   "count": 2
+  },
+  {
+   "id": "ranch_rich_fertilizer13",
+   "station": "compost_bin",
+   "output": "rich_fertilizer",
+   "ingredients": [
+    "rabbit_dung",
+    "@organic",
+    "@organic"
+   ],
+   "minutes": 480,
+   "count": 2
+  },
+  {
+   "id": "ranch_rich_fertilizer14",
+   "station": "compost_bin",
+   "output": "rich_fertilizer",
+   "ingredients": [
+    "manure",
+    "spoiled"
+   ],
+   "minutes": 360,
+   "count": 2
+  },
+  {
+   "id": "ranch_rich_fertilizer15",
+   "station": "compost_bin",
+   "output": "rich_fertilizer",
+   "ingredients": [
+    "manure",
+    "@organic",
+    "@organic",
+    "@organic"
+   ],
+   "minutes": 480,
+   "count": 2
+  },
+  {
+   "id": "ranch_compost16",
+   "station": "compost_bin",
+   "output": "compost",
+   "ingredients": [
+    "monster_meat",
+    "@organic"
+   ],
+   "minutes": 300,
+   "count": 2
+  },
+  {
+   "id": "ranch_butter17",
+   "station": "dairy",
+   "output": "butter",
+   "ingredients": [
+    "milk"
+   ],
+   "minutes": 70,
+   "count": 1
+  },
+  {
+   "id": "ranch_cheese18",
+   "station": "dairy",
+   "output": "cheese",
+   "ingredients": [
+    "milk",
+    "salt"
+   ],
+   "minutes": 100,
+   "count": 1
+  },
+  {
+   "id": "ranch_goat_cheese19",
+   "station": "dairy",
+   "output": "goat_cheese",
+   "ingredients": [
+    "goat_milk",
+    "salt"
+   ],
+   "minutes": 120,
+   "count": 1
+  },
+  {
+   "id": "ranch_cooking_oil20",
+   "station": "fryer",
+   "output": "cooking_oil",
+   "ingredients": [
+    "lard"
+   ],
+   "minutes": 40,
+   "count": 2
+  },
+  {
+   "id": "ranch_jerky21",
+   "station": "bakery",
+   "output": "jerky",
+   "ingredients": [
+    "monster_meat"
+   ],
+   "minutes": 60,
+   "count": 1
+  },
+  {
+   "id": "ranch_egg_rice22",
+   "station": "cookpot",
+   "output": "egg_rice",
+   "ingredients": [
+    "egg",
+    "rice",
+    "scallion"
+   ],
+   "minutes": 0,
+   "count": 1
+  },
+  {
+   "id": "ranch_duck_soup23",
+   "station": "cookpot",
+   "output": "duck_soup",
+   "ingredients": [
+    "duck_egg",
+    "rice",
+    "salt"
+   ],
+   "minutes": 0,
+   "count": 1
+  },
+  {
+   "id": "ranch_goose_roll24",
+   "station": "cookpot",
+   "output": "goose_roll",
+   "ingredients": [
+    "goose_egg",
+    "onion",
+    "bell_pepper"
+   ],
+   "minutes": 0,
+   "count": 1
+  },
+  {
+   "id": "ranch_truffle_egg25",
+   "station": "cookpot",
+   "output": "truffle_egg",
+   "ingredients": [
+    "truffle",
+    "egg",
+    "butter"
+   ],
+   "minutes": 0,
+   "count": 1
+  },
+  {
+   "id": "ranch_milk_bread26",
+   "station": "cookpot",
+   "output": "milk_bread",
+   "ingredients": [
+    "milk",
+    "dough",
+    "butter"
+   ],
+   "minutes": 0,
+   "count": 1
+  },
+  {
+   "id": "ranch_honey_cake27",
+   "station": "cookpot",
+   "output": "honey_cake",
+   "ingredients": [
+    "honey",
+    "flour",
+    "egg"
+   ],
+   "minutes": 0,
+   "count": 1
+  },
+  {
+   "id": "ranch_chicken_stew28",
+   "station": "cookpot",
+   "output": "chicken_stew",
+   "ingredients": [
+    "poultry",
+    "mushroom",
+    "ginger"
+   ],
+   "minutes": 0,
+   "count": 1
+  },
+  {
+   "id": "ranch_rabbit_hotpot29",
+   "station": "cookpot",
+   "output": "rabbit_hotpot",
+   "ingredients": [
+    "rabbit_meat",
+    "carrot",
+    "potato"
+   ],
+   "minutes": 0,
+   "count": 1
+  },
+  {
+   "id": "ranch_beef_pie30",
+   "station": "cookpot",
+   "output": "beef_pie",
+   "ingredients": [
+    "beef",
+    "dough",
+    "onion"
+   ],
+   "minutes": 0,
+   "count": 1
+  },
+  {
+   "id": "ranch_pork_bowl31",
+   "station": "cookpot",
+   "output": "pork_bowl",
+   "ingredients": [
+    "pork",
+    "rice",
+    "garlic"
+   ],
+   "minutes": 0,
+   "count": 1
+  },
+  {
+   "id": "ranch_mutton_soup32",
+   "station": "cookpot",
+   "output": "mutton_soup",
+   "ingredients": [
+    "mutton",
+    "ginger",
+    "turnip"
+   ],
+   "minutes": 0,
+   "count": 1
+  },
+  {
+   "id": "ranch_deer_wrap33",
+   "station": "cookpot",
+   "output": "deer_wrap",
+   "ingredients": [
+    "venison",
+    "lettuce",
+    "dough"
+   ],
+   "minutes": 0,
+   "count": 1
+  },
+  {
+   "id": "ranch_crab_bisque34",
+   "station": "cookpot",
+   "output": "crab_bisque",
+   "ingredients": [
+    "crab_meat",
+    "milk",
+    "corn"
+   ],
+   "minutes": 0,
+   "count": 1
+  },
+  {
+   "id": "ranch_potato_gratin35",
+   "station": "cookpot",
+   "output": "potato_gratin",
+   "ingredients": [
+    "potato",
+    "cheese"
+   ],
+   "minutes": 0,
+   "count": 1
+  },
+  {
+   "id": "ranch_goat_salad36",
+   "station": "cookpot",
+   "output": "goat_salad",
+   "ingredients": [
+    "goat_cheese",
+    "lettuce",
+    "cucumber"
+   ],
+   "minutes": 0,
+   "count": 1
+  },
+  {
+   "id": "ranch_berry_shake37",
+   "station": "cookpot",
+   "output": "berry_shake",
+   "ingredients": [
+    "milk",
+    "berry",
+    "honey"
+   ],
+   "minutes": 0,
+   "count": 1
+  },
+  {
+   "id": "ranch_lard_noodles38",
+   "station": "cookpot",
+   "output": "lard_noodles",
+   "ingredients": [
+    "lard",
+    "noodles",
+    "scallion"
+   ],
+   "minutes": 0,
+   "count": 1
+  },
+  {
+   "id": "ranch_garlic_roast39",
+   "station": "cookpot",
+   "output": "garlic_roast",
+   "ingredients": [
+    "garlic",
+    "raw_meat",
+    "potato"
+   ],
+   "minutes": 0,
+   "count": 1
+  },
+  {
+   "id": "ranch_goat_pudding40",
+   "station": "cookpot",
+   "output": "goat_pudding",
+   "ingredients": [
+    "goat_milk",
+    "egg",
+    "honey"
+   ],
+   "minutes": 0,
+   "count": 1
+  },
+  {
+   "id": "ranch_cheese_burger41",
+   "station": "cookpot",
+   "output": "cheese_burger",
+   "ingredients": [
+    "beef",
+    "bread",
+    "cheese",
+    "tomato"
+   ],
+   "minutes": 0,
+   "count": 1
+  }
+ ]
+}

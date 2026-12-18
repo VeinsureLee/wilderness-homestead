@@ -210,7 +210,7 @@ func _build_ui() -> void:
 	map_center.add_child(_minimap_ctrl)
 
 	var shortcut_lbl := Label.new()
-	shortcut_lbl.text = "[Tab]包 [M]地图 [G]图鉴 [K]食谱"
+	shortcut_lbl.text = "[M]地图 [G]图鉴 [K]食谱 [V]牧场"
 	shortcut_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	shortcut_lbl.add_theme_font_size_override("font_size", 10)
 	shortcut_lbl.add_theme_color_override("font_color", Color(0.8, 0.76, 0.68))

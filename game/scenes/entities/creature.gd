@@ -22,12 +22,197 @@ var _hurt_flash: float = 0.0
 var _knockback_vel: Vector2 = Vector2.ZERO
 var _hop_phase: float = 0.0
 
+var cfg := {}
+var cub := false
+var looted := false
+var hounded := 0.0
+var highlight := 0.0
+var burrow := -1.0
+var strike := Vector2.ZERO
+var slow := 0.0
+var mirror := false
+var reveal := false
+
+func anger() -> void:
+	_provoked = true
+	if creature_id in ["bee","bison"]:
+		for other in get_tree().get_nodes_in_group("creatures"):
+			if other.creature_id==creature_id and global_position.distance_to(other.global_position)<192:
+				other._provoked = true
+
+func active_now() -> bool:
+	if cfg.is_empty():
+		return true
+	if creature_id=="bee" and TimeManager.get_season()=="winter":
+		return false
+	var night := TimeManager.get_phase()!="day"
+	return cfg.period=="all" or (cfg.period=="night")==night
+
+func wild_step(dt: float) -> void:
+	visible = active_now()
+	if not visible:
+		return
+	var world = GameManager.world_node
+	var farm = world.ranch
+	var p: Vector2 = world.player.global_position
+	var dist := global_position.distance_to(p)
+	var origin := global_position.distance_to(home_pos)
+	if dist>750 and origin<64:
+		return
+	_hop_phase += dt*7
+	hounded = maxf(0,hounded-dt)
+	highlight = maxf(0,highlight-dt)
+	slow = maxf(0,slow-dt)
+	_state_timer -= dt
+	_attack_cd = maxf(0,_attack_cd-dt)
+	_hurt_flash = maxf(0,_hurt_flash-dt)
+	queue_redraw()
+	if creature_id=="wild_rabbit" and dist<288:
+		_manure_time -= dt*TimeManager.speed_multiplier
+		if _manure_time<=0:
+			world.spawn_dropped_item(global_position,"manure",1)
+			_manure_time = 120
+	if creature_id=="beetle":
+		if dist<115 and world.player._torch_light.enabled:
+			if burrow<0:
+				burrow = 3
+		if burrow>=0:
+			burrow -= dt
+			if burrow<=0:
+				queue_free()
+				return
+	var prey := ""
+	var timid: bool = behavior in ["timid","helper","mount"]
+	if creature_id=="crab":
+		reveal = dist<64 or _provoked or (farm.follower("badger") and dist<320)
+		if not reveal:
+			return
+	if not timid and not farm.flying:
+		for uid in farm.views:
+			var helper = farm.views[uid]
+			if helper.data.id not in ["dog","badger"] or helper.data.injury>0:
+				continue
+			var proximity := global_position.distance_to(helper.global_position)
+			if proximity<minf(145,dist+18):
+				dist = proximity
+				prey = uid
+				p = helper.global_position
+	var aim := global_position.direction_to(p)
+	var step := Vector2.ZERO
+	var tile: Vector2i = world.world_to_tile(global_position)
+	var safe: bool = world.get_biome_at(tile.x,tile.y)=="home_meadow"
+	if state=="stunned" and _state_timer>0:
+		return
+	if creature_id=="spider" and dist<49 and not farm.flying:
+		farm.web = 0.8
+	if origin>cfg.leash*32 or safe or (state=="return" and origin>28):
+		state = "return"
+		_provoked = false
+		step = global_position.direction_to(home_pos)
+	elif timid and (dist<cfg.alert*32*(0.42 if Input.is_key_pressed(KEY_C) else 1.0) or _provoked or burrow>=0):
+		state = "flee"
+		step = -aim
+		_provoked = false
+	elif not timid and not farm.flying and (behavior=="hostile" and dist<=cfg.alert*32 or _provoked or cub and dist<68):
+		if state=="windup" and _state_timer<=0:
+			state = "rush"
+			_state_timer = 0.36
+		if state=="rush" and _state_timer>0:
+			step = strike*3.8
+		elif state!="windup":
+			state = "chase"
+			step = aim
+			if creature_id=="wolf" and dist>68:
+				step = aim.rotated(0.45 if get_instance_id()%2 else -0.45)
+			if _attack_cd<=0 and dist<115 and creature_id in ["wild_goat","oak_boar","bison","bat"]:
+				state = "windup"
+				_state_timer = 0.8 if creature_id=="bison" else 0.55
+				strike = aim
+				step = Vector2.ZERO
+			if creature_id=="spider" and dist>60 and dist<150 and _attack_cd<=0:
+				farm.web = 1.5
+				_attack_cd = 2.1
+		if dist<=30 and _attack_cd<=0 and state!="windup":
+			if prey!="":
+				farm.injure(farm.herd[prey],attack_damage)
+			elif farm.riding!="":
+				farm.injure(farm.herd[farm.riding],attack_damage)
+			else:
+				world.player.take_damage(attack_damage,aim*(245 if creature_id=="wild_goat" else 100))
+				if creature_id in ["bee","spider"]:
+					farm.poison = 3.0
+				if creature_id=="bat":
+					hp = mini(max_hp,hp+6)
+			_attack_cd = cfg.interval
+		if state=="rush" and _state_timer<dt:
+			_attack_cd = cfg.interval
+	else:
+		if _state_timer<=0 or state not in ["wander","idle"]:
+			state = "wander" if randf()<0.55 else "idle"
+			_state_timer = randf_range(0.9,2.6)
+			_wander_dir = Vector2.RIGHT.rotated(randf()*TAU)
+		if state=="wander":
+			step = _wander_dir*0.34
+	if absf(step.x)>0.05:
+		mirror = step.x<0
+	step *= move_speed*dt*(0.36 if hounded>0 or slow>0 else 1.0)
+	if _knockback_vel.length()>5:
+		step = _knockback_vel*dt
+		_knockback_vel = _knockback_vel.move_toward(Vector2.ZERO,370*dt)
+	if creature_id in ["bat","bee"] or (state=="flee" and creature_id in ["pheasant","deer"]):
+		global_position += step
+		global_position = global_position.clamp(Vector2.ONE*18,Vector2(WorldGenerator.WORLD_TILES_X,WorldGenerator.WORLD_TILES_Y)*32-Vector2.ONE*18)
+	elif step.length()>0 and not _move_with_grid(step):
+		if state=="rush" and creature_id=="oak_boar":
+			state = "stunned"
+			_state_timer = 1.5
+		elif state=="return" and dist>380:
+			global_position = home_pos
+		else:
+			_wander_dir = _wander_dir.rotated(1.6)
+
+func wild_draw() -> void:
+	if creature_id=="crab" and not reveal:
+		draw_texture(ArtDB.get_prop_texture("iron_vein"),Vector2(-16,-30))
+		return
+	if creature_id=="spider":
+		for i in 6:
+			draw_line(Vector2.ZERO,Vector2.RIGHT.rotated(i*TAU/6)*43,Color("#fff6e976"))
+		for r in [13,25,37]:
+			draw_arc(Vector2.ZERO,r,0,TAU,6,Color("#fff6e966"))
+	if highlight>0 or creature_id=="beetle":
+		draw_circle(Vector2(0,-12),20,Color("#ffbb654d") if highlight>0 else Color("#41fbd75c"))
+	var frame := int(_hop_phase)%2 if state!="idle" or creature_id in ["bat","bee"] else 0
+	var tex: Texture2D = ArtDB.animals[creature_id+str(frame)]
+	draw_set_transform(Vector2.ZERO,0,Vector2(1,0.32))
+	draw_circle(Vector2.ZERO,12,Color("#24192954"))
+	draw_set_transform(Vector2(0,-9 if creature_id in ["bee","bat"] else 0),0,Vector2(-1 if mirror else 1,1))
+	draw_texture(tex,Vector2(-24,-36),Color("#ff9585") if _hurt_flash>0 else Color.WHITE)
+	if cub:
+		draw_texture_rect(tex,Rect2(10,-17,24,20),false)
+	draw_set_transform(Vector2.ZERO)
+	if state=="windup":
+		draw_line(Vector2.ZERO,strike*100,Color("#ff6738b9"),2)
+	if state=="stunned":
+		draw_string(ThemeDB.fallback_font,Vector2(-9,-25),"★★",HORIZONTAL_ALIGNMENT_LEFT,-1,10,Color.YELLOW)
+
 func setup(p_id: String, spawn_pos: Vector2) -> void:
 	creature_id = p_id
 	global_position = spawn_pos
 	home_pos = spawn_pos
 	add_to_group("creatures")
 
+	if ItemDB.animals.has(p_id):
+		cfg = ItemDB.animals[p_id]
+		display_name = cfg.name
+		max_hp = cfg.hp
+		hp = max_hp
+		attack_damage = cfg.power
+		move_speed = cfg.speed*TILE_SIZE
+		behavior = cfg.category
+		cub = p_id=="oak_boar" and randf()<0.5
+		visible = active_now()
+		return
 	match creature_id:
 		"wild_rabbit":
 			display_name = "草原野兔"
@@ -57,6 +242,11 @@ func _physics_process(delta: float) -> void:
 	if not GameManager.in_game or TimeManager.paused or GameManager.ui_modal_open:
 		return
 
+	if not cfg.is_empty():
+		wild_step(delta)
+		return
+	if GameManager.world_node!=null and GameManager.world_node.ranch.flying:
+		return
 	_hurt_flash = maxf(0.0, _hurt_flash - delta)
 	_attack_cd = maxf(0.0, _attack_cd - delta)
 
@@ -174,7 +364,19 @@ func _move_with_grid(step: Vector2) -> bool:
 		moved = true
 	return moved
 
-func take_damage(amount: int, hit_dir: Vector2) -> void:
+func take_damage(amount: int, hit_dir: Vector2, tool := "") -> void:
+	if hp<=0 or is_queued_for_deletion():
+		return
+	if creature_id=="crab":
+		amount = amount*2 if tool=="pickaxe" else (ceili(amount*0.5) if (hit_dir.x>0)==mirror else amount)
+	if creature_id=="bat" and (GameManager.player_node._torch_light.enabled or GameManager.active_buffs.has("garlic")):
+		amount *= 2
+	if creature_id=="beetle":
+		burrow = 3.0
+	if creature_id=="pheasant" and hp==max_hp:
+		GameManager.world_node.spawn_dropped_item(global_position,"feather",1)
+	if not cfg.is_empty():
+		anger()
 	hp -= amount
 	_hurt_flash = 0.18
 	_knockback_vel = hit_dir.normalized() * 165.0
@@ -194,6 +396,13 @@ func take_damage(amount: int, hit_dir: Vector2) -> void:
 
 func _die() -> void:
 	var world = GameManager.world_node
+	if not cfg.is_empty():
+		for entry in cfg.drops:
+			var parts: PackedStringArray = entry.split(":")
+			if parts.size()<3 or randf()<float(parts[2]):
+				world.spawn_dropped_item(global_position,parts[0],int(parts[1]))
+		queue_free()
+		return
 	if world != null:
 		match creature_id:
 			"wild_rabbit":
@@ -214,7 +423,11 @@ func _die() -> void:
 	queue_free()
 
 func _draw() -> void:
-	var tex := ArtDB.get_entity_texture(creature_id)
+	var tex: Texture2D
+	if not cfg.is_empty():
+		wild_draw()
+	else:
+		tex = ArtDB.get_entity_texture(creature_id)
 	if tex != null:
 		var hop := absf(sin(_hop_phase)) * 3.0 if state in ["wander", "chase", "flee", "return"] else 0.0
 		var col := Color(1.0, 0.35, 0.35, 1.0) if _hurt_flash > 0.0 else Color.WHITE

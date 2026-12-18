@@ -8,6 +8,7 @@ var inv_modal: InventoryCraftModal
 var container_shop_modal: ContainerShopModals
 var map_pause_modal: MapAndPauseModals
 var title_screen: TitleScreen
+var pasture := preload("res://scenes/ui/pasture.gd").new()
 var cookbook := preload("res://scenes/ui/cookbook.gd").new()
 var almanac := preload("res://scenes/ui/crop_almanac.gd").new()
 
@@ -40,6 +41,11 @@ func _ready() -> void:
 	container_shop_modal.seed_info_requested.connect(almanac.open_modal)
 	almanac.closed.connect(container_shop_modal.resume_shop)
 
+	ui_layer.add_child(pasture)
+	world.ranch.requested.connect(func(tab: String, key: String):
+		_close_all_modals()
+		pasture.open_modal(world.ranch,tab,key)
+	)
 	ui_layer.add_child(cookbook)
 	cookbook.closed.connect(container_shop_modal.resume_kitchen)
 	EventBus.open_recipe_requested.connect(_read_recipe)
@@ -85,6 +91,23 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not GameManager.in_game:
 		return
 
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode==KEY_V:
+			if pasture.visible:
+				pasture.close_modal()
+			else:
+				var shopping := container_shop_modal.visible and container_shop_modal.mode=="shop"
+				world.ranch.requested.emit("shop" if shopping else world.ranch.roster_page(),"")
+			get_viewport().set_input_as_handled()
+			return
+		if not GameManager.ui_modal_open and not TimeManager.paused:
+			if event.keycode==KEY_F:
+				world.ranch.forage()
+				return
+			if event.keycode==KEY_R:
+				if world.player._pending.is_empty() and not world.player._charging_tool and world.player.fishing.state.is_empty():
+					world.ranch.mount(world.ranch.bound)
+				return
 	if event.is_action_pressed("toggle_cookbook"):
 		SfxManager.play("ui_click")
 		if cookbook.visible:
@@ -130,7 +153,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 
 	if event.is_action_pressed("debug_next_day"):
-		if almanac.visible or cookbook.visible:
+		if almanac.visible or cookbook.visible or pasture.visible:
 			_close_all_modals()
 		TimeManager.advance_to_next_morning(false)
 		hud.refresh_all()
@@ -170,9 +193,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 
 func _is_any_modal_open() -> bool:
-	return inv_modal.visible or container_shop_modal.visible or map_pause_modal.visible or almanac.visible or cookbook.visible
+	return inv_modal.visible or container_shop_modal.visible or map_pause_modal.visible or almanac.visible or cookbook.visible or pasture.visible
 
 func _close_all_modals() -> void:
+	pasture.close_modal()
 	cookbook.close_modal()
 	almanac.close_modal()
 	inv_modal.close_modal()

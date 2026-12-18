@@ -44,11 +44,16 @@ static func remaining(c: Dictionary, plant: Dictionary, fertility: int) -> int:
 	var target := int(c.regrow_days if plant.get("regrowing",false) else c.grow_days)
 	return maxi(1, ceili(float(target*10-progress(plant))/rate(c,fertility)))
 
-static func grow(c: Dictionary, plant: Dictionary, fertility: int) -> void:
+static func grow(c: Dictionary, plant: Dictionary, fertility: int, duck_bonus := false) -> void:
 	if plant.get("mature",false):
 		return
 	var goal := int(c.regrow_days if plant.get("regrowing",false) else c.grow_days)*10
-	var amount := mini(goal, progress(plant)+rate(c,fertility))
+	var step := rate(c,fertility)
+	if duck_bonus:
+		var bonus := int(plant.get("duck_fraction",0))+step*15
+		step += bonus/100
+		plant.duck_fraction = bonus%100
+	var amount := mini(goal, progress(plant)+step)
 	plant["days_grown"] = amount / 10
 	plant["tenths"] = amount % 10
 	plant["soil_sum"] = int(plant.get("soil_sum",0)) + fertility
@@ -59,7 +64,7 @@ static func grow(c: Dictionary, plant: Dictionary, fertility: int) -> void:
 		plant["quality"] = grade(average,randi_range(0,99))
 
 static func reset_cycle(plant: Dictionary) -> void:
-	for key in ["quality","soil_sum","wet_days","tenths"]:
+	for key in ["quality","soil_sum","wet_days","tenths","duck_fraction"]:
 		plant.erase(key)
 
 static func harvest_tip(c: Dictionary) -> String:

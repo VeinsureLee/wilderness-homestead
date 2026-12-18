@@ -3,7 +3,7 @@ extends "res://scenes/ui/book_base.gd"
 const TABS := {
 	"cookpot": "锅中菜", "classic": "家常菜", "grain_mill": "研磨",
 	"kneading_board": "揉面", "pickle_crock": "腌制", "fryer": "油炸",
-	"bakery": "烘焙", "compost_bin": "堆肥"
+	"bakery": "烘焙", "dairy": "乳品", "compost_bin": "堆肥"
 }
 const BUFFS := {"warm":"暖身", "cool":"清凉", "hunger_save":"耐饿", "speed":"加速", "feast":"盛宴"}
 const PER_PAGE := 14
@@ -29,6 +29,9 @@ func open_modal(group := "cookpot", target := {}, contents := []) -> void:
 		if target.has("ingredients"):
 			_family_example[dish] = target.ingredients
 	_select(group if TABS.has(group) else "cookpot", dish, target.get("ingredients",[]))
+
+func _per_page() -> int:
+	return 8 if station=="compost_bin" else PER_PAGE
 
 func _entries(tab: String) -> Array:
 	return ItemDB.cookpot_recipes if tab=="classic" else ItemDB.preparations[tab]
@@ -68,7 +71,7 @@ func _activate(key: String) -> void:
 			_select(previous.tab)
 			index = previous.index
 		"prev", "next":
-			index = (index/PER_PAGE+(-1 if key=="prev" else 1))*PER_PAGE
+			index = (index/_per_page()+(-1 if key=="prev" else 1))*_per_page()
 	queue_redraw()
 
 func _button(key: String, box: Rect2, name_text: String) -> void:
@@ -85,22 +88,22 @@ func _draw() -> void:
 	var x := 16
 	for tab in TABS:
 		var key := "tab/"+String(tab)
-		_regions[key] = Rect2(x,73,130,43)
+		_regions[key] = Rect2(x,73,116,43)
 		_panel(_regions[key],LEAF if tab==station else Color("#693931"),HONEY if tab==station or key==_hover else EDGE)
 		_sprite(ArtDB.get_item_icon("meatballs" if tab=="classic" else tab),x+22,95,1)
-		_center(x+40,94,85,"%s  %d" % [TABS[tab],_entries(tab).size()],16,PAPER)
-		x += 137
+		_center(x+32,94,80,"%s  %d" % [TABS[tab],_entries(tab).size()],16,PAPER)
+		x += 121
 	_draw_index()
 	_draw_recipe(rows[index])
 
 func _draw_index() -> void:
 	_panel(Rect2(15,125,486,495),DARK,Color("#b76438"))
-	var page := index/PER_PAGE
-	var pages := ceili(float(rows.size())/PER_PAGE)
-	var single := rows.size()<=8
-	for i in range(page*PER_PAGE,mini((page+1)*PER_PAGE,rows.size())):
+	var page := index/_per_page()
+	var pages := ceili(float(rows.size())/_per_page())
+	var single := rows.size()<=8 or station=="compost_bin"
+	for i in range(page*_per_page(),mini((page+1)*_per_page(),rows.size())):
 		var r: Dictionary = rows[i]
-		var k := i%PER_PAGE
+		var k := i%_per_page()
 		var x := 26 if single else 26+234*(k%2)
 		var y := 136 + (k*54 if single else k/2*60)
 		var key := "slot/%d" % i

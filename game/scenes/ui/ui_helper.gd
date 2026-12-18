@@ -51,10 +51,12 @@ static func format_item_tooltip(slot_data: Variant) -> String:
 		return item_id
 	var lines: Array[String] = []
 	lines.append("【%s】 ×%d" % [def.get("name", item_id), int(slot_data.get("count", 1))])
-	if def.has("harvest"):
+	if def.has("harvest") or def.has("animal_product"):
 		var quality := clampi(int(slot_data.get("quality", 0)),0,3)
 		lines.append("品质 %s · 售价 %d%%" % [SoilRules.quality_name(quality),SoilRules.PRICES[quality]])
 	lines.append(String(def.get("desc", "")))
+	if slot_data.has("age"):
+		lines.append("剩余保鲜期 %.2f 天（按普通储物箱计算）" % maxf(0,12-float(slot_data.age)))
 	if slot_data.has("durability"):
 		lines.append("耐久度：%d / %d" % [int(slot_data["durability"]), int(def.get("durability", 45))])
 	if slot_data.has("water"):

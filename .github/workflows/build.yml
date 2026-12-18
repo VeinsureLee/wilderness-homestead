@@ -80,6 +80,7 @@ jobs:
           godot --headless --path game --script res://tests/harvest_ui_check.gd
           godot --headless --path game --script res://tests/kitchen_check.gd
           godot --headless --path game --script res://tests/kitchen_ui_check.gd
+          godot --headless --path game --script res://tests/animal_check.gd
 
       - name: Export Windows 64-bit Standalone Package
         run: |
@@ -112,6 +113,7 @@ jobs:
           # Bundle player quick-start guide & manuals
           cp docs/四季种植手册.md dist/Homestead/
           cp docs/美食食谱.md dist/Homestead/
+          cp docs/动物与牧场手册.md dist/Homestead/
           cat << 'EOF' > dist/Homestead/开始游戏.txt
           荒野小农庄 (Wilderness Homestead)  |  Windows 64 位免安装单机版
           ================================================================

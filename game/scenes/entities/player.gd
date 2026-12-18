@@ -147,6 +147,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			GameManager.set_selected_slot(event.keycode - KEY_1)
 			return
 
+	if GameManager.world_node!=null and GameManager.world_node.ranch.flying:
+		_holding_primary = false
+		return
 	if event.is_action_pressed("dodge"):
 		_try_start_dodge()
 		return
@@ -245,6 +248,8 @@ func get_nearby_stations() -> Dictionary:
 # ==================== 蓄力范围农具（铜 1×3 / 铁 2×3 / 金 3×3 / 钻石 5×5） ====================
 
 func _can_start_aoe_charge() -> bool:
+	if GameManager.world_node!=null and GameManager.world_node.ranch.flying:
+		return false
 	var world = GameManager.world_node
 	if world == null or world.in_interior or _action_cooldown > 0.0:
 		return false
@@ -389,6 +394,13 @@ func _handle_movement(delta: float) -> void:
 	var dir := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	var sprinting := Input.is_action_pressed("sprint") and dir.length_squared() > 0.01 and GameManager.hunger > 5.0
 	var speed := SPRINT_SPEED if sprinting else BASE_SPEED
+	if world!=null:
+		var ranch = world.ranch
+		speed *= ranch.mount_speed()
+		if ranch.web>0:
+			speed *= 0.6
+		if Input.is_key_pressed(KEY_C):
+			speed *= 0.42
 	if _charging_tool:
 		speed *= 0.45
 
@@ -405,13 +417,16 @@ func _handle_movement(delta: float) -> void:
 		if not _charging_tool:
 			facing = dir.normalized()
 		if sprinting:
-			GameManager.modify_stats(0.0, -0.32 * delta)
+			GameManager.modify_stats(0.0, (-0.16 if world.ranch.ride_id()=="horse" and world.ranch.herd[world.ranch.riding].gear=="shoes" else -0.32) * delta)
 		_apply_slide_step(dir.normalized() * speed * delta, world)
 	else:
 		_sprinting = false
 
 func _apply_slide_step(step: Vector2, world: Variant) -> void:
 	if world != null:
+		if world.ranch.flying:
+			global_position = (global_position+step).clamp(Vector2.ONE*16,Vector2(WorldGenerator.WORLD_TILES_X,WorldGenerator.WORLD_TILES_Y)*TILE_SIZE-Vector2.ONE*16)
+			return
 		var try_x := global_position + Vector2(step.x, 0.0)
 		if world.is_circle_walkable(try_x, 8.5):
 			global_position.x = try_x.x
@@ -470,6 +485,8 @@ func _tick_survival(delta: float) -> void:
 			holding_lit_torch = true
 
 	var equip_glow := float(eq_totals.get("glow_radius", 0.0))
+	if GameManager.world_node.ranch.follower("owl"):
+		equip_glow += 2.5
 	if inside_house:
 		_torch_light.enabled = false
 		_cold_timer = 0.0
@@ -561,6 +578,8 @@ func take_damage(amount: float, knockback: Vector2 = Vector2.ZERO, is_env_damage
 		_trigger_respawn()
 
 func _trigger_respawn() -> void:
+	if GameManager.world_node!=null and GameManager.world_node.ranch.riding!="":
+		GameManager.world_node.ranch.stop_ride()
 	_reset_motion()
 	_holding_primary = false
 	_charging_tool = false
@@ -597,6 +616,8 @@ func get_target_tile(mpos: Vector2 = get_global_mouse_position()) -> Vector2i:
 	return world.world_to_tile(mpos)
 
 func _perform_primary_action(mpos: Vector2 = get_global_mouse_position()) -> void:
+	if GameManager.world_node!=null and GameManager.world_node.ranch.flying:
+		return
 	if _action_cooldown > 0.0 or _dash_timer > 0.0 or GameManager.world_node == null:
 		return
 	var world = GameManager.world_node
@@ -645,6 +666,9 @@ func _perform_primary_action(mpos: Vector2 = get_global_mouse_position()) -> voi
 		_holding_primary = false
 		var cast_tile: Vector2i = world.world_to_tile(mpos)
 		fishing.press(world,self,cast_tile)
+		return
+	if tool_type=="bow" and world.ranch.ride_id()=="ox":
+		world.ranch.say("驮牛上不能骑射，请下骑或换马。")
 		return
 	if tool_type in ["axe","pickaxe","hoe","sickle","weapon","watering_can","bow"]:
 		if tool_type == "bow" and world.in_interior:
@@ -798,7 +822,11 @@ func _try_melee_attack(damage: int) -> bool:
 		var dist := diff.length()
 		if dist <= reach:
 			if dist < 14.0 or diff.normalized().dot(facing) >= 0.15:
-				mob.take_damage(damage, facing)
+				var held = GameManager.get_selected_item()
+				var tool := String(ItemDB.get_item(held.id).get("tool_type","")) if held!=null else ""
+				mob.take_damage(damage, facing,tool)
+				if held!=null and held.id=="venom_spear":
+					mob.slow = 3.0
 				if GameManager.world_node != null:
 					GameManager.world_node.spawn_hit_particles(mob.global_position + Vector2(0, -10), Color("#ff8a65"), 6)
 				hit_any = true
@@ -833,6 +861,8 @@ func _find_interactable_structure(target_tile: Vector2i) -> Dictionary:
 	return best
 
 func _perform_context_interact() -> void:
+	if GameManager.world_node!=null and GameManager.world_node.ranch.flying:
+		return
 	if not fishing.state.is_empty():
 		fishing.cancel()
 		return
@@ -892,6 +922,8 @@ func _perform_context_interact() -> void:
 			var buff_id := String(idef.get("buff", ""))
 			var buff_dur := float(idef.get("buff_duration", 0.0))
 			GameManager.consume_slot(GameManager.selected_slot, 1)
+			if item_id=="garlic_roast":
+				GameManager.active_buffs["garlic"] = 150
 			GameManager.modify_stats(dhp, dh)
 			if not buff_id.is_empty():
 				GameManager.apply_food_buff(buff_id, buff_dur)
@@ -915,6 +947,10 @@ func _perform_context_interact() -> void:
 
 func _interact_with_structure(anchor: Vector2i, sdata: Dictionary) -> void:
 	var sid := String(sdata.get("id", ""))
+	if ItemDB.get_item(sid).get("ranch",false):
+		var ranch = GameManager.world_node.ranch
+		ranch.requested.emit("home",ranch.key_at(anchor))
+		return
 	if ItemDB.preparations.has(sid):
 		SfxManager.play("ui_click")
 		EventBus.open_cookpot_requested.emit(sdata)
@@ -1040,6 +1076,9 @@ func _update_interaction_hint() -> void:
 	if world == null:
 		return
 	var tt := get_target_tile()
+	if world.ranch.flying:
+		EventBus.interaction_prompt_changed.emit("巡风巨隼   耐力 %d%%    [R] 在空地降落"%world.ranch.herd[world.ranch.riding].energy)
+		return
 	if _is_near_indoor_exit(tt):
 		EventBus.interaction_prompt_changed.emit("[右键 / E] 推门离开农舍回到室外")
 		return
@@ -1077,6 +1116,9 @@ func _update_interaction_hint() -> void:
 	var sinfo := _find_interactable_structure(tt)
 	if not sinfo.is_empty():
 		var sid := String(sinfo["data"].get("id", ""))
+		if ItemDB.get_item(sid).get("ranch",false):
+			EventBus.interaction_prompt_changed.emit("[E] 管理"+ItemDB.get_item_name(sid)+"   [V] 牧场手册")
+			return
 		if ItemDB.preparations.has(sid):
 			EventBus.interaction_prompt_changed.emit("[右键 / E] %s · %s   [K] 食谱" % [ItemDB.get_item_name(sid), KitchenRules.status(sinfo.data)])
 			return
@@ -1152,7 +1194,23 @@ func _draw() -> void:
 	if absf(aim.y)>=absf(aim.x):
 		dir = "down" if aim.y>=0.0 else "up"
 	motion.draw_trail(self)
-	var tip: Vector2 = ArtDB.farmer.paint(self, Vector2.ZERO, dir, GameManager.equipment, GameManager.appearance, 1.0, tint, pose)
+	var origin := Vector2.ZERO
+	var farm = GameManager.world_node.ranch
+	if farm.riding!="":
+		origin.y = -13-farm.height
+		draw_set_transform(Vector2.ZERO,0,Vector2(1,0.34))
+		draw_circle(Vector2.ZERO,16-farm.height*0.14,Color("#38252a70"))
+		draw_set_transform(Vector2(0,-farm.height),0,Vector2(-1 if facing.x<0 else 1,1))
+		var frame := int(Time.get_ticks_msec()/155)%2 if farm.flying or Input.get_vector("move_left","move_right","move_up","move_down")!=Vector2.ZERO else 0
+		draw_texture_rect(ArtDB.animals[farm.ride_id()+str(frame)],Rect2(-34,-47,68,53),false)
+		draw_set_transform(Vector2.ZERO)
+	var outfit := GameManager.equipment.duplicate()
+	for part in outfit:
+		if outfit[part]!=null:
+			var def := ItemDB.get_item(outfit[part].id)
+			if def.has("visual_base"):
+				outfit[part] = {"id":def.visual_base}
+	var tip: Vector2 = ArtDB.farmer.paint(self, origin, dir, outfit, GameManager.appearance, 1.0, tint, pose)
 	if not fishing.state.is_empty():
 		fishing.draw_line_and_float(self,tip)
 
@@ -1165,6 +1223,8 @@ func _draw() -> void:
 		draw_arc(Vector2(0, -12), 18.0, 0.0, TAU, 24, Color(0.5, 0.88, 1.0, 0.55), 1.6)
 
 func draw_placement_preview(canvas: Node2D) -> void:
+	if GameManager.world_node.ranch.flying:
+		return
 	if GameManager.ui_modal_open or GameManager.world_node == null:
 		return
 	var world = GameManager.world_node

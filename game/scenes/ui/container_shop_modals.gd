@@ -229,6 +229,8 @@ func _build_container_view() -> void:
 	var is_ship := (mode == "shipping")
 	_title_label.text = "出货箱（放入可售物资，次日清晨自动汇总结算金币）" if is_ship else "储物木箱（支持拖拽换位、点击存取与一键存入同类物资）"
 
+	if _active_struct_data.get("mount_bag",false):
+		_title_label.text = "坐骑驮包"
 	var target_arr: Array = GameManager.shipping_bin if is_ship else _active_struct_data["inventory"]
 	if is_ship:
 		var pending := 0
@@ -237,7 +239,7 @@ func _build_container_view() -> void:
 				pending += ItemDB.slot_price(s) * int(s["count"])
 		_sub_label.text = "预计明日清晨结算收入：+%d 金币  |  工具、武器、防具、火把与建筑不可出售" % pending
 	else:
-		_sub_label.text = "点击或按住拖拽转移物品；右键点击只转移 1 个。"
+		_sub_label.text = "右键转移 1 个。室外木箱及驮包中的食物通常可存 12 天，腌菜、蜂蜜和肉干耐存。"
 
 	var l_head := HBoxContainer.new()
 	_left_box.add_child(l_head)
@@ -280,7 +282,7 @@ func _build_container_view() -> void:
 	_right_box.add_child(r_head)
 
 	var r_lbl := Label.new()
-	r_lbl.text = "出货箱（16 格）" if is_ship else "储物木箱（16 格）"
+	r_lbl.text = "出货箱（16 格）" if is_ship else (("坐骑驮包" if _active_struct_data.get("mount_bag",false) else "储物木箱")+"（%d 格）"%target_arr.size())
 	r_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	r_head.add_child(r_lbl)
 
@@ -599,7 +601,7 @@ func _select_shop_tab(tab: String) -> void:
 
 func _build_shop_view() -> void:
 	_title_label.text = "家园自助货摊   ·   %s %d 日   ·   持有 %d 金" % [TimeManager.get_season_cn(), TimeManager.get_season_day(), GameManager.gold]
-	_sub_label.text = "按适种季节挑选种子，可提前备货。Shift + 点击买 5 份种子或卖整组物品。按 G 查看作物图鉴。"
+	_sub_label.text = "按 V 进入动物商队，按 G 查看作物图鉴。Shift + 点击可买 5 份种子或卖整组物品。"
 	var tabs := HBoxContainer.new()
 	tabs.add_theme_constant_override("separation", 5)
 	_left_box.add_child(tabs)
@@ -708,6 +710,11 @@ func _build_shop_view() -> void:
 				card2.tooltip_text = "%s · 每次 %s 个 · 无星单价 %d 金\n%s\n%s" % [CropRules.KINDS[c.growth], CropRules.yield_text(c), ItemDB.get_sell_price(c.produce_id), SoilRules.crop_requirements(c), c.tip]
 			list.add_child(card2)
 
+	var animals := Button.new()
+	animals.text = "动物商队  [V]    购买家畜、伙伴与坐骑"
+	UIHelper.style_button(animals,Color("#356549"),Color("#498360"))
+	animals.pressed.connect(func(): GameManager.world_node.ranch.requested.emit("shop",""))
+	_right_box.add_child(animals)
 	var sell_lbl := Label.new()
 	sell_lbl.text = "点击背包物品即时出售（置灰项为不可出售特殊物品）"
 	_right_box.add_child(sell_lbl)

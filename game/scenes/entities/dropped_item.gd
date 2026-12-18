@@ -10,6 +10,7 @@ var _age: float = 0.0
 var _vel: Vector2 = Vector2.ZERO
 
 func setup(p_id: String, p_count: int, scatter: bool = true) -> void:
+	add_to_group("pasture_pickups")
 	item_id = p_id
 	count = p_count
 	if scatter:

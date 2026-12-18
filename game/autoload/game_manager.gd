@@ -239,6 +239,8 @@ func get_equip_totals() -> Dictionary:
 		totals["speed_bonus"] += 0.15
 	if active_buffs.has("feast"):
 		totals["speed_bonus"] += 0.15
+	if active_buffs.has("cat_rest"):
+		totals["hunger_save"] += 0.15
 	if active_buffs.has("hunger_save"):
 		totals["hunger_save"] = minf(0.75, float(totals["hunger_save"]) + 0.50)
 		totals["warmth"] += 25
@@ -282,7 +284,7 @@ func get_active_buffs_text() -> String:
 # ==================== 背包增删、一键整理与木箱一键存入同类 ====================
 
 func same_stack(a: Dictionary, b: Dictionary) -> bool:
-	return a.id == b.id and int(a.get("quality",0)) == int(b.get("quality",0))
+	return a.id == b.id and int(a.get("quality",0)) == int(b.get("quality",0)) and float(a.get("age",0)) == float(b.get("age",0))
 
 func add_item(item_id: String, count: int = 1, custom_meta: Dictionary = {}) -> int:
 	if count <= 0 or ItemDB.get_item(item_id).is_empty():
@@ -294,7 +296,7 @@ func add_item(item_id: String, count: int = 1, custom_meta: Dictionary = {}) -> 
 	if max_stack > 1:
 		for i in range(inventory.size()):
 			var slot = inventory[i]
-			if slot != null and slot["id"] == item_id and int(slot.get("quality",0)) == int(custom_meta.get("quality",0)) and slot["count"] < max_stack:
+			if slot != null and slot["id"] == item_id and int(slot.get("quality",0)) == int(custom_meta.get("quality",0)) and float(slot.get("age",0)) == float(custom_meta.get("age",0)) and slot["count"] < max_stack:
 				var space := max_stack - int(slot["count"])
 				var add_n := mini(space, remaining)
 				slot["count"] += add_n
