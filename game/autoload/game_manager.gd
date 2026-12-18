@@ -283,8 +283,27 @@ func get_active_buffs_text() -> String:
 
 # ==================== 背包增删、一键整理与木箱一键存入同类 ====================
 
+func fresh_band(age: float) -> int:
+	if age >= 8.0:
+		return 2
+	if age >= 4.0:
+		return 1
+	return 0
+
 func same_stack(a: Dictionary, b: Dictionary) -> bool:
-	return a.id == b.id and int(a.get("quality",0)) == int(b.get("quality",0)) and float(a.get("age",0)) == float(b.get("age",0))
+	return a.id == b.id and int(a.get("quality",0)) == int(b.get("quality",0)) and fresh_band(float(a.get("age",0.0))) == fresh_band(float(b.get("age",0.0)))
+
+func merge_stack_age(dst: Dictionary, add_count: int, src_age: float) -> void:
+	var prev_count := int(dst.get("count", 0))
+	var dst_age := float(dst.get("age", 0.0))
+	var total := prev_count + add_count
+	if total <= 0:
+		return
+	var avg := (dst_age * float(prev_count) + src_age * float(add_count)) / float(total)
+	if avg > 0.001:
+		dst["age"] = snappedf(avg, 0.01)
+	else:
+		dst.erase("age")
 
 func add_item(item_id: String, count: int = 1, custom_meta: Dictionary = {}) -> int:
 	if count <= 0 or ItemDB.get_item(item_id).is_empty():
@@ -292,13 +311,16 @@ func add_item(item_id: String, count: int = 1, custom_meta: Dictionary = {}) -> 
 	ensure_inventory_size()
 	var max_stack := ItemDB.get_max_stack(item_id)
 	var remaining := count
+	var in_age := float(custom_meta.get("age", 0.0))
+	var in_quality := int(custom_meta.get("quality", 0))
 
 	if max_stack > 1:
 		for i in range(inventory.size()):
 			var slot = inventory[i]
-			if slot != null and slot["id"] == item_id and int(slot.get("quality",0)) == int(custom_meta.get("quality",0)) and float(slot.get("age",0)) == float(custom_meta.get("age",0)) and slot["count"] < max_stack:
+			if slot != null and slot["id"] == item_id and int(slot.get("quality",0)) == in_quality and fresh_band(float(slot.get("age",0.0))) == fresh_band(in_age) and slot["count"] < max_stack:
 				var space := max_stack - int(slot["count"])
 				var add_n := mini(space, remaining)
+				merge_stack_age(slot, add_n, in_age)
 				slot["count"] += add_n
 				remaining -= add_n
 				if remaining <= 0:
@@ -383,6 +405,7 @@ func sort_and_merge_inventory() -> void:
 			var b = inventory[j]
 			if b != null and same_stack(a,b) and int(a["count"]) < max_s:
 				var move_n := mini(max_s - int(a["count"]), int(b["count"]))
+				merge_stack_age(a, move_n, float(b.get("age", 0.0)))
 				a["count"] += move_n
 				b["count"] -= move_n
 				if int(b["count"]) <= 0:
@@ -414,6 +437,7 @@ func sort_container_array(arr: Array) -> void:
 			var b = arr[j]
 			if b != null and same_stack(a,b) and int(a["count"]) < max_s:
 				var move_n := mini(max_s - int(a["count"]), int(b["count"]))
+				merge_stack_age(a, move_n, float(b.get("age", 0.0)))
 				a["count"] += move_n
 				b["count"] -= move_n
 				if int(b["count"]) <= 0:
@@ -522,6 +546,7 @@ func swap_slots(arr_a: Array, idx_a: int, arr_b: Array, idx_b: int) -> void:
 		var max_s := ItemDB.get_max_stack(String(a["id"]))
 		if max_s > 1 and int(b["count"]) < max_s:
 			var move_n := mini(max_s - int(b["count"]), int(a["count"]))
+			merge_stack_age(b, move_n, float(a.get("age", 0.0)))
 			b["count"] += move_n
 			a["count"] -= move_n
 			if int(a["count"]) <= 0:
@@ -566,6 +591,7 @@ func transfer_slot_to_array(from_arr: Array, idx: int, to_arr: Array, require_se
 			var dst = to_arr[i]
 			if dst != null and same_stack(slot,dst) and int(dst["count"]) < max_s:
 				var add_n := mini(max_s - int(dst["count"]), rem)
+				merge_stack_age(dst, add_n, float(slot.get("age", 0.0)))
 				dst["count"] += add_n
 				rem -= add_n
 				if rem <= 0:

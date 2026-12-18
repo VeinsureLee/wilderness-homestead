@@ -66,6 +66,12 @@ static func source(id: String) -> String:
 		return "猪圈的沤料槽"
 	if id=="monster_meat":
 		return "暗林毒蛛"
+	if id=="manure":
+		return "畜舍收集、野兔/野猪或货摊"
+	if id=="wet_dung":
+		return "家鸭（禽舍收集）"
+	if id=="cow_dung":
+		return "奶牛或家猪（畜舍收集）"
 	if ItemDB.get_item(id).has("fertility_bonus"):
 		return "畜舍收集"
 	for a in ItemDB.animals.values():
@@ -78,7 +84,7 @@ static func source(id: String) -> String:
 	if id=="manure":
 		return "野兔、野猪或货摊"
 	if id=="bone_meal":
-		return "击败史莱姆或野猪"
+		return "击败史莱姆/幽影蝠，或用兽骨磨制"
 	if id=="stream_fish":
 		return "钓鱼"
 	if id=="raw_meat":

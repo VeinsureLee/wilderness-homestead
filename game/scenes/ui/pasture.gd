@@ -10,11 +10,11 @@ var goods_page := 0
 const TABS := {"guide":"动物图鉴","team":"口哨指令","stock":"我的牧场","home":"建筑管理","shop":"商队交易"}
 const TIPS := {
 	"hen":"每天产蛋，适合刚起步的农场。","duck":"禽舍须紧邻水面。放牧时让周围五格水稻加速 15%。",
-	"goose":"夜间有敌人靠近时鸣叫示警。","cow":"每天两份牛粪。牛奶可用乳品桶做黄油和奶酪。",
-	"sheep":"每三天产一至两份羊毛，可做冬衣。","pig":"晴天放牧找松露。可投喂腐烂果蔬。",
-	"goat":"靠近野山羊按 F，用套绳和生菜或盐砖牵回。","bunny":"草原放活捕笼，下饵过夜。次日在兔笼安置。",
+	"goose":"夜间有敌人靠近时鸣叫示警。","cow":"每天两份浓厚厩肥。牛奶可用乳品桶做黄油和奶酪。",
+	"sheep":"每三天产一至两份羊毛，可做冬衣。","pig":"晴天放牧找松露，日产浓厚厩肥。可投喂腐烂果蔬。",
+	"goat":"靠近野山羊按 F，用套绳和生菜、食盐或盐砖牵回。","bunny":"草原放活捕笼，下饵过夜。次日在兔笼安置。",
 	"silkie":"草原找巢按 F 捡蛋，带去禽舍孵化。","dog":"随行时追堵猎物、叼回肉皮。留家时守卫畜舍。",
-	"cat":"只留家。八格内木箱减缓腐败 25%，每日可抚摸。",
+	"cat":"只留家。八格内室外木箱与畜舍减缓腐败 25%，每日可抚摸。",
 	"badger":"随行时探查十格矿脉与岩蟹，留家时清理杂草碎石。",
 	"owl":"林间拾蛋孵化。随行照明、标敌和拾取六格内物品。",
 	"ox":"给草原野牛喂麦穗或干草。装铁犁后骑行按住 T 翻三格土。",
@@ -198,8 +198,9 @@ func draw_animal(c: Dictionary, a: Dictionary) -> void:
 			x += 166
 	if a.injury>0:
 		button("heal",415,367,262,"使用止血绷带",near)
+		_label(690,384,380,"自然休养还需 %d 天，绷带可立即治愈。"%a.injury,15,FADED)
 	if a.state=="TAMING":
-		_label(414,421,657,"每天结算一次。漏喂暂停进度，孵蛋不需要饲料。",16,LEAF)
+		_label(414,421,657,"每天需手动投喂偏好食物一次，漏喂暂停进度；孵蛋不需要饲料。",16,LEAF)
 	elif mode=="team" and a.injury<=0:
 		if c.category=="mount":
 			button("ride",415,365,160,"下骑" if farm.riding==a.uid else "召唤并骑乘")
@@ -216,18 +217,24 @@ func draw_animal(c: Dictionary, a: Dictionary) -> void:
 			for m in farm.MODES:
 				button("command/"+m,x,370,176,farm.MODES[m],true,a.mode==m)
 				x += 186
-	elif mode=="stock" and a.age>=3:
+	elif mode=="stock" and a.age>=3 and a.state=="DOMESTICATED":
 		if trading:
 			button("coin",415,380,208,"换 %d 金"%roundi(maxi(c.price,100)*0.6))
 			button("meat",632,380,232,"换肉皮并送回畜舍")
-		elif near and a.id in ["pig","bunny"]:
+		elif near:
 			button("butcher",415,380,210,"持斧处理成年牲畜")
-		if confirm!="":
+		if confirm in ["butcher","meat","coin"]:
 			button("yes",415,431,224,"确认永久移除这只动物")
 			button("cancel",651,431,135,"取消")
-	button("visit/"+a.home,414,505,230,"查看所在建筑",true,true)
-	if not near:
-		_label(660,523,410,"靠近住处后可投喂或装备。",14,FADED)
+	if confirm=="dismiss":
+		button("yes",414,505,250,"确认放生并永久移除",true,true)
+		button("cancel",674,505,120,"取消")
+	else:
+		button("visit/"+a.home,414,505,185,"查看所在建筑",true,true)
+		button("move",609,505,150,"迁至空舍",farm.find_other_home(a.uid)!="")
+		button("dismiss",769,505,150,"放生/遣散",true)
+		if not near:
+			_label(928,523,170,"靠近可投喂装备",14,FADED)
 
 func draw_yard(k: String) -> void:
 	var y: Dictionary = farm.yards[k]
@@ -273,7 +280,7 @@ func _activate(key: String) -> void:
 	farm.message = ""
 	var a: Dictionary = farm.herd.get(choice,{})
 	var y: Dictionary = farm.yards.get(choice,{})
-	if not cmd in ["butcher","meat","coin","yes"]:
+	if not cmd in ["butcher","meat","coin","dismiss","yes"]:
 		confirm = ""
 	match cmd:
 		"tab": switch(arg)
@@ -336,15 +343,20 @@ func _activate(key: String) -> void:
 		"bag":
 			close_modal()
 			EventBus.open_chest_requested.emit({"inventory":a.bag,"mount_bag":true})
-		"butcher","meat","coin": confirm = cmd
+		"move": farm.relocate(choice)
+		"butcher","meat","coin","dismiss": confirm = cmd
 		"yes":
-			var tool = GameManager.get_selected_item()
-			if confirm=="butcher" and (tool==null or ItemDB.get_item(tool.id).get("tool_type","")!="axe"):
-				farm.say("请先手持斧头。")
-			elif confirm=="butcher" or (trading and confirm in ["coin","meat"]):
-				if confirm=="butcher":
-					GameManager.damage_tool_in_slot(GameManager.selected_slot)
-				farm.release(choice,confirm)
-				choice = ""
+			if confirm=="dismiss":
+				if farm.dismiss(choice):
+					choice = ""
+			else:
+				var tool = GameManager.get_selected_item()
+				if confirm=="butcher" and (tool==null or ItemDB.get_item(tool.id).get("tool_type","")!="axe"):
+					farm.say("请先手持斧头。")
+				elif confirm=="butcher" or (trading and confirm in ["coin","meat"]):
+					if confirm=="butcher":
+						GameManager.damage_tool_in_slot(GameManager.selected_slot)
+					farm.release(choice,confirm)
+					choice = ""
 			confirm = ""
 	queue_redraw()

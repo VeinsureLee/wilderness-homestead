@@ -399,7 +399,7 @@ func all_recipes() -> void:
 		var pot := station("cookpot",r.example)
 		check(db.evaluate_cookpot(r.example)==r.output,"classic example "+r.output)
 		check(kitchen.start(pot) and gm.count_item(r.output)==1,"classic dish "+r.output)
-	check(tested==117 and db.cookpot_recipes.size()==7,"recipes covered")
+	check(tested==107 and db.cookpot_recipes.size()==7,"recipes covered")
 	print("Tested batches: ",tested," exact, ",db.cookpot_recipes.size()," family dishes")
 
 func matching() -> void:

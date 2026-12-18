@@ -239,7 +239,7 @@ func _build_container_view() -> void:
 				pending += ItemDB.slot_price(s) * int(s["count"])
 		_sub_label.text = "预计明日清晨结算收入：+%d 金币  |  工具、武器、防具、火把与建筑不可出售" % pending
 	else:
-		_sub_label.text = "右键转移 1 个。室外木箱及驮包中的食物通常可存 12 天，腌菜、蜂蜜和肉干耐存。"
+		_sub_label.text = "右键转移 1 个。室外木箱/驮包食物存 12 天，农舍室内/冰袋鞍存 24 天；同保鲜档自动堆叠。"
 
 	var l_head := HBoxContainer.new()
 	_left_box.add_child(l_head)
@@ -386,6 +386,7 @@ func _transfer_single(from_arr: Array, idx: int, to_arr: Array, require_sellable
 	if max_s > 1:
 		for i in range(to_arr.size()):
 			if to_arr[i] != null and GameManager.same_stack(slot,to_arr[i]) and int(to_arr[i]["count"]) < max_s:
+				GameManager.merge_stack_age(to_arr[i], 1, float(slot.get("age", 0.0)))
 				to_arr[i]["count"] += 1
 				placed = true
 				break

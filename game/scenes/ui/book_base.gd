@@ -44,16 +44,27 @@ func _gui_input(event: InputEvent) -> void:
 			_hover = key
 			mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if not _hover.is_empty() else Control.CURSOR_ARROW
 			queue_redraw()
-	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		var key := _target(event.position - _origin())
-		if key.is_empty():
+	if event is InputEventMouseButton and event.pressed:
+		if event.button_index == MOUSE_BUTTON_WHEEL_DOWN and _regions.has("next"):
+			accept_event()
+			SfxManager.play("ui_click")
+			_activate("next")
 			return
-		accept_event()
-		SfxManager.play("ui_click")
-		if key == "close":
-			close_modal()
-		else:
-			_activate(key)
+		if event.button_index == MOUSE_BUTTON_WHEEL_UP and _regions.has("prev"):
+			accept_event()
+			SfxManager.play("ui_click")
+			_activate("prev")
+			return
+		if event.button_index == MOUSE_BUTTON_LEFT:
+			var key := _target(event.position - _origin())
+			if key.is_empty():
+				return
+			accept_event()
+			SfxManager.play("ui_click")
+			if key == "close":
+				close_modal()
+			else:
+				_activate(key)
 
 func _activate(_key: String) -> void:
 	pass

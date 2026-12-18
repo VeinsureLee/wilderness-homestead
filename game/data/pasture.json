@@ -1,81 +1,31 @@
 {
  "items": [
   {
-   "id": "bird_dung",
-   "name": "鸡粪",
-   "sell_price": 2,
-   "sellable": true,
-   "desc": "对耕地左键施肥，地力 +10。",
-   "max_stack": 60,
-   "category": "material",
-   "fertility_bonus": 10
-  },
-  {
    "id": "wet_dung",
    "name": "湿鸭粪",
    "sell_price": 2,
    "sellable": true,
-   "desc": "对耕地左键施肥，地力 +12。同时浇透土地。",
-   "max_stack": 60,
-   "category": "material",
-   "fertility_bonus": 12
-  },
-  {
-   "id": "goose_dung",
-   "name": "鹅粪",
-   "sell_price": 2,
-   "sellable": true,
-   "desc": "对耕地左键施肥，地力 +12。",
+   "desc": "家鸭产出。对耕地左键施肥地力 +12，并自动浇透土地；也可投入堆肥箱。",
    "max_stack": 60,
    "category": "material",
    "fertility_bonus": 12
   },
   {
    "id": "cow_dung",
-   "name": "厚牛粪",
-   "sell_price": 2,
+   "name": "浓厚厩肥",
+   "sell_price": 4,
    "sellable": true,
-   "desc": "对耕地左键施肥，地力 +20。",
+   "desc": "奶牛与家猪产出的优质厩肥。施肥地力 +20，投入堆肥箱发酵耗时减半。",
    "max_stack": 60,
    "category": "material",
    "fertility_bonus": 20
-  },
-  {
-   "id": "pig_dung",
-   "name": "浓猪粪",
-   "sell_price": 2,
-   "sellable": true,
-   "desc": "对耕地左键施肥，地力 +18。",
-   "max_stack": 60,
-   "category": "material",
-   "fertility_bonus": 18
-  },
-  {
-   "id": "sheep_dung",
-   "name": "羊粪球",
-   "sell_price": 2,
-   "sellable": true,
-   "desc": "对耕地左键施肥，地力 +15。",
-   "max_stack": 60,
-   "category": "material",
-   "fertility_bonus": 15
-  },
-  {
-   "id": "rabbit_dung",
-   "name": "兔粪",
-   "sell_price": 2,
-   "sellable": true,
-   "desc": "对耕地左键施肥，地力 +8。",
-   "max_stack": 60,
-   "category": "material",
-   "fertility_bonus": 8
   },
   {
    "id": "rich_fertilizer",
    "name": "高级有机肥",
    "sell_price": 15,
    "sellable": true,
-   "desc": "对耕地左键施肥，地力 +35。",
+   "desc": "堆肥箱精制的高效肥。对耕地左键施肥，地力 +35。",
    "max_stack": 60,
    "category": "material",
    "fertility_bonus": 35
@@ -85,7 +35,7 @@
    "name": "彩色箭羽",
    "sell_price": 8,
    "sellable": true,
-   "desc": "动物物资，可用于生产、驯养或制作。",
+   "desc": "彩羽鸡或野雉掉落。可用于制作羽箭、轻羽飞行鞍与舒风飞翼束带。",
    "max_stack": 60,
    "category": "material"
   },
@@ -94,7 +44,7 @@
    "name": "防水鸭绒",
    "sell_price": 22,
    "sellable": true,
-   "desc": "动物物资，可用于生产、驯养或制作。",
+   "desc": "家鸭定期产出。防潮保暖羽绒，用于制作鹅绒冬衣。",
    "max_stack": 60,
    "category": "material"
   },
@@ -103,7 +53,7 @@
    "name": "鹅绒",
    "sell_price": 42,
    "sellable": true,
-   "desc": "动物物资，可用于生产、驯养或制作。",
+   "desc": "大白鹅定期产出。高级保暖羽绒，用于制作鹅绒冬衣。",
    "max_stack": 60,
    "category": "material"
   },
@@ -112,7 +62,7 @@
    "name": "羊毛",
    "sell_price": 65,
    "sellable": true,
-   "desc": "动物物资，可用于生产、驯养或制作。",
+   "desc": "绵羊每 3 天产出。可用于制作鹅绒冬衣或直接出售。",
    "max_stack": 60,
    "category": "material"
   },
@@ -121,7 +71,7 @@
    "name": "细兔毛",
    "sell_price": 24,
    "sellable": true,
-   "desc": "动物物资，可用于生产、驯养或制作。",
+   "desc": "家兔定期产出。柔软皮毛，用于制作狼皮披风或出售。",
    "max_stack": 60,
    "category": "material"
   },
@@ -130,7 +80,7 @@
    "name": "硬牛皮",
    "sell_price": 36,
    "sellable": true,
-   "desc": "动物物资，可用于生产、驯养或制作。",
+   "desc": "奶牛或野牛产出。结实牛皮，用于制作木制牛鞍。",
    "max_stack": 60,
    "category": "material"
   },
@@ -139,7 +89,7 @@
    "name": "厚猪皮",
    "sell_price": 30,
    "sellable": true,
-   "desc": "动物物资，可用于生产、驯养或制作。",
+   "desc": "家猪或橡林野猪产出。厚实猪皮，用于制作野猪中甲。",
    "max_stack": 60,
    "category": "material"
   },
@@ -148,7 +98,7 @@
    "name": "柔韧羊皮",
    "sell_price": 28,
    "sellable": true,
-   "desc": "动物物资，可用于生产、驯养或制作。",
+   "desc": "奶山羊或崖壁野山羊产出。柔韧皮料，可直接出售换金。",
    "max_stack": 60,
    "category": "material"
   },
@@ -157,7 +107,7 @@
    "name": "弯角",
    "sell_price": 22,
    "sellable": true,
-   "desc": "动物物资，可用于生产、驯养或制作。",
+   "desc": "野牛或野山羊掉落。结实兽角，可替代木材制作藤架或出售。",
    "max_stack": 60,
    "category": "material"
   },
@@ -166,7 +116,7 @@
    "name": "野猪獠牙",
    "sell_price": 35,
    "sellable": true,
-   "desc": "动物物资，可用于生产、驯养或制作。",
+   "desc": "橡林野猪掉落。坚硬獠牙，用于打造野猪中甲。",
    "max_stack": 60,
    "category": "material"
   },
@@ -175,7 +125,7 @@
    "name": "狼牙",
    "sell_price": 22,
    "sellable": true,
-   "desc": "动物物资，可用于生产、驯养或制作。",
+   "desc": "荒原狼掉落。锋利狼牙，用于打造高伤武器狼牙长矛。",
    "max_stack": 60,
    "category": "material"
   },
@@ -184,7 +134,7 @@
    "name": "兽骨",
    "sell_price": 12,
    "sellable": true,
-   "desc": "动物物资，可用于生产、驯养或制作。",
+   "desc": "荒原狼掉落或猎犬留家寻回。可徒手磨成怪物骨粉，也可投喂猎犬。",
    "max_stack": 60,
    "category": "material"
   },
@@ -193,7 +143,7 @@
    "name": "厚狼皮",
    "sell_price": 45,
    "sellable": true,
-   "desc": "动物物资，可用于生产、驯养或制作。",
+   "desc": "荒原狼掉落。厚实防寒狼皮，用于制作狼皮披风。",
    "max_stack": 60,
    "category": "material"
   },
@@ -202,7 +152,7 @@
    "name": "鹿皮",
    "sell_price": 37,
    "sellable": true,
-   "desc": "动物物资，可用于生产、驯养或制作。",
+   "desc": "林间梅花鹿掉落。轻柔鹿皮，用于制作轻便皮鞍与轻羽飞行鞍。",
    "max_stack": 60,
    "category": "material"
   },
@@ -211,7 +161,7 @@
    "name": "鹿角",
    "sell_price": 34,
    "sellable": true,
-   "desc": "动物物资，可用于生产、驯养或制作。",
+   "desc": "林间梅花鹿掉落。用于打造狼牙长矛，也可高价出售。",
    "max_stack": 60,
    "category": "material"
   },
@@ -220,7 +170,7 @@
    "name": "蜂蜡",
    "sell_price": 18,
    "sellable": true,
-   "desc": "动物物资，可用于生产、驯养或制作。",
+   "desc": "巨型林蜂掉落。建造养蜂箱的关键材料。",
    "max_stack": 60,
    "category": "material"
   },
@@ -229,7 +179,7 @@
    "name": "蜂后",
    "sell_price": 68,
    "sellable": true,
-   "desc": "动物物资，可用于生产、驯养或制作。",
+   "desc": "击败巨型林蜂概率掉落。建造养蜂箱的核心材料。",
    "max_stack": 60,
    "category": "material"
   },
@@ -238,7 +188,7 @@
    "name": "蜂毒针",
    "sell_price": 9,
    "sellable": true,
-   "desc": "动物物资，可用于生产、驯养或制作。",
+   "desc": "巨型林蜂掉落。用于打造附带减速效果的蜂刺毒矛。",
    "max_stack": 60,
    "category": "material"
   },
@@ -247,7 +197,7 @@
    "name": "毒腺",
    "sell_price": 14,
    "sellable": true,
-   "desc": "动物物资，可用于生产、驯养或制作。",
+   "desc": "暗林毒蛛掉落。用于制作蜂刺毒矛，或配野花制成草药回血膏。",
    "max_stack": 60,
    "category": "material"
   },
@@ -256,7 +206,7 @@
    "name": "坚韧蛛丝",
    "sell_price": 26,
    "sellable": true,
-   "desc": "动物物资，可用于生产、驯养或制作。",
+   "desc": "暗林毒蛛掉落。可徒手搓成草绳，也是皮鞍、飞行鞍与飞翼束带的材料。",
    "max_stack": 60,
    "category": "material"
   },
@@ -265,7 +215,7 @@
    "name": "萤光粉",
    "sell_price": 24,
    "sellable": true,
-   "desc": "动物物资，可用于生产、驯养或制作。",
+   "desc": "掘矿萤甲虫掉落。夜光粉末，用于制作自带照明的幽光头灯。",
    "max_stack": 60,
    "category": "material"
   },
@@ -274,7 +224,7 @@
    "name": "甲壳",
    "sell_price": 18,
    "sellable": true,
-   "desc": "动物物资，可用于生产、驯养或制作。",
+   "desc": "掘矿萤甲虫掉落。轻质甲片，用于打造岩壳重甲。",
    "max_stack": 60,
    "category": "material"
   },
@@ -283,7 +233,7 @@
    "name": "坚硬岩壳",
    "sell_price": 40,
    "sellable": true,
-   "desc": "动物物资，可用于生产、驯养或制作。",
+   "desc": "拟态矿岩蟹掉落。矿化硬壳，用于打造顶级防具岩壳重甲。",
    "max_stack": 60,
    "category": "material"
   },
@@ -292,7 +242,7 @@
    "name": "暗影精华",
    "sell_price": 75,
    "sellable": true,
-   "desc": "动物物资，可用于生产、驯养或制作。",
+   "desc": "深洞幽影蝠掉落。稀有夜行精华，用于制作幽光头灯。",
    "max_stack": 60,
    "category": "material"
   },
@@ -301,7 +251,7 @@
    "name": "蝙蝠翼",
    "sell_price": 15,
    "sellable": true,
-   "desc": "动物物资，可用于生产、驯养或制作。",
+   "desc": "深洞幽影蝠掉落。用于制作幽光头灯与舒风飞翼束带。",
    "max_stack": 60,
    "category": "material"
   },
@@ -310,7 +260,7 @@
    "name": "蚯蚓",
    "sell_price": 3,
    "sellable": true,
-   "desc": "动物物资，可用于生产、驯养或制作。",
+   "desc": "岩獾清草或猫头鹰留家寻回。可投喂岩獾与猫头鹰。",
    "max_stack": 60,
    "category": "material"
   },
@@ -319,7 +269,7 @@
    "name": "白糖",
    "sell_price": 6,
    "sellable": true,
-   "desc": "动物物资，可用于生产、驯养或制作。",
+   "desc": "由甜菜徒手提炼。疾风骏马偏好的甜食诱饵。",
    "max_stack": 60,
    "category": "material"
   },
@@ -328,7 +278,7 @@
    "name": "盐砖",
    "sell_price": 6,
    "sellable": true,
-   "desc": "动物物资，可用于生产、驯养或制作。",
+   "desc": "由食盐徒手压制。山羊与崖壁野山羊偏好的矿盐饲料。",
    "max_stack": 60,
    "category": "material"
   },
@@ -337,62 +287,62 @@
    "name": "腐烂果蔬",
    "sell_price": 1,
    "sellable": true,
-   "desc": "喂猪，或与粪肥混合发酵。",
+   "desc": "食物变质或在猪圈沤制所得。可喂猪，或配畜粪快速发酵高级有机肥。",
    "max_stack": 60,
    "category": "material"
   },
   {
    "id": "owl_egg",
    "name": "夜瞳猫头鹰蛋",
-   "sell_price": 80,
-   "sellable": true,
-   "desc": "带到对应畜舍按 E 安置或孵化。",
-   "max_stack": 60,
+   "sell_price": 0,
+   "sellable": false,
+   "desc": "密林鸟巢拾取。带到伙伴小屋按 E 孵化 3 天可得夜瞳猫头鹰（不可出售）。",
+   "max_stack": 5,
    "category": "material"
   },
   {
    "id": "falcon_egg",
    "name": "巨隼蛋",
-   "sell_price": 120,
-   "sellable": true,
-   "desc": "带到对应畜舍按 E 安置或孵化。",
-   "max_stack": 60,
+   "sell_price": 0,
+   "sellable": false,
+   "desc": "矿区鸟巢拾取。带到兽厩按 E 孵化 4 天再喂肉 3 天可得巡风巨隼（不可出售）。",
+   "max_stack": 5,
    "category": "material"
   },
   {
    "id": "wild_egg",
    "name": "野雉蛋",
-   "sell_price": 20,
-   "sellable": true,
-   "desc": "带到对应畜舍按 E 安置或孵化。",
-   "max_stack": 60,
+   "sell_price": 0,
+   "sellable": false,
+   "desc": "草原鸟巢拾取。带到禽舍按 E 孵化 2 天可得彩羽鸡（不可出售）。",
+   "max_stack": 10,
    "category": "material"
   },
   {
    "id": "water_egg",
    "name": "野鸭蛋",
-   "sell_price": 24,
-   "sellable": true,
-   "desc": "带到对应畜舍按 E 安置或孵化。",
-   "max_stack": 60,
+   "sell_price": 0,
+   "sellable": false,
+   "desc": "水岸鸟巢拾取。带到临水禽舍按 E 孵化 2 天可得家鸭（不可出售）。",
+   "max_stack": 10,
    "category": "material"
   },
   {
    "id": "live_bunny",
    "name": "活兔",
-   "sell_price": 14,
-   "sellable": true,
-   "desc": "带到对应畜舍按 E 安置或孵化。",
-   "max_stack": 60,
+   "sell_price": 0,
+   "sellable": false,
+   "desc": "草原活捕笼捕获。带到兔笼按 E 安置并喂养 1 天即可驯化（不可出售）。",
+   "max_stack": 1,
    "category": "material"
   },
   {
    "id": "piglet",
    "name": "野猪幼崽",
-   "sell_price": 32,
-   "sellable": true,
-   "desc": "带到对应畜舍按 E 安置或孵化。",
-   "max_stack": 60,
+   "sell_price": 0,
+   "sellable": false,
+   "desc": "密林抱走的野猪幼崽。带到猪圈按 E 安置并喂养 3 天即可驯化（不可出售）。",
+   "max_stack": 1,
    "category": "material"
   },
   {
@@ -400,7 +350,7 @@
    "name": "套绳",
    "sell_price": 5,
    "sellable": true,
-   "desc": "背包带套绳和对应诱饵，靠近野猪或山羊按 F。",
+   "desc": "背包带套绳与偏好食物，靠近橡林野猪或崖壁野山羊按 F 即可带回驯养。",
    "max_stack": 60,
    "category": "material"
   },
@@ -409,7 +359,7 @@
    "name": "止血绷带",
    "sell_price": 12,
    "sellable": true,
-   "desc": "在牧场面板为受伤伙伴或力竭坐骑包扎。",
+   "desc": "在牧场面板使用，立即治愈受伤休养中的伙伴或力竭坐骑。",
    "max_stack": 60,
    "category": "material"
   },
@@ -418,7 +368,7 @@
    "name": "驯兽口哨",
    "sell_price": 0,
    "sellable": false,
-   "desc": "携带时按 F 可在更远处投喂犬、猫、岩獾、马和野牛。",
+   "desc": "随身携带时，按 F 驯养犬、猫、岩獾、马、野牛的互动距离提升至约 5 格。",
    "max_stack": 60,
    "category": "material"
   },
@@ -427,7 +377,7 @@
    "name": "木制牛鞍",
    "sell_price": 0,
    "sellable": false,
-   "desc": "动物物资，可用于生产、驯养或制作。",
+   "desc": "草原驮牛专用主鞍。在牧场口哨页装配后可按 R 骑乘并启用 16 格驮包。",
    "max_stack": 60,
    "category": "material"
   },
@@ -436,7 +386,7 @@
    "name": "轻便皮鞍",
    "sell_price": 0,
    "sellable": false,
-   "desc": "动物物资，可用于生产、驯养或制作。",
+   "desc": "疾风骏马专用主鞍。装配后可按 R 骑乘、骑射并启用 4 格驮包。",
    "max_stack": 60,
    "category": "material"
   },
@@ -445,7 +395,7 @@
    "name": "轻羽飞行鞍",
    "sell_price": 0,
    "sellable": false,
-   "desc": "动物物资，可用于生产、驯养或制作。",
+   "desc": "巡风巨隼专用主鞍。装配后可按 R 腾空飞行，无视地面障碍。",
    "max_stack": 60,
    "category": "material"
   },
@@ -454,7 +404,7 @@
    "name": "冰袋保鲜鞍",
    "sell_price": 0,
    "sellable": false,
-   "desc": "动物物资，可用于生产、驯养或制作。",
+   "desc": "草原驮牛配件。装配后驮包内食物腐坏速度减半（可存 24 天）。",
    "max_stack": 60,
    "category": "material"
   },
@@ -463,7 +413,7 @@
    "name": "铁犁架",
    "sell_price": 0,
    "sellable": false,
-   "desc": "动物物资，可用于生产、驯养或制作。",
+   "desc": "草原驮牛配件。骑行时按住 T 可同时翻耕前方 3 格草地（消耗少量饱食）。",
    "max_stack": 60,
    "category": "material"
   },
@@ -472,7 +422,7 @@
    "name": "铁马蹄铁",
    "sell_price": 0,
    "sellable": false,
-   "desc": "动物物资，可用于生产、驯养或制作。",
+   "desc": "疾风骏马配件。骑马移速额外 +15%，且冲刺饱食消耗减半。",
    "max_stack": 60,
    "category": "material"
   },
@@ -481,7 +431,7 @@
    "name": "舒风飞翼束带",
    "sell_price": 0,
    "sellable": false,
-   "desc": "动物物资，可用于生产、驯养或制作。",
+   "desc": "巡风巨隼配件。飞行时的耐力消耗降低 20%，巡航更持久。",
    "max_stack": 60,
    "category": "material"
   },
@@ -490,7 +440,7 @@
    "name": "猪油",
    "sell_price": 20,
    "sellable": true,
-   "desc": "可用油炸锅炼成食用油。",
+   "desc": "家猪产出。可用油炸锅炼成 2 份食用油，或烹制猪油拌面。",
    "max_stack": 60,
    "category": "material",
    "can_cookpot": true,
@@ -503,7 +453,7 @@
    "name": "怪物肉",
    "sell_price": 7,
    "sellable": true,
-   "desc": "动物物资，可用于生产、驯养或制作。",
+   "desc": "暗林毒蛛掉落。可烤炉烘干为肉干，或投入堆肥箱制成堆肥。",
    "max_stack": 60,
    "category": "material"
   },
@@ -512,14 +462,14 @@
    "name": "鸡蛋",
    "sell_price": 15,
    "sellable": true,
-   "desc": "可直接食用或入锅，按 K 查看做法。",
+   "desc": "家鸡每日产出。可生食或入锅烹饪（蛋炒饭、松露煎蛋等），按 K 查食谱。",
    "max_stack": 30,
    "category": "food",
    "hunger": 12,
    "hp": 4,
    "can_cookpot": true,
    "cook_tags": {
-    "dairy": 1
+    "egg": 1
    },
    "animal_product": true
   },
@@ -528,14 +478,14 @@
    "name": "鸭蛋",
    "sell_price": 37,
    "sellable": true,
-   "desc": "可直接食用或入锅，按 K 查看做法。",
+   "desc": "家鸭每 2 天产出。可生食或煮咸鸭蛋粥，按 K 查食谱。",
    "max_stack": 30,
    "category": "food",
    "hunger": 12,
    "hp": 4,
    "can_cookpot": true,
    "cook_tags": {
-    "dairy": 1
+    "egg": 1
    },
    "animal_product": true
   },
@@ -544,14 +494,14 @@
    "name": "巨型鹅蛋",
    "sell_price": 60,
    "sellable": true,
-   "desc": "可直接食用或入锅，按 K 查看做法。",
+   "desc": "大白鹅每 3 天产出。饱满巨蛋，可生食或制巨蛋卷，按 K 查食谱。",
    "max_stack": 30,
    "category": "food",
    "hunger": 20,
    "hp": 4,
    "can_cookpot": true,
    "cook_tags": {
-    "dairy": 1
+    "egg": 1
    },
    "animal_product": true
   },
@@ -560,7 +510,7 @@
    "name": "鲜牛奶",
    "sell_price": 58,
    "sellable": true,
-   "desc": "可直接食用或入锅，按 K 查看做法。",
+   "desc": "奶牛每日产出。可饮用、入乳品桶制黄油/奶酪，或烹饪牧场料理。",
    "max_stack": 30,
    "category": "food",
    "hunger": 12,
@@ -576,7 +526,7 @@
    "name": "山羊奶",
    "sell_price": 65,
    "sellable": true,
-   "desc": "可直接食用或入锅，按 K 查看做法。",
+   "desc": "奶山羊每 2 天产出。可饮用、入乳品桶制羊奶酪，或制羊奶布丁。",
    "max_stack": 30,
    "category": "food",
    "hunger": 12,
@@ -590,9 +540,9 @@
   {
    "id": "truffle",
    "name": "松露",
-   "sell_price": 39,
+   "sell_price": 95,
    "sellable": true,
-   "desc": "可直接食用或入锅，按 K 查看做法。",
+   "desc": "家猪晴天放牧觅得。珍贵食材，售价高昂，也可烹制松露煎蛋。",
    "max_stack": 30,
    "category": "food",
    "hunger": 12,
@@ -608,14 +558,14 @@
    "name": "蜂蜜",
    "sell_price": 29,
    "sellable": true,
-   "desc": "可直接食用或入锅，按 K 查看做法。",
+   "desc": "养蜂箱产出或林蜂采集。天然耐存不会腐坏，可入锅制甜品。",
    "max_stack": 30,
    "category": "food",
    "hunger": 12,
    "hp": 4,
    "can_cookpot": true,
    "cook_tags": {
-    "dairy": 1
+    "sweetener": 1
    },
    "animal_product": true
   },
@@ -624,7 +574,7 @@
    "name": "禽肉",
    "sell_price": 20,
    "sellable": true,
-   "desc": "可直接食用或入锅，按 K 查看做法。",
+   "desc": "禽类肉品。可入锅烹制菌菇鸡汤或家常肉类料理。",
    "max_stack": 30,
    "category": "food",
    "hunger": 12,
@@ -640,7 +590,7 @@
    "name": "鲜兔肉",
    "sell_price": 20,
    "sellable": true,
-   "desc": "可直接食用或入锅，按 K 查看做法。",
+   "desc": "野兔或家兔产出。可烹制萝卜兔肉煲，或投喂猎犬、狸花猫、巨隼。",
    "max_stack": 30,
    "category": "food",
    "hunger": 12,
@@ -656,7 +606,7 @@
    "name": "精牛肉",
    "sell_price": 36,
    "sellable": true,
-   "desc": "可直接食用或入锅，按 K 查看做法。",
+   "desc": "奶牛或野牛产出。优质红肉，可制作牛肉馅饼与田园牛堡。",
    "max_stack": 30,
    "category": "food",
    "hunger": 12,
@@ -672,7 +622,7 @@
    "name": "猪肉",
    "sell_price": 27,
    "sellable": true,
-   "desc": "可直接食用或入锅，按 K 查看做法。",
+   "desc": "家猪或橡林野猪产出。可烹制卤肉饭或家常肉类料理。",
    "max_stack": 30,
    "category": "food",
    "hunger": 12,
@@ -688,7 +638,7 @@
    "name": "羊肉",
    "sell_price": 31,
    "sellable": true,
-   "desc": "可直接食用或入锅，按 K 查看做法。",
+   "desc": "绵羊或山羊产出。可烹制暖身姜丝羊肉汤或家常肉类料理。",
    "max_stack": 30,
    "category": "food",
    "hunger": 12,
@@ -704,7 +654,7 @@
    "name": "鹿肉",
    "sell_price": 35,
    "sellable": true,
-   "desc": "可直接食用或入锅，按 K 查看做法。",
+   "desc": "林间梅花鹿掉落。鲜嫩野味，可制作香草鹿肉卷。",
    "max_stack": 30,
    "category": "food",
    "hunger": 12,
@@ -720,7 +670,7 @@
    "name": "鲜蟹肉",
    "sell_price": 38,
    "sellable": true,
-   "desc": "可直接食用或入锅，按 K 查看做法。",
+   "desc": "拟态矿岩蟹掉落。鲜美蟹肉，可烹制奶油蟹汤。",
    "max_stack": 30,
    "category": "food",
    "hunger": 12,
@@ -736,7 +686,7 @@
    "name": "黄油",
    "sell_price": 65,
    "sellable": true,
-   "desc": "可直接食用或入锅，按 K 查看做法。",
+   "desc": "乳品桶加工鲜牛奶所得。西式烘焙与松露煎蛋的核心食材。",
    "max_stack": 30,
    "category": "food",
    "hunger": 12,
@@ -752,7 +702,7 @@
    "name": "奶酪",
    "sell_price": 75,
    "sellable": true,
-   "desc": "可直接食用或入锅，按 K 查看做法。",
+   "desc": "乳品桶用鲜牛奶与食盐熟成。可用于奶酪焗薯与田园牛堡。",
    "max_stack": 30,
    "category": "food",
    "hunger": 20,
@@ -768,7 +718,7 @@
    "name": "羊奶酪",
    "sell_price": 89,
    "sellable": true,
-   "desc": "可直接食用或入锅，按 K 查看做法。",
+   "desc": "乳品桶用山羊奶与食盐熟成。可用于制作清爽羊酪沙拉。",
    "max_stack": 30,
    "category": "food",
    "hunger": 20,
@@ -784,7 +734,7 @@
    "name": "肉干",
    "sell_price": 25,
    "sellable": true,
-   "desc": "可直接食用或入锅，按 K 查看做法。",
+   "desc": "烤炉烘干怪物肉所得。长期耐存不腐坏，可食用或喂猎犬、猫头鹰。",
    "max_stack": 30,
    "category": "food",
    "hunger": 12,
@@ -912,7 +862,7 @@
    "name": "蓄料仓",
    "sell_price": 0,
    "sellable": false,
-   "desc": "给周围十格内的自动食槽供草。 靠近按 E。",
+   "desc": "存干草并给周围 10 格内的自动食槽供料（多仓自动依次补给）。靠近按 E。",
    "max_stack": 8,
    "category": "structure",
    "structure_id": "silo",
@@ -944,7 +894,7 @@
    "name": "自动收集箱",
    "sell_price": 0,
    "sellable": false,
-   "desc": "收集十格内的畜产品，可批量取出。 靠近按 E。",
+   "desc": "自动收取周围 10 格内畜舍、养蜂箱与猪圈沤料槽的产出。靠近按 E。",
    "max_stack": 8,
    "category": "structure",
    "structure_id": "collector",
@@ -998,7 +948,7 @@
    "defense": 4,
    "warmth": 55,
    "visual_color": "#5c6bc0",
-   "desc": "鹅绒冬衣，由野外材料制作。",
+   "desc": "防具（上衣）：防御 +4，强效保暖 +55，无惧严冬酷寒。",
    "visual_base": "winter_coat"
   },
   {
@@ -1012,7 +962,7 @@
    "defense": 12,
    "warmth": 12,
    "visual_color": "#8d5a2b",
-   "desc": "野猪中甲，由野外材料制作。",
+   "desc": "防具（上衣）：防御 +12，保暖 +12，中期高性价比护甲。",
    "visual_base": "leather_vest"
   },
   {
@@ -1026,7 +976,7 @@
    "defense": 4,
    "warmth": 35,
    "visual_color": "#6d4c41",
-   "desc": "狼皮披风，由野外材料制作。",
+   "desc": "防具（披风）：防御 +4，保暖 +35，可与上衣叠加抗寒。",
    "visual_base": "fur_mantle"
   },
   {
@@ -1042,7 +992,7 @@
    "coolness": 30,
    "speed_bonus": 0.08,
    "visual_color": "#4dd0e1",
-   "desc": "岩壳重甲，由野外材料制作。",
+   "desc": "防具（上衣）：防御 +18，保暖 +30，消暑 +30，移速 +8%，全季毕业重甲。",
    "visual_base": "diamond_armor"
   },
   {
@@ -1056,7 +1006,7 @@
    "combat_damage": 35,
    "durability": 55,
    "hunger_cost": 1.5,
-   "desc": "狼牙长矛，由野外材料制作。",
+   "desc": "武器（长矛）：攻击 35，耐久 55，锋利狼牙打造的高伤近战长矛。",
    "visual_base": "wood_spear"
   },
   {
@@ -1070,7 +1020,7 @@
    "defense": 6,
    "glow_radius": 5.2,
    "visual_color": "#ffd54f",
-   "desc": "幽光头灯，由野外材料制作。",
+   "desc": "防具（帽子）：防御 +6，自带 5.2 格夜视照明，下矿夜行解放双手。",
    "visual_base": "miner_helmet"
   },
   {
@@ -1084,7 +1034,7 @@
    "combat_damage": 29,
    "durability": 55,
    "hunger_cost": 1.5,
-   "desc": "蜂刺毒矛，由野外材料制作。",
+   "desc": "武器（长矛）：攻击 29，耐久 55，命中目标附加 3 秒减速效果。",
    "visual_base": "wood_spear"
   },
   {
@@ -1092,7 +1042,7 @@
    "name": "蛋炒饭",
    "sell_price": 72,
    "sellable": true,
-   "desc": "牧场料理，恢复饱食和生命。",
+   "desc": "牧场料理：饱食 +63，生命 +21，附带 150 秒耐饿增益。",
    "max_stack": 60,
    "category": "food",
    "hunger": 63,
@@ -1105,7 +1055,7 @@
    "name": "咸鸭蛋粥",
    "sell_price": 80,
    "sellable": true,
-   "desc": "牧场料理，恢复饱食和生命。",
+   "desc": "牧场料理：饱食 +65，生命 +22，附带 150 秒暖身增益。",
    "max_stack": 60,
    "category": "food",
    "hunger": 65,
@@ -1118,7 +1068,7 @@
    "name": "巨蛋卷",
    "sell_price": 149,
    "sellable": true,
-   "desc": "牧场料理，恢复饱食和生命。",
+   "desc": "牧场料理：饱食 +82，生命 +33，附带 150 秒盛宴移速增益。",
    "max_stack": 60,
    "category": "food",
    "hunger": 82,
@@ -1129,9 +1079,9 @@
   {
    "id": "truffle_egg",
    "name": "松露煎蛋",
-   "sell_price": 137,
+   "sell_price": 215,
    "sellable": true,
-   "desc": "牧场料理，恢复饱食和生命。",
+   "desc": "珍馐料理：饱食 +79，生命 +31，附带 150 秒盛宴移速增益。",
    "max_stack": 60,
    "category": "food",
    "hunger": 79,
@@ -1144,7 +1094,7 @@
    "name": "牛奶面包",
    "sell_price": 167,
    "sellable": true,
-   "desc": "牧场料理，恢复饱食和生命。",
+   "desc": "牧场料理：饱食 +87，生命 +36，附带 150 秒耐饿增益。",
    "max_stack": 60,
    "category": "food",
    "hunger": 87,
@@ -1157,7 +1107,7 @@
    "name": "蜂蜜蛋糕",
    "sell_price": 83,
    "sellable": true,
-   "desc": "牧场料理，恢复饱食和生命。",
+   "desc": "牧场甜点：饱食 +66，生命 +22，附带 150 秒移速提升。",
    "max_stack": 60,
    "category": "food",
    "hunger": 66,
@@ -1170,7 +1120,7 @@
    "name": "菌菇鸡汤",
    "sell_price": 86,
    "sellable": true,
-   "desc": "牧场料理，恢复饱食和生命。",
+   "desc": "牧场料理：饱食 +67，生命 +23，附带 150 秒暖身增益。",
    "max_stack": 60,
    "category": "food",
    "hunger": 67,
@@ -1183,7 +1133,7 @@
    "name": "萝卜兔肉煲",
    "sell_price": 98,
    "sellable": true,
-   "desc": "牧场料理，恢复饱食和生命。",
+   "desc": "牧场料理：饱食 +70，生命 +25，附带 150 秒暖身增益。",
    "max_stack": 60,
    "category": "food",
    "hunger": 70,
@@ -1196,7 +1146,7 @@
    "name": "牛肉馅饼",
    "sell_price": 123,
    "sellable": true,
-   "desc": "牧场料理，恢复饱食和生命。",
+   "desc": "牧场料理：饱食 +76，生命 +29，附带 150 秒盛宴移速增益。",
    "max_stack": 60,
    "category": "food",
    "hunger": 76,
@@ -1209,7 +1159,7 @@
    "name": "卤肉饭",
    "sell_price": 101,
    "sellable": true,
-   "desc": "牧场料理，恢复饱食和生命。",
+   "desc": "牧场料理：饱食 +70，生命 +25，附带 150 秒耐饿增益。",
    "max_stack": 60,
    "category": "food",
    "hunger": 70,
@@ -1222,7 +1172,7 @@
    "name": "姜丝羊肉汤",
    "sell_price": 116,
    "sellable": true,
-   "desc": "牧场料理，恢复饱食和生命。",
+   "desc": "牧场料理：饱食 +74，生命 +28，附带 150 秒暖身增益。",
    "max_stack": 60,
    "category": "food",
    "hunger": 74,
@@ -1235,7 +1185,7 @@
    "name": "香草鹿肉卷",
    "sell_price": 123,
    "sellable": true,
-   "desc": "牧场料理，恢复饱食和生命。",
+   "desc": "牧场料理：饱食 +76，生命 +29，附带 150 秒移速提升。",
    "max_stack": 60,
    "category": "food",
    "hunger": 76,
@@ -1248,7 +1198,7 @@
    "name": "奶油蟹汤",
    "sell_price": 142,
    "sellable": true,
-   "desc": "牧场料理，恢复饱食和生命。",
+   "desc": "牧场料理：饱食 +81，生命 +32，附带 150 秒暖身增益。",
    "max_stack": 60,
    "category": "food",
    "hunger": 81,
@@ -1261,7 +1211,7 @@
    "name": "奶酪焗薯",
    "sell_price": 114,
    "sellable": true,
-   "desc": "牧场料理，恢复饱食和生命。",
+   "desc": "牧场料理：饱食 +74，生命 +28，附带 150 秒耐饿增益。",
    "max_stack": 60,
    "category": "food",
    "hunger": 74,
@@ -1274,7 +1224,7 @@
    "name": "羊酪沙拉",
    "sell_price": 170,
    "sellable": true,
-   "desc": "牧场料理，恢复饱食和生命。",
+   "desc": "牧场料理：饱食 +88，生命 +37，附带 150 秒消暑增益。",
    "max_stack": 60,
    "category": "food",
    "hunger": 88,
@@ -1287,7 +1237,7 @@
    "name": "浆果奶昔",
    "sell_price": 120,
    "sellable": true,
-   "desc": "牧场料理，恢复饱食和生命。",
+   "desc": "牧场饮品：饱食 +75，生命 +29，附带 150 秒消暑增益。",
    "max_stack": 60,
    "category": "food",
    "hunger": 75,
@@ -1300,7 +1250,7 @@
    "name": "猪油拌面",
    "sell_price": 85,
    "sellable": true,
-   "desc": "牧场料理，恢复饱食和生命。",
+   "desc": "牧场料理：饱食 +66，生命 +23，附带 150 秒移速提升。",
    "max_stack": 60,
    "category": "food",
    "hunger": 66,
@@ -1313,7 +1263,7 @@
    "name": "蒜香烤肉",
    "sell_price": 83,
    "sellable": true,
-   "desc": "牧场料理，恢复饱食和生命。",
+   "desc": "牧场料理：饱食 +66，生命 +22，附带盛宴增益，且 150 秒内对幽影蝠双倍伤害。",
    "max_stack": 60,
    "category": "food",
    "hunger": 66,
@@ -1326,7 +1276,7 @@
    "name": "羊奶布丁",
    "sell_price": 127,
    "sellable": true,
-   "desc": "牧场料理，恢复饱食和生命。",
+   "desc": "牧场甜点：饱食 +77，生命 +30，附带 150 秒消暑增益。",
    "max_stack": 60,
    "category": "food",
    "hunger": 77,
@@ -1339,7 +1289,7 @@
    "name": "田园牛堡",
    "sell_price": 191,
    "sellable": true,
-   "desc": "牧场料理，恢复饱食和生命。",
+   "desc": "顶级牧场大餐：饱食 +93，生命 +40，附带 150 秒盛宴移速增益。",
    "max_stack": 60,
    "category": "food",
    "hunger": 93,
@@ -1757,7 +1707,7 @@
    "station": "compost_bin",
    "output": "rich_fertilizer",
    "ingredients": [
-    "bird_dung",
+    "wet_dung",
     "spoiled"
    ],
    "minutes": 360,
@@ -1768,7 +1718,7 @@
    "station": "compost_bin",
    "output": "rich_fertilizer",
    "ingredients": [
-    "bird_dung",
+    "wet_dung",
     "@organic",
     "@organic"
    ],
@@ -1780,10 +1730,10 @@
    "station": "compost_bin",
    "output": "rich_fertilizer",
    "ingredients": [
-    "wet_dung",
+    "cow_dung",
     "spoiled"
    ],
-   "minutes": 360,
+   "minutes": 180,
    "count": 2
   },
   {
@@ -1791,76 +1741,7 @@
    "station": "compost_bin",
    "output": "rich_fertilizer",
    "ingredients": [
-    "wet_dung",
-    "@organic",
-    "@organic"
-   ],
-   "minutes": 480,
-   "count": 2
-  },
-  {
-   "id": "ranch_rich_fertilizer4",
-   "station": "compost_bin",
-   "output": "rich_fertilizer",
-   "ingredients": [
-    "goose_dung",
-    "spoiled"
-   ],
-   "minutes": 360,
-   "count": 2
-  },
-  {
-   "id": "ranch_rich_fertilizer5",
-   "station": "compost_bin",
-   "output": "rich_fertilizer",
-   "ingredients": [
-    "goose_dung",
-    "@organic",
-    "@organic"
-   ],
-   "minutes": 480,
-   "count": 2
-  },
-  {
-   "id": "ranch_rich_fertilizer6",
-   "station": "compost_bin",
-   "output": "rich_fertilizer",
-   "ingredients": [
     "cow_dung",
-    "spoiled"
-   ],
-   "minutes": 360,
-   "count": 2
-  },
-  {
-   "id": "ranch_rich_fertilizer7",
-   "station": "compost_bin",
-   "output": "rich_fertilizer",
-   "ingredients": [
-    "cow_dung",
-    "@organic",
-    "@organic"
-   ],
-   "minutes": 480,
-   "count": 2
-  },
-  {
-   "id": "ranch_rich_fertilizer8",
-   "station": "compost_bin",
-   "output": "rich_fertilizer",
-   "ingredients": [
-    "pig_dung",
-    "spoiled"
-   ],
-   "minutes": 180,
-   "count": 2
-  },
-  {
-   "id": "ranch_rich_fertilizer9",
-   "station": "compost_bin",
-   "output": "rich_fertilizer",
-   "ingredients": [
-    "pig_dung",
     "@organic",
     "@organic"
    ],
@@ -1868,53 +1749,7 @@
    "count": 2
   },
   {
-   "id": "ranch_rich_fertilizer10",
-   "station": "compost_bin",
-   "output": "rich_fertilizer",
-   "ingredients": [
-    "sheep_dung",
-    "spoiled"
-   ],
-   "minutes": 360,
-   "count": 2
-  },
-  {
-   "id": "ranch_rich_fertilizer11",
-   "station": "compost_bin",
-   "output": "rich_fertilizer",
-   "ingredients": [
-    "sheep_dung",
-    "@organic",
-    "@organic"
-   ],
-   "minutes": 480,
-   "count": 2
-  },
-  {
-   "id": "ranch_rich_fertilizer12",
-   "station": "compost_bin",
-   "output": "rich_fertilizer",
-   "ingredients": [
-    "rabbit_dung",
-    "spoiled"
-   ],
-   "minutes": 360,
-   "count": 2
-  },
-  {
-   "id": "ranch_rich_fertilizer13",
-   "station": "compost_bin",
-   "output": "rich_fertilizer",
-   "ingredients": [
-    "rabbit_dung",
-    "@organic",
-    "@organic"
-   ],
-   "minutes": 480,
-   "count": 2
-  },
-  {
-   "id": "ranch_rich_fertilizer14",
+   "id": "ranch_rich_fertilizer4",
    "station": "compost_bin",
    "output": "rich_fertilizer",
    "ingredients": [
@@ -1925,7 +1760,7 @@
    "count": 2
   },
   {
-   "id": "ranch_rich_fertilizer15",
+   "id": "ranch_rich_fertilizer5",
    "station": "compost_bin",
    "output": "rich_fertilizer",
    "ingredients": [

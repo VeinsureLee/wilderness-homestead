@@ -471,7 +471,7 @@ func _spawn_chunk_creatures(coord: Vector2i, cdata: Dictionary) -> void:
 		return
 	var creature_defs: Array = bdef.get("creatures", [])
 	creature_defs = creature_defs.duplicate()
-	creature_defs = creature_defs.filter(func(row): return row.id!="wild_rabbit")
+	creature_defs = creature_defs.filter(func(row): return not row.id in ["wild_rabbit","rock_boar"])
 	for c in ItemDB.animals.values():
 		if c.zone==center_biome and c.weight>0:
 			creature_defs.append({"id":c.animal_id,"chance_per_chunk":c.weight,"max_per_chunk":2 if c.animal_id in ["wolf","wild_rabbit"] else 1})

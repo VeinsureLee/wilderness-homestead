@@ -56,7 +56,9 @@ static func format_item_tooltip(slot_data: Variant) -> String:
 		lines.append("品质 %s · 售价 %d%%" % [SoilRules.quality_name(quality),SoilRules.PRICES[quality]])
 	lines.append(String(def.get("desc", "")))
 	if slot_data.has("age"):
-		lines.append("剩余保鲜期 %.2f 天（按普通储物箱计算）" % maxf(0,12-float(slot_data.age)))
+		var age_v := float(slot_data.age)
+		var tier: String = ["新鲜", "尚可", "临期"][GameManager.fresh_band(age_v)]
+		lines.append("保鲜状态：%s · 约剩 %.1f 天（同档自动合并堆叠）" % [tier, maxf(0.0, 12.0 - age_v)])
 	if slot_data.has("durability"):
 		lines.append("耐久度：%d / %d" % [int(slot_data["durability"]), int(def.get("durability", 45))])
 	if slot_data.has("water"):
@@ -144,6 +146,10 @@ static func populate_slot_visual(container: PanelContainer, slot_data: Variant, 
 	elif slot_data.has("burn_left") and def.has("burn_duration"):
 		ratio = float(slot_data["burn_left"]) / float(max(1.0, float(def["burn_duration"])))
 		bar_col = Color("#ffb74d")
+	elif slot_data.has("age"):
+		var age_v := float(slot_data["age"])
+		ratio = clampf((12.0 - age_v) / 12.0, 0.0, 1.0)
+		bar_col = [Color("#66bb6a"), Color("#ffd54f"), Color("#ef5350")][GameManager.fresh_band(age_v)]
 
 	if ratio >= 0.0:
 		var bg_bar := ColorRect.new()
