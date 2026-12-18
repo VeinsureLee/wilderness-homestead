@@ -1,0 +1,629 @@
+extends Node
+## 程序化像素美术库（支持四季树木/作物、遗迹宝箱、烹饪锅、弓箭、14件穿戴图标，以及四方向纸娃娃角色动态绘制）
+
+var _tile_textures: Dictionary = {}
+var _item_textures: Dictionary = {}
+var _prop_textures: Dictionary = {}
+var _crop_textures: Dictionary = {}
+var _root_textures: Dictionary = {}
+var _entity_textures: Dictionary = {}
+var _light_texture: Texture2D = null
+var _glow: Texture2D
+
+var valley: Dictionary = {}
+var kitchen: Dictionary = {}
+
+func _load_atlas(sheet: Texture2D, regions: Dictionary) -> Dictionary:
+	var out := {}
+	for key in regions:
+		var texture := AtlasTexture.new()
+		texture.atlas = sheet
+		texture.region = regions[key]
+		texture.filter_clip = true
+		out[key] = texture
+	return out
+
+var farmer: RefCounted
+var meadow_background: Texture2D
+
+func _load_meadow() -> void:
+	const ATLAS = preload("res://assets/meadow.png")
+	const REGIONS = preload("res://assets/meadow.gd").REGIONS
+	for key: String in REGIONS:
+		var texture := AtlasTexture.new()
+		texture.atlas = ATLAS
+		texture.region = REGIONS[key]
+		texture.filter_clip = true
+		var id := key.get_file()
+		match key.get_slice("/", 0):
+			"menu": meadow_background = texture
+			"tile": _tile_textures[id] = texture
+			"prop": _prop_textures[id] = texture
+			"item": _item_textures[id] = texture
+			"crop": _crop_textures[id] = texture
+
+func _ready() -> void:
+	_generate_light_texture()
+	_generate_tiles()
+	_generate_props()
+	_generate_entities()
+	_generate_item_icons()
+	_load_meadow()
+	kitchen = _load_atlas(preload("res://assets/kitchen.png"),preload("res://assets/kitchen.gd").REGIONS)
+	for key: String in kitchen:
+		match key.get_slice("/",0):
+			"prop": _prop_textures[key.get_file()] = kitchen[key]
+			"item": _item_textures[key.get_file()] = kitchen[key]
+	var harvest := _load_atlas(preload("res://assets/harvest.png"), preload("res://assets/harvest.gd").REGIONS)
+	for key: String in harvest:
+		var id := key.get_file()
+		match key.get_slice("/", 0):
+			"item": _item_textures[id] = harvest[key]
+			"crop": _crop_textures[id] = harvest[key]
+			"root": _root_textures[id] = harvest[key]
+	valley = _load_atlas(preload("res://assets/valley.png"), preload("res://assets/valley.gd").REGIONS)
+	for key in ["dead_tree", "tree_sapling", "stump", "mushroom_patch", "campfire_out"]:
+		_prop_textures[key] = valley[key]
+	_item_textures["apple"] = valley.item_apple
+	var sprites := _load_atlas(preload("res://assets/farmer.png"), preload("res://assets/farmer.gd").REGIONS)
+	farmer = preload("res://scenes/entities/farmer_painter.gd").new(sprites)
+	for key in ["fishing_rod","stream_fish"]:
+		_item_textures[key] = sprites["icon_" + key]
+
+func get_light_texture() -> Texture2D:
+	if _light_texture == null:
+		_generate_light_texture()
+	return _light_texture
+
+func get_tile_texture(tile_type: String, variant: int = 0) -> Texture2D:
+	var count := 3
+	if tile_type in ["grass", "savanna_grass", "forest_floor", "snow", "fall"]:
+		count = 24
+	elif tile_type == "water":
+		count = 12
+	var key := "%s_%d" % [tile_type, posmod(variant, count)]
+	if _tile_textures.has(key):
+		return _tile_textures[key]
+	return _tile_textures.get("grass_0")
+
+func get_prop_texture(prop_id: String) -> Texture2D:
+	var custom := "res://assets/props/%s.png" % prop_id
+	if ResourceLoader.exists(custom):
+		return load(custom)
+	return _prop_textures.get(prop_id, _prop_textures.get("rock"))
+
+func get_crop_texture(crop_id: String, stage_bucket: int) -> Texture2D:
+	var key := "%s_%d" % [crop_id, clampi(stage_bucket, 0, CropRules.AFTER_PICK)]
+	return _crop_textures.get(key, _crop_textures.get("radish_0"))
+
+func get_root_texture(crop_id: String, bucket: int) -> Texture2D:
+	return _root_textures.get("%s_%d" % [crop_id, bucket])
+
+func get_entity_texture(entity_id: String) -> Texture2D:
+	var custom := "res://assets/entities/%s.png" % entity_id
+	if ResourceLoader.exists(custom):
+		return load(custom)
+	return _entity_textures.get(entity_id, _entity_textures.get("wild_rabbit"))
+
+func get_item_icon(item_id: String) -> Texture2D:
+	var custom := "res://assets/items/%s.png" % item_id
+	if ResourceLoader.exists(custom):
+		return load(custom)
+	if not _item_textures.has(item_id):
+		_item_textures[item_id] = _build_item_icon(item_id)
+	return _item_textures[item_id]
+
+func get_glow() -> Texture2D:
+	return _glow
+
+func _generate_light_texture() -> void:
+	var sz := 128
+	var img := Image.create(sz, sz, false, Image.FORMAT_RGBA8)
+	var glow := Image.create(sz, sz, false, Image.FORMAT_RGBA8)
+	var center := Vector2(sz * 0.5, sz * 0.5)
+	var max_r := sz * 0.5
+	for y in range(sz):
+		for x in range(sz):
+			var d := center.distance_to(Vector2(x, y)) / max_r
+			var a := clampf(1.0 - d, 0.0, 1.0)
+			a = a * a * (3.0 - 2.0 * a)
+			img.set_pixel(x, y, Color(a, a * 0.97, a * 0.92, 1.0))
+			glow.set_pixel(x, y, Color(1.0, 1.0, 1.0, a * a))
+	_glow = ImageTexture.create_from_image(glow)
+	_light_texture = ImageTexture.create_from_image(img)
+
+func _fill_rect(img: Image, x0: int, y0: int, w: int, h: int, col: Color) -> void:
+	var max_x := mini(img.get_width(), x0 + w)
+	var max_y := mini(img.get_height(), y0 + h)
+	for y in range(maxi(0, y0), max_y):
+		for x in range(maxi(0, x0), max_x):
+			img.set_pixel(x, y, col)
+
+func _draw_circle(img: Image, cx: float, cy: float, r: float, col: Color) -> void:
+	var x0 := maxi(0, int(floor(cx - r)))
+	var x1 := mini(img.get_width() - 1, int(ceil(cx + r)))
+	var y0 := maxi(0, int(floor(cy - r)))
+	var y1 := mini(img.get_height() - 1, int(ceil(cy + r)))
+	for y in range(y0, y1 + 1):
+		for x in range(x0, x1 + 1):
+			if Vector2(x, y).distance_to(Vector2(cx, cy)) <= r:
+				img.set_pixel(x, y, col)
+
+func _generate_tiles() -> void:
+	var defs := {
+		"rock_ground": [Color("#727680"), Color("#7e838e"), Color("#636770")],
+		"wood_floor": [Color("#b5804a"), Color("#9e6d3b"), Color("#c68f57")],
+		"indoor_wall": [Color("#5d3a1a"), Color("#4a2e14"), Color("#754b23")],
+		"indoor_mat": [Color("#c62828"), Color("#8e0000"), Color("#ffd54f")]
+	}
+	for tile_type in defs.keys():
+		var pal: Array = defs[tile_type]
+		for v in range(3):
+			var img := Image.create(32, 32, false, Image.FORMAT_RGBA8)
+			img.fill(pal[0])
+			var rng := RandomNumberGenerator.new()
+			rng.seed = hash(tile_type) + v * 97
+			if tile_type == "wood_floor":
+				for plank_y in [0, 8, 16, 24]:
+					_fill_rect(img, 0, plank_y + 7, 32, 1, pal[1])
+					_fill_rect(img, 0, plank_y, 32, 1, pal[2])
+				_fill_rect(img, 15, 0, 1, 8, pal[1])
+				_fill_rect(img, 6, 8, 1, 8, pal[1])
+				_fill_rect(img, 23, 16, 1, 8, pal[1])
+				_fill_rect(img, 11, 24, 1, 8, pal[1])
+			else:
+				for i in range(22):
+					var px := rng.randi_range(1, 30)
+					var py := rng.randi_range(1, 30)
+					var c: Color = pal[1] if i % 2 == 0 else pal[2]
+					img.set_pixel(px, py, c)
+					if i % 5 == 0 and py > 2:
+						img.set_pixel(px, py - 1, pal[1])
+			_tile_textures["%s_%d" % [tile_type, v]] = ImageTexture.create_from_image(img)
+
+func _generate_props() -> void:
+	var sapling := Image.create(32, 32, false, Image.FORMAT_RGBA8)
+	_fill_rect(sapling, 15, 18, 2, 10, Color("#6e4726"))
+	_draw_circle(sapling, 16, 15, 6, Color("#49a34d"))
+	_draw_circle(sapling, 14, 13, 3, Color("#6bc76e"))
+	_prop_textures["tree_sapling"] = ImageTexture.create_from_image(sapling)
+
+	var dead := Image.create(36, 48, false, Image.FORMAT_RGBA8)
+	_fill_rect(dead, 16, 22, 5, 22, Color("#5c4332"))
+	_fill_rect(dead, 10, 16, 7, 3, Color("#5c4332"))
+	_fill_rect(dead, 20, 13, 8, 3, Color("#5c4332"))
+	_fill_rect(dead, 8, 11, 3, 6, Color("#6e523e"))
+	_prop_textures["dead_tree"] = ImageTexture.create_from_image(dead)
+
+	var mush := Image.create(32, 32, false, Image.FORMAT_RGBA8)
+	_draw_circle(mush, 15, 17, 6, Color("#d84315"))
+	_fill_rect(mush, 11, 19, 10, 5, Color(0, 0, 0, 0))
+	_fill_rect(mush, 13, 19, 4, 6, Color("#f5ebd6"))
+	mush.set_pixel(13, 15, Color("#fff8e1"))
+	mush.set_pixel(17, 16, Color("#fff8e1"))
+	_prop_textures["mushroom_patch"] = ImageTexture.create_from_image(mush)
+
+	var wradish := Image.create(32, 32, false, Image.FORMAT_RGBA8)
+	_fill_rect(wradish, 13, 11, 2, 7, Color("#4caf50"))
+	_fill_rect(wradish, 16, 10, 2, 8, Color("#66bb6a"))
+	_draw_circle(wradish, 15, 21, 4, Color("#f5f5f5"))
+	_fill_rect(wradish, 13, 18, 5, 2, Color("#ec407a"))
+	_prop_textures["wild_radish"] = ImageTexture.create_from_image(wradish)
+
+	# 野外遗迹石柱 & 遗迹宝箱 (32x32)
+	var pillar := Image.create(32, 42, false, Image.FORMAT_RGBA8)
+	_fill_rect(pillar, 9, 8, 14, 30, Color("#6e737b"))
+	_fill_rect(pillar, 7, 34, 18, 5, Color("#585c63"))
+	_fill_rect(pillar, 11, 10, 4, 24, Color("#89909a"))
+	_fill_rect(pillar, 10, 18, 6, 4, Color("#4caf50")) # 青苔
+	_prop_textures["ruin_pillar"] = ImageTexture.create_from_image(pillar)
+
+	var rchest := Image.create(32, 32, false, Image.FORMAT_RGBA8)
+	_fill_rect(rchest, 3, 7, 26, 20, Color("#4a3b5c"))
+	_fill_rect(rchest, 5, 9, 22, 16, Color("#67507d"))
+	_fill_rect(rchest, 3, 14, 26, 3, Color("#ffd54f"))
+	_fill_rect(rchest, 13, 12, 6, 6, Color("#ffecb3"))
+	_prop_textures["ruin_chest"] = ImageTexture.create_from_image(rchest)
+
+	var rchest_open := Image.create(32, 32, false, Image.FORMAT_RGBA8)
+	_fill_rect(rchest_open, 3, 13, 26, 14, Color("#3e324d"))
+	_fill_rect(rchest_open, 5, 4, 22, 8, Color("#564369"))
+	_fill_rect(rchest_open, 5, 14, 22, 4, Color("#1b1521"))
+	_prop_textures["ruin_chest_open"] = ImageTexture.create_from_image(rchest_open)
+
+	# 篝火
+	var camp_out := Image.create(32, 32, false, Image.FORMAT_RGBA8)
+	for ang_pt in [Vector2(9, 22), Vector2(23, 22), Vector2(16, 25), Vector2(11, 18), Vector2(21, 18)]:
+		_draw_circle(camp_out, ang_pt.x, ang_pt.y, 3.2, Color("#616161"))
+	_fill_rect(camp_out, 10, 19, 12, 3, Color("#6d4c41"))
+	_fill_rect(camp_out, 13, 16, 6, 8, Color("#5d4037"))
+	_prop_textures["campfire_out"] = ImageTexture.create_from_image(camp_out)
+
+	var camp_lit := camp_out.duplicate()
+	_draw_circle(camp_lit, 16, 15, 6.5, Color("#ff6d00"))
+	_draw_circle(camp_lit, 16, 16, 4.5, Color("#ffab00"))
+	_draw_circle(camp_lit, 16, 17, 2.5, Color("#fff59d"))
+	_prop_textures["campfire"] = ImageTexture.create_from_image(camp_lit)
+
+	# 四格烹饪锅 (32x36)
+	var pot := Image.create(32, 36, false, Image.FORMAT_RGBA8)
+	_fill_rect(pot, 5, 25, 22, 8, Color("#616161")) # 石灶底座
+	_fill_rect(pot, 11, 28, 10, 4, Color("#ff7043")) # 灶火红光
+	_draw_circle(pot, 16, 18, 10.5, Color("#263238")) # 铁锅身
+	_draw_circle(pot, 16, 17, 8.5, Color("#37474f"))
+	_fill_rect(pot, 7, 10, 18, 3, Color("#455a64")) # 锅沿
+	_draw_circle(pot, 16, 11, 6.5, Color("#ffb74d")) # 翻滚的高汤
+	_prop_textures["cookpot"] = ImageTexture.create_from_image(pot)
+
+	# 石制熔炉 (32x38 熄灭态与燃烧态)
+	var fur := Image.create(32, 38, false, Image.FORMAT_RGBA8)
+	_fill_rect(fur, 4, 14, 24, 20, Color("#545961"))
+	_fill_rect(fur, 6, 8, 20, 8, Color("#686e78"))
+	_fill_rect(fur, 10, 3, 12, 6, Color("#454950"))
+	_fill_rect(fur, 9, 21, 14, 11, Color("#1f2124")) # 炉膛口
+	_prop_textures["stone_furnace"] = ImageTexture.create_from_image(fur)
+
+	var fur_lit := fur.duplicate()
+	_fill_rect(fur_lit, 10, 23, 12, 8, Color("#ff6d00"))
+	_fill_rect(fur_lit, 12, 25, 8, 5, Color("#ffd54f"))
+	_prop_textures["stone_furnace_lit"] = ImageTexture.create_from_image(fur_lit)
+
+	# 三级自动洒水器 (32x32: 铜 3x3 / 金 4x4 / 钻石 5x5)
+	for sp_pair in [
+		["sprinkler_t1", Color("#d87a38"), Color("#a1887f")],
+		["sprinkler_t2", Color("#ffd54f"), Color("#cfd8dc")],
+		["sprinkler_t3", Color("#00e5ff"), Color("#ffd54f")]
+	]:
+		var sp_img := Image.create(32, 32, false, Image.FORMAT_RGBA8)
+		_draw_circle(sp_img, 16, 23, 8, Color(0, 0, 0, 0.22))
+		_fill_rect(sp_img, 7, 17, 18, 4, sp_pair[2]) # 十字喷嘴管
+		_fill_rect(sp_img, 14, 11, 4, 16, sp_pair[2])
+		_draw_circle(sp_img, 16, 18, 5.2, sp_pair[1]) # 核心阀体
+		_draw_circle(sp_img, 16, 17, 2.5, Color("#e1f5fe"))
+		_prop_textures[sp_pair[0]] = ImageTexture.create_from_image(sp_img)
+
+	# 室内床铺
+	var bed := Image.create(64, 48, false, Image.FORMAT_RGBA8)
+	_fill_rect(bed, 6, 6, 52, 38, Color("#6d421d"))
+	_fill_rect(bed, 9, 10, 46, 30, Color("#efebe9")) # 床单
+	_fill_rect(bed, 12, 11, 17, 9, Color("#ffffff")) # 双枕头
+	_fill_rect(bed, 35, 11, 17, 9, Color("#ffffff"))
+	_fill_rect(bed, 9, 22, 46, 18, Color("#c62828")) # 暖红棉被
+	_fill_rect(bed, 9, 22, 46, 3, Color("#ffcc80"))
+	_prop_textures["indoor_bed"] = ImageTexture.create_from_image(bed)
+
+	# 工作台 (64x36)
+	var wb := Image.create(64, 36, false, Image.FORMAT_RGBA8)
+	_fill_rect(wb, 6, 22, 6, 12, Color("#5d3a1a"))
+	_fill_rect(wb, 52, 22, 6, 12, Color("#5d3a1a"))
+	_fill_rect(wb, 4, 10, 56, 14, Color("#8d5a2b"))
+	_fill_rect(wb, 6, 12, 52, 10, Color("#a9713b"))
+	_fill_rect(wb, 14, 14, 12, 6, Color("#cfd8dc"))
+	_fill_rect(wb, 38, 13, 10, 7, Color("#6d4c41"))
+	_prop_textures["workbench"] = ImageTexture.create_from_image(wb)
+
+	var chest := Image.create(32, 32, false, Image.FORMAT_RGBA8)
+	_fill_rect(chest, 4, 8, 24, 19, Color("#6d421d"))
+	_fill_rect(chest, 6, 10, 20, 15, Color("#9c6230"))
+	_fill_rect(chest, 4, 15, 24, 2, Color("#3e250f"))
+	_fill_rect(chest, 14, 14, 4, 5, Color("#ffd54f"))
+	_prop_textures["chest"] = ImageTexture.create_from_image(chest)
+
+	var sbin := chest.duplicate()
+	_fill_rect(sbin, 6, 9, 20, 6, Color("#c62828"))
+	_fill_rect(sbin, 13, 13, 6, 6, Color("#ffca28"))
+	_prop_textures["shipping_bin"] = ImageTexture.create_from_image(sbin)
+
+	var tent := Image.create(64, 64, false, Image.FORMAT_RGBA8)
+	_draw_circle(tent, 32, 54, 24, Color(0, 0, 0, 0.25))
+	for y in range(14, 54):
+		var half_w := int((y - 10) * 0.65)
+		_fill_rect(tent, 32 - half_w, y, half_w * 2, 1, Color("#d7b98e") if y % 4 != 0 else Color("#c2a274"))
+	for y in range(30, 54):
+		var door_w := int((y - 28) * 0.35)
+		_fill_rect(tent, 32 - door_w, y, door_w * 2, 1, Color("#3e2723"))
+	_fill_rect(tent, 30, 10, 4, 6, Color("#6d4c41"))
+	_prop_textures["tent"] = ImageTexture.create_from_image(tent)
+
+	var fence := Image.create(32, 32, false, Image.FORMAT_RGBA8)
+	_fill_rect(fence, 5, 6, 5, 22, Color("#7b4f25"))
+	_fill_rect(fence, 22, 6, 5, 22, Color("#7b4f25"))
+	_fill_rect(fence, 2, 11, 28, 4, Color("#9c6836"))
+	_fill_rect(fence, 2, 19, 28, 4, Color("#9c6836"))
+	_prop_textures["wood_fence"] = ImageTexture.create_from_image(fence)
+
+	var fence_open := Image.create(32, 32, false, Image.FORMAT_RGBA8)
+	_fill_rect(fence_open, 3, 6, 5, 22, Color("#7b4f25"))
+	_fill_rect(fence_open, 24, 6, 5, 22, Color("#7b4f25"))
+	_fill_rect(fence_open, 3, 4, 9, 4, Color("#b57d47"))
+	_prop_textures["wood_fence_open"] = ImageTexture.create_from_image(fence_open)
+
+
+func _generate_entities() -> void:
+	var rab := Image.create(24, 24, false, Image.FORMAT_RGBA8)
+	_draw_circle(rab, 12, 16, 5.5, Color("#f5efe6"))
+	_draw_circle(rab, 16, 13, 3.8, Color("#ffffff"))
+	_fill_rect(rab, 14, 5, 2, 6, Color("#f5efe6"))
+	_fill_rect(rab, 17, 5, 2, 6, Color("#f5efe6"))
+	rab.set_pixel(17, 12, Color("#d81b60"))
+	_entity_textures["wild_rabbit"] = ImageTexture.create_from_image(rab)
+
+	var slm := Image.create(28, 24, false, Image.FORMAT_RGBA8)
+	_draw_circle(slm, 14, 15, 8.5, Color(0.18, 0.72, 0.36, 0.9))
+	_draw_circle(slm, 13, 14, 6.5, Color(0.32, 0.88, 0.48, 0.95))
+	_fill_rect(slm, 10, 13, 2, 3, Color("#1b1b1b"))
+	_fill_rect(slm, 16, 13, 2, 3, Color("#1b1b1b"))
+	_fill_rect(slm, 6, 21, 16, 3, Color(0, 0, 0, 0))
+	_entity_textures["forest_slime"] = ImageTexture.create_from_image(slm)
+
+	var boar := Image.create(36, 28, false, Image.FORMAT_RGBA8)
+	_draw_circle(boar, 18, 24, 12, Color(0, 0, 0, 0.25))
+	_draw_circle(boar, 17, 15, 10, Color("#5d4037"))
+	_draw_circle(boar, 24, 16, 7, Color("#4e342e"))
+	_fill_rect(boar, 10, 21, 3, 5, Color("#3e2723"))
+	_fill_rect(boar, 21, 21, 3, 5, Color("#3e2723"))
+	_fill_rect(boar, 29, 17, 4, 2, Color("#fff8e1"))
+	boar.set_pixel(26, 14, Color("#ff5252"))
+	_entity_textures["rock_boar"] = ImageTexture.create_from_image(boar)
+
+func _generate_item_icons() -> void:
+	for id in ItemDB.items.keys():
+		_item_textures[id] = _build_item_icon(String(id))
+
+func _build_item_icon(id: String) -> Texture2D:
+	var img := Image.create(24, 24, false, Image.FORMAT_RGBA8)
+	var idef := ItemDB.get_item(id)
+	var cat := String(idef.get("category", ""))
+
+	# 1. 穿戴防具与饰品（按 6 大部位生成对应像素造型）
+	if cat == "equipment":
+		var col := Color(String(idef.get("visual_color", "#90caf9")))
+		var eslot := String(idef.get("equip_slot", "hat"))
+		match eslot:
+			"hat":
+				_fill_rect(img, 3, 14, 18, 3, col.darkened(0.15))
+				_fill_rect(img, 6, 7, 12, 8, col)
+				if id == "miner_helmet":
+					_draw_circle(img, 12, 11, 2.5, Color("#ffffff"))
+			"shirt":
+				_fill_rect(img, 4, 6, 16, 5, col)
+				_fill_rect(img, 7, 6, 10, 14, col)
+				_fill_rect(img, 10, 6, 4, 3, col.darkened(0.25))
+			"pants":
+				_fill_rect(img, 7, 5, 10, 5, col)
+				_fill_rect(img, 7, 10, 4, 10, col)
+				_fill_rect(img, 13, 10, 4, 10, col)
+			"boots":
+				_fill_rect(img, 5, 8, 5, 10, col)
+				_fill_rect(img, 5, 15, 7, 4, col.darkened(0.15))
+				_fill_rect(img, 13, 8, 5, 10, col)
+				_fill_rect(img, 13, 15, 7, 4, col.darkened(0.15))
+			"cloak":
+				for y in range(5, 20):
+					var hw := 3 + int((y - 5) * 0.45)
+					_fill_rect(img, 12 - hw, y, hw * 2, 1, col)
+				_fill_rect(img, 9, 5, 6, 2, Color("#ffd54f"))
+			"ring":
+				_draw_circle(img, 12, 13, 6.5, Color("#ffd54f"))
+				_draw_circle(img, 12, 13, 3.8, Color(0, 0, 0, 0))
+				_draw_circle(img, 12, 6, 3.0, col)
+		return ImageTexture.create_from_image(img)
+
+	match id:
+		"wood":
+			_fill_rect(img, 4, 8, 16, 8, Color("#8d5a2b"))
+			_fill_rect(img, 5, 9, 14, 3, Color("#a9713b"))
+			_draw_circle(img, 19, 12, 3.8, Color("#d7b180"))
+		"stone":
+			_draw_circle(img, 12, 13, 7, Color("#787e87"))
+			_draw_circle(img, 10, 11, 4.5, Color("#a3aab5"))
+		"iron_ore", "copper_ore", "gold_ore", "raw_diamond":
+			_draw_circle(img, 12, 13, 7, Color("#626870"))
+			var vcol := Color("#e07a43")
+			if id == "copper_ore": vcol = Color("#4db6ac")
+			elif id == "gold_ore": vcol = Color("#ffd54f")
+			elif id == "raw_diamond": vcol = Color("#00e5ff")
+			_fill_rect(img, 8, 9, 4, 3, vcol)
+			_fill_rect(img, 13, 13, 5, 4, vcol.lightened(0.2))
+		"charcoal":
+			_draw_circle(img, 12, 14, 6.5, Color("#263238"))
+			_fill_rect(img, 9, 10, 6, 4, Color("#37474f"))
+			_fill_rect(img, 11, 15, 4, 2, Color("#ff7043"))
+		"copper_ingot", "iron_ingot", "gold_ingot":
+			var icol := Color("#d87a38")
+			if id == "iron_ingot": icol = Color("#cfd8dc")
+			elif id == "gold_ingot": icol = Color("#ffd54f")
+			_fill_rect(img, 4, 11, 16, 7, icol.darkened(0.18))
+			_fill_rect(img, 6, 8, 12, 6, icol)
+			_fill_rect(img, 7, 9, 10, 2, icol.lightened(0.28))
+		"diamond":
+			for dy in range(5, 19):
+				var hw := 7 - absi(dy - 10)
+				if hw > 0:
+					_fill_rect(img, 12 - hw, dy, hw * 2, 1, Color("#00e5ff") if dy > 10 else Color("#84ffff"))
+			_fill_rect(img, 10, 8, 4, 2, Color("#ffffff"))
+		"fiber":
+			for x in [7, 10, 13, 16]:
+				_fill_rect(img, x, 5, 2, 14, Color("#9ccc65"))
+			_fill_rect(img, 6, 12, 12, 2, Color("#c5e1a5"))
+		"wild_flower":
+			_fill_rect(img, 11, 12, 2, 9, Color("#4caf50"))
+			_draw_circle(img, 12, 9, 5, Color("#ff80ab"))
+			_draw_circle(img, 12, 9, 2.2, Color("#ffee58"))
+		"rope":
+			_draw_circle(img, 12, 12, 7.5, Color("#c89f5d"))
+			_draw_circle(img, 12, 12, 3.8, Color(0, 0, 0, 0))
+		"slime_gel":
+			_draw_circle(img, 12, 13, 6.5, Color("#43d169"))
+			_draw_circle(img, 10, 11, 2.5, Color("#a8f5bc"))
+		"arrow":
+			for i in range(14):
+				_fill_rect(img, 5 + i, 18 - i, 2, 2, Color("#bcaaa4"))
+			_fill_rect(img, 16, 4, 4, 4, Color("#cfd8dc"))
+			_fill_rect(img, 4, 17, 4, 3, Color("#ef5350"))
+		"wood_bow", "iron_bow":
+			var bc := Color("#8d5a2b") if id == "wood_bow" else Color("#b0bec5")
+			for i in range(14):
+				_fill_rect(img, 6 + i, 5 + i, 1, 1, Color("#eeeeee")) # 弓弦
+			_fill_rect(img, 6, 5, 7, 2, bc)
+			_fill_rect(img, 12, 6, 5, 5, bc)
+			_fill_rect(img, 17, 11, 2, 8, bc)
+		"tree_seed":
+			_draw_circle(img, 12, 14, 4.5, Color("#795548"))
+			_fill_rect(img, 9, 8, 6, 3, Color("#5d4037"))
+		"radish_seed", "berry_seed", "pumpkin_seed", "wheat_seed", "melon_seed", "cabbage_seed":
+			var scol := Color("#f48fb1")
+			match id:
+				"berry_seed": scol = Color("#ef5350")
+				"pumpkin_seed": scol = Color("#ffa726")
+				"wheat_seed": scol = Color("#fdd835")
+				"melon_seed": scol = Color("#43a047")
+				"cabbage_seed": scol = Color("#4dd0e1")
+			_fill_rect(img, 5, 4, 14, 16, Color("#d7ccc8"))
+			_fill_rect(img, 7, 7, 10, 10, scol)
+		"radish", "cooked_radish":
+			_fill_rect(img, 10, 4, 4, 5, Color("#66bb6a"))
+			_draw_circle(img, 12, 14, 5.5, Color("#f5f5f5") if id == "radish" else Color("#ffcc80"))
+			_fill_rect(img, 9, 9, 6, 3, Color("#ec407a") if id == "radish" else Color("#bf360c"))
+		"wheat", "toasted_wheat":
+			if id == "wheat":
+				for x in [8, 12, 15]:
+					_fill_rect(img, x, 5, 2, 14, Color("#fdd835"))
+			else:
+				_draw_circle(img, 12, 13, 7, Color("#d49a45"))
+				_draw_circle(img, 11, 12, 4.5, Color("#f0be6e"))
+		"summer_melon":
+			_draw_circle(img, 12, 13, 7.5, Color("#2e7d32"))
+			_draw_circle(img, 12, 12, 5.5, Color("#ef5350"))
+		"winter_cabbage", "cooked_cabbage":
+			_draw_circle(img, 12, 13, 7, Color("#80cbc4") if id == "winter_cabbage" else Color("#a5d6a7"))
+			_draw_circle(img, 12, 13, 4.5, Color("#e0f2f1") if id == "winter_cabbage" else Color("#ffe082"))
+		"berry", "cooked_berry":
+			var bc2 := Color("#e53935") if id == "berry" else Color("#ad1457")
+			_draw_circle(img, 9, 14, 4, bc2)
+			_draw_circle(img, 15, 14, 4, bc2)
+			_draw_circle(img, 12, 10, 4, bc2)
+			_fill_rect(img, 10, 4, 4, 3, Color("#43a047"))
+		"mushroom", "cooked_mushroom":
+			_fill_rect(img, 10, 12, 4, 8, Color("#efebe9"))
+			_draw_circle(img, 12, 10, 6.5, Color("#e64a19") if id == "mushroom" else Color("#8d4925"))
+		"pumpkin", "cooked_pumpkin":
+			_draw_circle(img, 12, 13, 7.5, Color("#f57c00") if id == "pumpkin" else Color("#d84315"))
+			_fill_rect(img, 11, 4, 3, 4, Color("#558b2f"))
+		"raw_meat", "cooked_meat":
+			_draw_circle(img, 12, 12, 6.8, Color("#e57373") if id == "raw_meat" else Color("#8d4024"))
+			_draw_circle(img, 14, 11, 2.2, Color("#fff3e0"))
+		"meatballs", "grain_porridge", "pumpkin_soup", "mushroom_stew", "berry_jam", "veggie_medley", "hunter_feast", "wet_goop":
+			# 碗装烹饪锅料理
+			_fill_rect(img, 4, 13, 16, 6, Color("#d7ccc8"))
+			var dish_col := Color("#8d4024")
+			match id:
+				"grain_porridge": dish_col = Color("#ffe082")
+				"pumpkin_soup": dish_col = Color("#fb8c00")
+				"mushroom_stew": dish_col = Color("#a1887f")
+				"berry_jam": dish_col = Color("#d81b60")
+				"veggie_medley": dish_col = Color("#66bb6a")
+				"hunter_feast": dish_col = Color("#ff7043")
+				"wet_goop": dish_col = Color("#687058")
+			_draw_circle(img, 12, 11, 6.2, dish_col)
+			if id == "hunter_feast":
+				_draw_circle(img, 12, 9, 3.0, Color("#ffd54f"))
+		"herb_salve":
+			_fill_rect(img, 6, 7, 12, 13, Color("#81c784"))
+			_fill_rect(img, 8, 4, 8, 3, Color("#a1887f"))
+			_fill_rect(img, 11, 10, 2, 6, Color("#ffffff"))
+			_fill_rect(img, 9, 12, 6, 2, Color("#ffffff"))
+		"stone_axe", "copper_axe", "iron_axe", "gold_axe", "diamond_axe":
+			var head_c := _tool_tier_color(id)
+			for i in range(13):
+				_fill_rect(img, 5 + i, 17 - i, 2, 2, Color("#8d5a2b"))
+			_fill_rect(img, 12, 4, 7, 6, head_c)
+		"stone_pickaxe", "copper_pickaxe", "iron_pickaxe", "gold_pickaxe", "diamond_pickaxe":
+			var pc := _tool_tier_color(id)
+			for i in range(13):
+				_fill_rect(img, 5 + i, 17 - i, 2, 2, Color("#8d5a2b"))
+			_fill_rect(img, 9, 4, 11, 3, pc)
+			_fill_rect(img, 17, 6, 3, 6, pc)
+		"stone_hoe", "copper_hoe", "iron_hoe", "gold_hoe", "diamond_hoe":
+			var hc := _tool_tier_color(id)
+			for i in range(13):
+				_fill_rect(img, 5 + i, 17 - i, 2, 2, Color("#8d5a2b"))
+			_fill_rect(img, 11, 4, 8, 3, hc)
+		"watering_can", "copper_watering_can", "gold_watering_can", "diamond_watering_can":
+			var can_c := Color("#5c9ce6")
+			if id.begins_with("copper"): can_c = Color("#d87a38")
+			elif id.begins_with("gold"): can_c = Color("#ffd54f")
+			elif id.begins_with("diamond"): can_c = Color("#00e5ff")
+			_fill_rect(img, 6, 9, 11, 10, can_c)
+			_fill_rect(img, 17, 11, 4, 3, can_c.lightened(0.25))
+			_fill_rect(img, 8, 6, 7, 2, Color("#8d5a2b"))
+		"wood_spear", "iron_sword", "gold_sword", "diamond_sword":
+			var wc := _tool_tier_color(id)
+			if id == "wood_spear": wc = Color("#bcaaa4")
+			for i in range(15):
+				_fill_rect(img, 4 + i, 18 - i, 2, 2, wc if i > 5 else Color("#795548"))
+		"torch":
+			_fill_rect(img, 10, 10, 4, 11, Color("#795548"))
+			_draw_circle(img, 12, 8, 4.5, Color("#ff9100"))
+			_draw_circle(img, 12, 8, 2.3, Color("#fff59d"))
+		"campfire":
+			_fill_rect(img, 5, 15, 14, 4, Color("#6d4c41"))
+			_draw_circle(img, 12, 10, 5, Color("#ff6d00"))
+			_draw_circle(img, 12, 11, 2.8, Color("#ffee58"))
+		"cookpot":
+			_draw_circle(img, 12, 13, 7.5, Color("#37474f"))
+			_fill_rect(img, 5, 8, 14, 3, Color("#546e7a"))
+			_draw_circle(img, 12, 9, 4.5, Color("#ffb74d"))
+		"stone_furnace":
+			_fill_rect(img, 5, 7, 14, 13, Color("#606670"))
+			_fill_rect(img, 8, 4, 8, 4, Color("#787f8a"))
+			_fill_rect(img, 8, 13, 8, 6, Color("#ff6d00"))
+		"sprinkler_t1", "sprinkler_t2", "sprinkler_t3":
+			var spc := Color("#d87a38")
+			if id == "sprinkler_t2": spc = Color("#ffd54f")
+			elif id == "sprinkler_t3": spc = Color("#00e5ff")
+			_fill_rect(img, 4, 11, 16, 3, Color("#cfd8dc"))
+			_fill_rect(img, 11, 5, 3, 15, Color("#cfd8dc"))
+			_draw_circle(img, 12, 12, 4.2, spc)
+		"farmhouse":
+			_fill_rect(img, 5, 11, 14, 10, Color("#8d5a2b"))
+			for ry in range(4, 12):
+				var hw := 2 + (ry - 4)
+				_fill_rect(img, 12 - hw, ry, hw * 2, 1, Color("#b71c1c"))
+			_fill_rect(img, 10, 14, 4, 7, Color("#ffe082"))
+		"workbench":
+			_fill_rect(img, 3, 8, 18, 9, Color("#a9713b"))
+			_fill_rect(img, 5, 17, 3, 5, Color("#5d3a1a"))
+			_fill_rect(img, 16, 17, 3, 5, Color("#5d3a1a"))
+		"chest", "shipping_bin":
+			_fill_rect(img, 4, 6, 16, 13, Color("#9c6230"))
+			if id == "shipping_bin":
+				_fill_rect(img, 4, 6, 16, 5, Color("#c62828"))
+			_fill_rect(img, 10, 11, 4, 4, Color("#ffd54f"))
+		"tent":
+			for y in range(6, 20):
+				var hw := int((y - 4) * 0.6)
+				_fill_rect(img, 12 - hw, y, hw * 2, 1, Color("#d7b98e"))
+		"wood_fence":
+			_fill_rect(img, 5, 5, 3, 15, Color("#7b4f25"))
+			_fill_rect(img, 16, 5, 3, 15, Color("#7b4f25"))
+			_fill_rect(img, 3, 9, 18, 3, Color("#a9713b"))
+			_fill_rect(img, 3, 15, 18, 3, Color("#a9713b"))
+		"wood_floor":
+			_fill_rect(img, 4, 4, 16, 16, Color("#b5804a"))
+			_fill_rect(img, 4, 9, 16, 1, Color("#7b4f25"))
+			_fill_rect(img, 4, 15, 16, 1, Color("#7b4f25"))
+		_:
+			_draw_circle(img, 12, 12, 7, Color("#ba68c8"))
+	return ImageTexture.create_from_image(img)
+
+func _tool_tier_color(id: String) -> Color:
+	if id.begins_with("copper"):
+		return Color("#e08a48")
+	elif id.begins_with("iron"):
+		return Color("#e0f7fa")
+	elif id.begins_with("gold"):
+		return Color("#ffd54f")
+	elif id.begins_with("diamond"):
+		return Color("#00e5ff")
+	return Color("#90a4ae")

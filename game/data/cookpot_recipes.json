@@ -1,0 +1,140 @@
+{
+  "cookpot_recipes": [
+    {
+      "id": "cook_hunter_feast",
+      "output": "hunter_feast",
+      "priority": 100,
+      "min_slots": 4,
+      "forbid_inedible": true,
+      "min_tags": {
+        "meat": 2.0,
+        "veggie": 1.0
+      },
+      "any_tags": [
+        "fruit",
+        "pumpkin",
+        "grain"
+      ],
+      "hint": "生肉 2 份、蔬菜 1 份，配水果、南瓜或谷物。共 4 格。",
+      "example": [
+        "raw_meat",
+        "raw_meat",
+        "carrot",
+        "berry"
+      ]
+    },
+    {
+      "id": "cook_pumpkin_soup",
+      "output": "pumpkin_soup",
+      "priority": 90,
+      "min_slots": 2,
+      "forbid_inedible": true,
+      "min_tags": {
+        "pumpkin": 1.0
+      },
+      "any_tags": [
+        "veggie",
+        "mushroom",
+        "grain",
+        "fruit"
+      ],
+      "require_second_distinct": true,
+      "hint": "大南瓜搭配另一种蔬菜、蘑菇、谷物或水果。",
+      "example": [
+        "pumpkin",
+        "radish"
+      ]
+    },
+    {
+      "id": "cook_mushroom_stew",
+      "output": "mushroom_stew",
+      "priority": 80,
+      "min_slots": 3,
+      "forbid_inedible": true,
+      "min_tags": {
+        "meat": 1.0,
+        "mushroom": 1.0
+      },
+      "hint": "肉类、蘑菇和另一份可食配料，至少 3 格。",
+      "example": [
+        "raw_meat",
+        "mushroom",
+        "radish"
+      ]
+    },
+    {
+      "id": "cook_meatballs",
+      "output": "meatballs",
+      "priority": 70,
+      "min_slots": 2,
+      "forbid_inedible": true,
+      "min_tags": {
+        "meat": 1.0
+      },
+      "any_tags": [
+        "veggie",
+        "fruit",
+        "mushroom",
+        "grain",
+        "pumpkin"
+      ],
+      "hint": "肉类搭配蔬果、蘑菇或谷物。",
+      "example": [
+        "raw_meat",
+        "radish"
+      ]
+    },
+    {
+      "id": "cook_grain_porridge",
+      "output": "grain_porridge",
+      "priority": 65,
+      "min_slots": 2,
+      "forbid_inedible": true,
+      "min_tags": {
+        "grain": 1.0
+      },
+      "any_tags": [
+        "fruit",
+        "veggie",
+        "mushroom"
+      ],
+      "hint": "谷物搭配水果、蔬菜或蘑菇。",
+      "example": [
+        "wheat",
+        "carrot"
+      ]
+    },
+    {
+      "id": "cook_veggie_medley",
+      "output": "veggie_medley",
+      "priority": 55,
+      "min_slots": 2,
+      "forbid_inedible": true,
+      "forbid_meat": true,
+      "min_tags": {
+        "veggie": 1.5
+      },
+      "hint": "蔬菜至少 1.5 份，蘑菇按半份算。不能加肉。",
+      "example": [
+        "radish",
+        "carrot"
+      ]
+    },
+    {
+      "id": "cook_berry_jam",
+      "output": "berry_jam",
+      "priority": 50,
+      "min_slots": 2,
+      "forbid_inedible": true,
+      "forbid_meat": true,
+      "min_tags": {
+        "fruit": 2.0
+      },
+      "hint": "至少 2 份水果，不能加肉。",
+      "example": [
+        "berry",
+        "berry"
+      ]
+    }
+  ]
+}

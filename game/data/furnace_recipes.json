@@ -1,0 +1,44 @@
+{
+  "furnace_recipes": [
+    {
+      "id": "smelt_charcoal",
+      "output": "charcoal",
+      "count": 1,
+      "fuel_cost": 15.0,
+      "ingredients": { "wood": 2 },
+      "desc": "将木材闷烧成高热值木炭（可作熔炉与篝火高效燃料）。"
+    },
+    {
+      "id": "smelt_copper_ingot",
+      "output": "copper_ingot",
+      "count": 1,
+      "fuel_cost": 20.0,
+      "ingredients": { "copper_ore": 2 },
+      "desc": "冶炼初级金属铜锭，用于铜制农具、一级洒水器与温馨木屋。"
+    },
+    {
+      "id": "smelt_iron_ingot",
+      "output": "iron_ingot",
+      "count": 1,
+      "fuel_cost": 25.0,
+      "ingredients": { "iron_ore": 2 },
+      "desc": "冶炼坚固的精铁锭，用于铁器、防具与自动洒水器。"
+    },
+    {
+      "id": "smelt_gold_ingot",
+      "output": "gold_ingot",
+      "count": 1,
+      "fuel_cost": 35.0,
+      "ingredients": { "gold_ore": 2 },
+      "desc": "冶炼高纯度金锭，用于3×3蓄力金农具、二级/三级洒水器与金辉王冠。"
+    },
+    {
+      "id": "smelt_diamond",
+      "output": "diamond",
+      "count": 1,
+      "fuel_cost": 45.0,
+      "ingredients": { "raw_diamond": 1 },
+      "desc": "高温提纯切割原钻，用于5×5三级钻石洒水器与顶级钻石神装。"
+    }
+  ]
+}

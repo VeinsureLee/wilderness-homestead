@@ -1,0 +1,1246 @@
+extends CharacterBody2D
+## 主角控制器 v0.4：
+## - 按住左键连续动作 + 高阶锄头/水壶按住蓄力大范围（1×3 / 2×3 / 3×3 / 5×5）开垦与浇水
+## - 三级自动洒水器（3×3 / 4×4 / 5×5）放置与悬停蓝色覆盖网格预览
+## - 推门进出温馨农舍木屋（14×12 独立恒温明亮室内空间）、石制熔炉交互、四阶镐子采矿判定
+## - 四方向纸娃娃 + 6 部位穿戴 + 手持物品挥动、Space 闪避、弓箭连射
+
+const TILE_SIZE := WorldGenerator.TILE_SIZE
+const BASE_SPEED := 4.5 * TILE_SIZE
+const SPRINT_SPEED := 6.3 * TILE_SIZE
+const DASH_SPEED := 12.2 * TILE_SIZE
+const INTERACT_TILES := 2.2
+
+var respawn_position: Vector2 = Vector2.ZERO
+var facing: Vector2 = Vector2.DOWN
+
+var _camera: Camera2D
+var _torch_light: PointLight2D
+var _rim_light: PointLight2D
+
+var _holding_primary: bool = false
+var _charging_tool: bool = false
+var _charge_timer: float = 0.0
+var _charge_ready_pinged: bool = false
+
+var _action_cooldown: float = 0.0
+var _salve_cooldown: float = 0.0
+var _dash_timer: float = 0.0
+var _dash_cooldown: float = 0.0
+var _dash_dir: Vector2 = Vector2.DOWN
+
+var _invuln_timer: float = 0.0
+var _shelter_timer: float = 0.0
+var _darkness_timer: float = 0.0
+var _darkness_tick: float = 0.0
+var _dark_warned: bool = false
+
+var _cold_timer: float = 0.0
+var _cold_tick: float = 0.0
+var _cold_warned: bool = false
+var _heat_warned: bool = false
+
+var motion := preload("res://scenes/entities/farmer_motion.gd").new()
+var fishing := preload("res://scenes/entities/fishing_action.gd").new()
+var _pending := {}
+var _sprinting := false
+var _hurt_flash: float = 0.0
+var _nearby_stations := {"hand": true, "workbench": false, "campfire": false, "cookpot": false, "furnace": false}
+var _station_poll: float = 0.0
+var _last_hover_sig: String = ""
+
+func _ready() -> void:
+	name = "Player"
+	add_to_group("player")
+
+	var col := CollisionShape2D.new()
+	var circle := CircleShape2D.new()
+	circle.radius = 8.0
+	col.shape = circle
+	add_child(col)
+
+	_camera = Camera2D.new()
+	_camera.zoom = Vector2(1.75, 1.75)
+	configure_camera_bounds(false)
+	_camera.position_smoothing_enabled = true
+	_camera.position_smoothing_speed = 9.0
+	add_child(_camera)
+
+	_rim_light = PointLight2D.new()
+	_rim_light.texture = ArtDB.get_light_texture()
+	_rim_light.texture_scale = 0.72
+	_rim_light.energy = 0.05
+	_rim_light.color = Color(0.75, 0.82, 1.0, 1.0)
+	_rim_light.position = Vector2(0, -12)
+	add_child(_rim_light)
+
+	_torch_light = PointLight2D.new()
+	_torch_light.texture = ArtDB.get_light_texture()
+	_torch_light.energy = 1.3
+	_torch_light.color = Color(1.0, 0.80, 0.45, 1.0)
+	_torch_light.position = Vector2(0, -14)
+	_torch_light.enabled = false
+	add_child(_torch_light)
+
+	EventBus.equipment_changed.connect(func(): queue_redraw())
+	EventBus.interior_changed.connect(func(_indoors: bool): _reset_motion())
+	EventBus.hotbar_selection_changed.connect(func(_idx: int):
+		if not fishing.state.is_empty():
+			fishing.cancel()
+	)
+
+func _reset_motion() -> void:
+	motion.reset()
+	fishing.cancel()
+	_pending = {}
+	_holding_primary = false
+	_charging_tool = false
+	_dash_timer = 0.0
+	queue_redraw()
+
+func configure_camera_bounds(indoor: bool) -> void:
+	if _camera == null:
+		return
+	if indoor:
+		_camera.limit_left = -280
+		_camera.limit_top = -180
+		_camera.limit_right = MainWorld.INTERIOR_W * TILE_SIZE + 280
+		_camera.limit_bottom = MainWorld.INTERIOR_H * TILE_SIZE + 180
+	else:
+		_camera.limit_left = 0
+		_camera.limit_top = 0
+		_camera.limit_right = WorldGenerator.WORLD_TILES_X * TILE_SIZE
+		_camera.limit_bottom = WorldGenerator.WORLD_TILES_Y * TILE_SIZE
+
+var _clear_target: Dictionary = {}
+var _clear_until := 0
+
+func _request_clear_crop(click: Vector2) -> void:
+	var world = GameManager.world_node
+	if world == null or world.in_interior or not _pending.is_empty() or not fishing.state.is_empty():
+		return
+	var t := get_target_tile(click)
+	var crop: Dictionary = world.get_crop_at(t.x, t.y)
+	if crop.is_empty() or t != world.world_to_tile(click):
+		return
+	var now := Time.get_ticks_msec()
+	if now < _clear_until and is_same(_clear_target, crop):
+		_clear_target = {}
+		_clear_until = 0
+		if world.clear_crop(t.x, t.y):
+			motion.play("pick", facing, 0.3)
+		return
+	_clear_target = crop
+	_clear_until = now + 3000
+	var result := "，并收回藤架" if crop.get("trellis", false) else ""
+	EventBus.toast_requested.emit("再按一次 Ctrl + 右键清除%s%s。未成熟的作物不会返还种子。" % [ItemDB.get_crop(crop.id).name, result], Color("#ffcf82"))
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not GameManager.in_game or TimeManager.paused or GameManager.ui_modal_open:
+		_holding_primary = false
+		_charging_tool = false
+		return
+
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode >= KEY_1 and event.keycode <= KEY_8:
+			_charging_tool = false
+			GameManager.set_selected_slot(event.keycode - KEY_1)
+			return
+
+	if event.is_action_pressed("dodge"):
+		_try_start_dodge()
+		return
+
+	if event is InputEventMouseButton:
+		if event.button_index == MOUSE_BUTTON_LEFT:
+			if event.pressed:
+				if _can_start_aoe_charge():
+					_charging_tool = true
+					_charge_timer = 0.0
+					_charge_ready_pinged = false
+					_holding_primary = false
+				else:
+					_holding_primary = true
+					_perform_primary_action()
+			else:
+				if _charging_tool:
+					_release_aoe_charge()
+				_holding_primary = false
+		elif event.pressed:
+			if event.button_index == MOUSE_BUTTON_WHEEL_UP:
+				_charging_tool = false
+				GameManager.set_selected_slot(GameManager.selected_slot - 1)
+			elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+				_charging_tool = false
+				GameManager.set_selected_slot(GameManager.selected_slot + 1)
+			elif event.button_index == MOUSE_BUTTON_RIGHT:
+				if event.ctrl_pressed:
+					_request_clear_crop(get_canvas_transform().affine_inverse() * event.position)
+				else:
+					_perform_context_interact()
+
+	if event.is_action_pressed("interact"):
+		_perform_context_interact()
+
+func _physics_process(delta: float) -> void:
+	if not GameManager.in_game or TimeManager.paused:
+		_holding_primary = false
+		_charging_tool = false
+		return
+
+	_rim_light.energy = 0.02 if GameManager.world_node.in_interior else lerpf(0.02, 0.28, TimeManager.night_weight())
+	_action_cooldown = maxf(0.0, _action_cooldown - delta)
+	_salve_cooldown = maxf(0.0, _salve_cooldown - delta)
+	_dash_cooldown = maxf(0.0, _dash_cooldown - delta)
+	_invuln_timer = maxf(0.0, _invuln_timer - delta)
+	_shelter_timer = maxf(0.0, _shelter_timer - delta)
+	if not GameManager.ui_modal_open:
+		motion.advance(delta)
+	_hurt_flash = maxf(0.0, _hurt_flash - delta)
+
+	if not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) or GameManager.ui_modal_open:
+		if _charging_tool and not GameManager.ui_modal_open:
+			_release_aoe_charge()
+		_charging_tool = false
+		_holding_primary = false
+
+	if _charging_tool:
+		_charge_timer += delta
+		var mpos := get_global_mouse_position()
+		if mpos.distance_to(global_position) > 2.0:
+			facing = (mpos - global_position).normalized()
+		if _charge_timer >= 0.30 and not _charge_ready_pinged:
+			_charge_ready_pinged = true
+			SfxManager.play("ui_click", 0.04, -4.0)
+
+	if not GameManager.ui_modal_open:
+		var last_pos := global_position
+		var dashing := _dash_timer > 0.0
+		_handle_movement(delta)
+		motion.travel(GameManager.world_node,global_position,global_position-last_pos,_sprinting,dashing)
+		fishing.tick(delta, GameManager.world_node,self)
+		_update_strike(delta)
+		if _holding_primary and _action_cooldown <= 0.0 and _dash_timer <= 0.0:
+			_perform_primary_action()
+		_tick_survival(delta)
+		_update_interaction_hint()
+		_update_hover_inspection()
+	else:
+		EventBus.interaction_prompt_changed.emit("")
+		_emit_hover("", "", -1.0)
+
+	_station_poll -= delta
+	if _station_poll <= 0.0 and GameManager.world_node != null:
+		_station_poll = 0.25
+		var st: Dictionary = GameManager.world_node.get_nearby_stations(global_position)
+		if st != _nearby_stations:
+			_nearby_stations = st
+			EventBus.nearby_stations_changed.emit(_nearby_stations)
+
+	queue_redraw()
+
+func get_nearby_stations() -> Dictionary:
+	return _nearby_stations
+
+# ==================== 蓄力范围农具（铜 1×3 / 铁 2×3 / 金 3×3 / 钻石 5×5） ====================
+
+func _can_start_aoe_charge() -> bool:
+	var world = GameManager.world_node
+	if world == null or world.in_interior or _action_cooldown > 0.0:
+		return false
+	var slot = GameManager.get_selected_item()
+	if slot == null:
+		return false
+	var idef := ItemDB.get_item(String(slot["id"]))
+	var ttype := String(idef.get("tool_type", ""))
+	if not (ttype in ["hoe", "watering_can"]):
+		return false
+	var area: Array = idef.get("charge_area", [1, 1])
+	if int(area[0]) <= 1 and int(area[1]) <= 1:
+		return false
+	if ttype == "watering_can" and _is_water_nearby(get_target_tile()):
+		return false
+	return true
+
+func _get_charged_aoe_tiles() -> Array[Vector2i]:
+	var res: Array[Vector2i] = []
+	var tt := get_target_tile()
+	var slot = GameManager.get_selected_item()
+	if slot == null:
+		res.append(tt)
+		return res
+	var idef := ItemDB.get_item(String(slot["id"]))
+	var area: Array = idef.get("charge_area", [1, 1])
+	if _charge_timer < 0.30 or (int(area[0]) <= 1 and int(area[1]) <= 1):
+		res.append(tt)
+		return res
+
+	var forward_len := int(area[0])
+	var side_w := int(area[1])
+
+	# 3x3 或 5x5 对称方阵：以目标格为中心展开
+	if forward_len == side_w and (forward_len == 3 or forward_len == 5):
+		var half := forward_len / 2
+		for dy in range(-half, half + 1):
+			for dx in range(-half, half + 1):
+				res.append(Vector2i(tt.x + dx, tt.y + dy))
+		return res
+
+	# 定向长方形（如 1x3 直线、2x3 矩形）：沿面朝主轴向前展开
+	var dname := _get_facing_dir_name()
+	var fwd := Vector2i(0, 1)
+	var perp := Vector2i(1, 0)
+	match dname:
+		"up":
+			fwd = Vector2i(0, -1)
+			perp = Vector2i(1, 0)
+		"down":
+			fwd = Vector2i(0, 1)
+			perp = Vector2i(1, 0)
+		"left":
+			fwd = Vector2i(-1, 0)
+			perp = Vector2i(0, 1)
+		"right":
+			fwd = Vector2i(1, 0)
+			perp = Vector2i(0, 1)
+
+	var w_min := -(side_w / 2)
+	var w_max := w_min + side_w - 1
+	for f_i in range(forward_len):
+		for s_i in range(w_min, w_max + 1):
+			res.append(tt + fwd * f_i + perp * s_i)
+	return res
+
+func _release_aoe_charge() -> void:
+	_charging_tool = false
+	var world = GameManager.world_node
+	if world == null or world.in_interior:
+		return
+	var slot = GameManager.get_selected_item()
+	if slot == null:
+		return
+	var idef := ItemDB.get_item(String(slot["id"]))
+	var ttype := String(idef.get("tool_type", ""))
+	var tiles := _get_charged_aoe_tiles()
+	_charge_timer = 0.0
+	_action_cooldown = 0.28
+	motion.play(ttype,facing,0.28,String(slot.id))
+	motion.progress = 0.22 if tiles.size()>1 else 0.0
+
+	var affected := 0
+	if ttype == "hoe":
+		for t in tiles:
+			if world.harvest_or_pick(t.x,t.y,"hoe") or world.till_tile(t.x, t.y, tiles.size() > 1):
+				affected += 1
+		if affected > 0:
+			SfxManager.play("till")
+			GameManager.modify_stats(0.0, -float(idef.get("hunger_cost", 1.2)) * minf(2.5, 1.0 + affected * 0.12))
+			GameManager.damage_tool_in_slot(GameManager.selected_slot, 1)
+	elif ttype == "watering_can":
+		var cur_w := int(slot.get("water", 0))
+		if cur_w <= 0:
+			SfxManager.play("error")
+			EventBus.toast_requested.emit("水壶空了！靠近池塘或水边左键装水。", Color("#ffb74d"))
+			return
+		for t in tiles:
+			if cur_w <= 0:
+				break
+			if world.water_tile(t.x, t.y, true):
+				cur_w -= 1
+				affected += 1
+		if affected > 0:
+			slot["water"] = cur_w
+			SfxManager.play("water")
+			GameManager.modify_stats(0.0, -float(idef.get("hunger_cost", 0.8)) * minf(2.2, 1.0 + affected * 0.1))
+			EventBus.inventory_changed.emit()
+
+# ==================== 移动、闪避与室内外生存判定 ====================
+
+func _try_start_dodge() -> void:
+	if _dash_cooldown > 0.0 or _dash_timer > 0.0:
+		return
+	if GameManager.hunger < 4.0:
+		EventBus.toast_requested.emit("太饿了，没有力气闪避！", Color("#ffb74d"))
+		return
+	fishing.cancel()
+	_pending = {}
+	motion.cancel()
+	var input_dir := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	_dash_dir = input_dir.normalized() if input_dir.length_squared() > 0.01 else facing.normalized()
+	if _dash_dir.length_squared() < 0.01:
+		_dash_dir = Vector2.DOWN
+	facing = _dash_dir
+	_dash_timer = 0.18
+	_dash_cooldown = 1.25
+	_invuln_timer = maxf(_invuln_timer, 0.24)
+	GameManager.modify_stats(0.0, -1.8)
+	SfxManager.play("dash")
+	if GameManager.world_node != null:
+		GameManager.world_node.spawn_hit_particles(global_position, Color(0.92, 0.95, 1.0, 0.8), 6)
+
+func _handle_movement(delta: float) -> void:
+	var world = GameManager.world_node
+	if _dash_timer > 0.0:
+		_dash_timer = maxf(0.0, _dash_timer - delta)
+		_sprinting = true
+		_apply_slide_step(_dash_dir * DASH_SPEED * delta, world)
+		return
+
+	var dir := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	var sprinting := Input.is_action_pressed("sprint") and dir.length_squared() > 0.01 and GameManager.hunger > 5.0
+	var speed := SPRINT_SPEED if sprinting else BASE_SPEED
+	if _charging_tool:
+		speed *= 0.45
+
+	var eq_totals := GameManager.get_equip_totals()
+	speed *= (1.0 + float(eq_totals.get("speed_bonus", 0.0)))
+
+	if world != null:
+		var cur_tile: Vector2i = world.world_to_tile(global_position)
+		if world.get_tile_type(cur_tile.x, cur_tile.y) in ["wood_floor", "bridge"]:
+			speed *= 1.15
+
+	if dir.length_squared() > 0.001:
+		_sprinting = sprinting
+		if not _charging_tool:
+			facing = dir.normalized()
+		if sprinting:
+			GameManager.modify_stats(0.0, -0.32 * delta)
+		_apply_slide_step(dir.normalized() * speed * delta, world)
+	else:
+		_sprinting = false
+
+func _apply_slide_step(step: Vector2, world: Variant) -> void:
+	if world != null:
+		var try_x := global_position + Vector2(step.x, 0.0)
+		if world.is_circle_walkable(try_x, 8.5):
+			global_position.x = try_x.x
+		var try_y := global_position + Vector2(0.0, step.y)
+		if world.is_circle_walkable(try_y, 8.5):
+			global_position.y = try_y.y
+
+		if world.in_interior:
+			global_position.x = clampf(global_position.x, 18.0, MainWorld.INTERIOR_W * TILE_SIZE - 18.0)
+			global_position.y = clampf(global_position.y, 18.0, MainWorld.INTERIOR_H * TILE_SIZE - 14.0)
+		else:
+			global_position.x = clampf(global_position.x, 16.0, WorldGenerator.WORLD_TILES_X * TILE_SIZE - 16.0)
+			global_position.y = clampf(global_position.y, 16.0, WorldGenerator.WORLD_TILES_Y * TILE_SIZE - 16.0)
+	else:
+		global_position += step
+
+func _tick_survival(delta: float) -> void:
+	var world = GameManager.world_node
+	var inside_house: bool = (world != null and world.in_interior)
+
+	var sim_dt := delta * TimeManager.speed_multiplier
+	var eq_totals := GameManager.get_equip_totals()
+	var hunger_save := clampf(float(eq_totals.get("hunger_save", 0.0)), 0.0, 0.75)
+
+	var season := TimeManager.get_season()
+	var heat_mult := 1.0
+	if not inside_house and season == "summer" and TimeManager.get_phase() == "day" and not TimeManager.is_raining():
+		if int(eq_totals.get("coolness", 0)) < 20:
+			heat_mult = 1.35
+			if not _heat_warned:
+				_heat_warned = true
+				EventBus.toast_requested.emit("夏日炎炎！穿戴草帽/亚麻衫、进木屋避暑或吃冰镇夏瓜可消暑。", Color("#ffb74d"))
+		else:
+			_heat_warned = false
+	else:
+		_heat_warned = false
+
+	var drain_rate := (60.0 / TimeManager.DAY_DURATION) * (1.0 - hunger_save) * heat_mult
+	GameManager.modify_stats(0.0, -drain_rate * sim_dt)
+
+	if GameManager.hunger <= 0.0:
+		take_damage(2.0 * delta, Vector2.ZERO, true)
+		if GameManager.hp <= 0.0:
+			return
+
+	var holding_lit_torch := false
+	var sel = GameManager.get_selected_item()
+	if sel != null and sel.get("id", "") == "torch":
+		var left := float(sel.get("burn_left", 150.0)) - delta
+		sel["burn_left"] = left
+		if left <= 0.0:
+			GameManager.inventory[GameManager.selected_slot] = null
+			EventBus.inventory_changed.emit()
+			EventBus.toast_requested.emit("手中的火把燃尽了！", Color("#ffb74d"))
+		else:
+			holding_lit_torch = true
+
+	var equip_glow := float(eq_totals.get("glow_radius", 0.0))
+	if inside_house:
+		_torch_light.enabled = false
+		_cold_timer = 0.0
+		_darkness_timer = 0.0
+		return
+
+	if holding_lit_torch or equip_glow > 0.0:
+		var rad := maxf(4.5 if holding_lit_torch else 0.0, equip_glow)
+		_torch_light.enabled = true
+		_torch_light.color = Color(1.0, 0.80, 0.45, 1.0) if holding_lit_torch else Color(0.75, 0.96, 0.92, 1.0)
+		_torch_light.texture_scale = (rad * TILE_SIZE * 2.0) / 128.0
+		_torch_light.energy = lerpf(0.04, 0.87, TimeManager.night_weight()) * (1.0 + 0.05 * sin(Time.get_ticks_msec() * 0.015))
+	elif _shelter_timer > 0.0:
+		_torch_light.enabled = true
+		_torch_light.color = Color(0.65, 0.88, 1.0, 1.0)
+		_torch_light.texture_scale = (3.8 * TILE_SIZE * 2.0) / 128.0
+		_torch_light.energy = 1.05
+	else:
+		_torch_light.enabled = false
+
+	if season == "winter":
+		var near_heat := holding_lit_torch or (_shelter_timer > 0.0) or (int(eq_totals.get("warmth", 0)) >= 25)
+		if not near_heat and world != null:
+			near_heat = world.is_near_heat_source(global_position)
+		if not near_heat:
+			_cold_timer += delta
+			if _cold_timer >= 3.0 and not _cold_warned:
+				_cold_warned = true
+				EventBus.toast_requested.emit("冬季寒风刺骨！请穿戴御寒冬衣、靠近篝火/熔炉或进入温馨木屋！", Color("#81d4fa"))
+			if _cold_timer >= 8.0:
+				_cold_tick += delta
+				if _cold_tick >= 3.0:
+					_cold_tick -= 3.0
+					EventBus.floating_text_requested.emit(global_position + Vector2(0, -24), "严寒冻伤 -3", Color("#81d4fa"))
+					take_damage(3.0, Vector2.ZERO, true)
+		else:
+			_cold_timer = 0.0
+			_cold_tick = 0.0
+			_cold_warned = false
+	else:
+		_cold_timer = 0.0
+		_cold_tick = 0.0
+		_cold_warned = false
+
+	if TimeManager.is_night():
+		var in_light := holding_lit_torch or (equip_glow > 0.0) or (_shelter_timer > 0.0)
+		if not in_light and world != null:
+			in_light = world.is_near_light_source(global_position)
+		if not in_light:
+			_darkness_timer += delta
+			if _darkness_timer >= 2.2 and not _dark_warned:
+				_dark_warned = true
+				EventBus.toast_requested.emit("四周一片漆黑！快靠近光源、佩戴发光饰品或回农舍木屋！", Color("#ef5350"))
+			if _darkness_timer >= 5.0:
+				_darkness_tick += delta
+				if _darkness_tick >= 2.0:
+					_darkness_tick -= 2.0
+					EventBus.floating_text_requested.emit(global_position + Vector2(0, -24), "黑暗侵袭 -5", Color("#ce93d8"))
+					take_damage(5.0, Vector2.ZERO, true)
+		else:
+			_darkness_timer = 0.0
+			_darkness_tick = 0.0
+			_dark_warned = false
+	else:
+		_darkness_timer = 0.0
+		_darkness_tick = 0.0
+		_dark_warned = false
+
+func take_damage(amount: float, knockback: Vector2 = Vector2.ZERO, is_env_damage: bool = false) -> void:
+	if not is_env_damage and (_invuln_timer > 0.0 or _shelter_timer > 0.0):
+		return
+	var final_dmg := amount
+	if not is_env_damage:
+		var def_val := int(GameManager.get_equip_totals().get("defense", 0))
+		final_dmg = maxf(1.0, amount - float(def_val) * 0.75)
+
+	GameManager.modify_stats(-final_dmg, 0.0)
+	_hurt_flash = 0.22
+	if not is_env_damage:
+		_invuln_timer = 0.8
+		SfxManager.play("hurt")
+		EventBus.floating_text_requested.emit(global_position + Vector2(0, -22), "-%d" % int(round(final_dmg)), Color("#ff5252"))
+		if knockback.length_squared() > 0.1 and GameManager.world_node != null:
+			var target := global_position + knockback * 14.0
+			if GameManager.world_node.is_circle_walkable(target, 8.5):
+				global_position = target
+
+	if GameManager.hp <= 0.0:
+		_trigger_respawn()
+
+func _trigger_respawn() -> void:
+	_reset_motion()
+	_holding_primary = false
+	_charging_tool = false
+	if GameManager.world_node != null and GameManager.world_node.in_interior:
+		GameManager.world_node._set_interior_mode(false, false)
+	global_position = GameManager.world_node.safe_standing_position(respawn_position) if GameManager.world_node!=null else respawn_position
+	GameManager.hp = 60.0
+	GameManager.hunger = maxf(GameManager.hunger, 40.0)
+	GameManager.modify_stats(0.0, 0.0)
+
+	_invuln_timer = 10.0
+	_shelter_timer = 15.0
+	_darkness_timer = 0.0
+	_darkness_tick = 0.0
+	_dark_warned = false
+	_cold_timer = 0.0
+	_cold_tick = 0.0
+
+	SfxManager.play("sleep")
+	EventBus.player_died.emit()
+	EventBus.player_respawned.emit(global_position)
+	EventBus.toast_requested.emit("你力竭倒下了，已在营地/农舍旁醒来（未丢失任何物品，时间不变）。", Color("#80deea"))
+
+# ==================== 左键动作与右键交互 ====================
+
+func get_target_tile(mpos: Vector2 = get_global_mouse_position()) -> Vector2i:
+	var world = GameManager.world_node
+	if world == null:
+		return Vector2i.ZERO
+	var delta_v := mpos - global_position
+	var max_px := INTERACT_TILES * TILE_SIZE
+	if delta_v.length() > max_px:
+		mpos = global_position + delta_v.normalized() * max_px
+	return world.world_to_tile(mpos)
+
+func _perform_primary_action(mpos: Vector2 = get_global_mouse_position()) -> void:
+	if _action_cooldown > 0.0 or _dash_timer > 0.0 or GameManager.world_node == null:
+		return
+	var world = GameManager.world_node
+	if mpos.distance_to(global_position) > 2.0:
+		facing = (mpos - global_position).normalized()
+
+	var slot = GameManager.get_selected_item()
+	var item_id := String(slot["id"]) if slot != null else ""
+	var idef := ItemDB.get_item(item_id) if not item_id.is_empty() else {}
+	var cat := String(idef.get("category", ""))
+	var tool_type := String(idef.get("tool_type", ""))
+	var target_tile := get_target_tile(mpos)
+
+	if cat == "structure":
+		if world.place_structure(target_tile.x, target_tile.y, item_id):
+			motion.play("place",facing,0.25)
+			GameManager.consume_slot(GameManager.selected_slot, 1)
+			_action_cooldown = 0.18
+		else:
+			if world.in_interior and item_id in ["farmhouse", "campfire", "sprinkler_t1", "sprinkler_t2", "sprinkler_t3", "tent"]:
+				EventBus.toast_requested.emit("该设施只能放置在室外区域！", Color("#ffb74d"))
+				_holding_primary = false
+			_action_cooldown = 0.25
+		return
+
+	if idef.has("fertility_bonus"):
+		_holding_primary = false
+		if world.fertilize(target_tile.x,target_tile.y,item_id):
+			GameManager.consume_slot(GameManager.selected_slot,1)
+			motion.play("plant",facing,0.25)
+		_action_cooldown = 0.22
+		return
+
+	if cat == "seed":
+		if world.plant_seed(target_tile.x, target_tile.y, item_id):
+			motion.play("plant",facing,0.26)
+			GameManager.consume_slot(GameManager.selected_slot, 1)
+		else:
+			_holding_primary = false
+		_action_cooldown = 0.16
+		return
+
+	# Keep cooldowns unchanged. Resolve one strike at the contact frame, using the
+	# original tile and inventory instance rather than the mouse/slot at impact.
+	if tool_type == "fishing_rod":
+		_holding_primary = false
+		var cast_tile: Vector2i = world.world_to_tile(mpos)
+		fishing.press(world,self,cast_tile)
+		return
+	if tool_type in ["axe","pickaxe","hoe","sickle","weapon","watering_can","bow"]:
+		if tool_type == "bow" and world.in_interior:
+			return
+		var duration := 0.48 if tool_type == "bow" else 0.38
+		var action := tool_type
+		if tool_type == "watering_can":
+			if _is_water_nearby(target_tile):
+				action = "refill"
+			elif int(slot.get("water",0)) <= 0:
+				SfxManager.play("error")
+				EventBus.toast_requested.emit("水壶空了！靠近池塘或水边左键装水。",Color("#ffb74d"))
+				_holding_primary = false
+				_action_cooldown = 0.25
+				return
+		_action_cooldown = duration
+		motion.play(action,facing,duration,item_id)
+		_pending = {"slot":slot, "index":GameManager.selected_slot, "tile":target_tile,
+			"aim":facing, "mouse":mpos, "remaining":duration*0.35,
+			"interior":world.in_interior, "origin":global_position}
+		return
+	_action_cooldown = 0.38
+	if world.harvest_or_pick(target_tile.x, target_tile.y):
+		motion.play("pick",facing,0.30)
+		return
+	motion.play("punch",facing,0.28)
+	SfxManager.play("swing")
+	_try_melee_attack(int(round(7.0 * GameManager.get_damage_multiplier())))
+
+func _update_strike(delta: float) -> void:
+	if _pending.is_empty():
+		return
+	var world = GameManager.world_node
+	var slot = GameManager.get_selected_item()
+	if GameManager.selected_slot != _pending.index or not is_same(slot,_pending.slot) or world.in_interior != _pending.interior or global_position.distance_to(_pending.origin)>36.0:
+		_pending = {}
+		motion.cancel()
+		return
+	_pending.remaining -= delta
+	if _pending.remaining > 0:
+		return
+	var target_tile: Vector2i = _pending.tile
+	var mpos: Vector2 = _pending.mouse
+	facing = _pending.aim
+	_pending = {}
+	var idef := ItemDB.get_item(slot.id)
+	var tool_type := String(idef.get("tool_type",""))
+	var cat := String(idef.get("category",""))
+	var dmg_mult := GameManager.get_damage_multiplier()
+	if tool_type == "bow":
+		if world.in_interior:
+			return
+		if not GameManager.remove_item("arrow", 1):
+			SfxManager.play("error")
+			EventBus.toast_requested.emit("缺少【羽箭】！请按 Tab 手搓或在货摊购买。", Color("#ffb74d"))
+			_holding_primary = false
+			return
+		var bow_dmg := int(round(float(idef.get("combat_damage", 24)) * dmg_mult))
+		var shoot_dir := (mpos - (global_position + Vector2(0, -12))).normalized()
+		if shoot_dir.length_squared() < 0.01:
+			shoot_dir = facing
+		world.spawn_arrow(global_position + Vector2(0, -12) + shoot_dir * 12.0, shoot_dir, bow_dmg)
+		SfxManager.play("bow_shoot")
+		GameManager.modify_stats(0.0, -float(idef.get("hunger_cost", 1.0)))
+		GameManager.damage_tool_in_slot(GameManager.selected_slot, 1)
+		return
+
+
+	if tool_type == "weapon":
+		SfxManager.play("swing")
+		var dmg := int(round(float(idef.get("combat_damage", 20)) * dmg_mult))
+		if _try_melee_attack(dmg):
+			GameManager.modify_stats(0.0, -float(idef.get("hunger_cost", 1.5)))
+			GameManager.damage_tool_in_slot(GameManager.selected_slot, 1)
+		return
+
+	if cat == "tool":
+		var hcost := float(idef.get("hunger_cost", 1.5))
+		match tool_type:
+			"axe", "pickaxe":
+				var prop: Dictionary = world.get_prop_at(target_tile.x, target_tile.y)
+				if not prop.is_empty():
+					var t_tier := int(idef.get("tool_tier", 1))
+					if world.hit_prop(target_tile.x, target_tile.y, tool_type, int(idef.get("power", 25)), t_tier):
+						GameManager.modify_stats(0.0, -hcost)
+						GameManager.damage_tool_in_slot(GameManager.selected_slot, 1)
+					else:
+						_holding_primary = false
+					return
+				if _try_melee_attack(int(round(float(idef.get("combat_damage", 10)) * dmg_mult))):
+					GameManager.modify_stats(0.0, -hcost)
+					GameManager.damage_tool_in_slot(GameManager.selected_slot, 1)
+					return
+				if world.dismantle_structure(target_tile.x, target_tile.y):
+					GameManager.modify_stats(0.0, -hcost * 0.5)
+					GameManager.damage_tool_in_slot(GameManager.selected_slot, 1)
+					_holding_primary = false
+					return
+			"hoe", "sickle":
+				var acted: bool = world.harvest_or_pick(target_tile.x,target_tile.y,tool_type)
+				if not acted and tool_type == "hoe":
+					acted = world.till_tile(target_tile.x, target_tile.y)
+				if acted:
+					GameManager.modify_stats(0.0, -hcost)
+					GameManager.damage_tool_in_slot(GameManager.selected_slot, 1)
+				return
+			"watering_can":
+				var max_w := int(idef.get("max_water", 12))
+				if _is_water_nearby(target_tile):
+					slot["water"] = max_w
+					SfxManager.play("water")
+					EventBus.inventory_changed.emit()
+					EventBus.toast_requested.emit("%s已装满清水（%d/%d）" % [idef.get("name", "水壶"), max_w, max_w], Color("#81d4fa"))
+					_holding_primary = false
+					return
+				var cur_w := int(slot.get("water", 0))
+				if cur_w <= 0:
+					SfxManager.play("error")
+					EventBus.toast_requested.emit("水壶空了！靠近池塘或水边左键装水。", Color("#ffb74d"))
+					_holding_primary = false
+					return
+				if world.water_tile(target_tile.x, target_tile.y):
+					slot["water"] = cur_w - 1
+					GameManager.modify_stats(0.0, -hcost)
+					EventBus.inventory_changed.emit()
+				return
+
+func _is_water_nearby(target_tile: Vector2i) -> bool:
+	var world = GameManager.world_node
+	if world.in_interior:
+		return false
+	if world.get_tile_type(target_tile.x, target_tile.y) == "water":
+		return true
+	var pt: Vector2i = world.world_to_tile(global_position)
+	for dy in range(-1, 2):
+		for dx in range(-1, 2):
+			if world.get_tile_type(pt.x + dx, pt.y + dy) == "water":
+				if world.get_tile_type(target_tile.x, target_tile.y) != "tilled_dry":
+					return true
+	return false
+
+func _try_melee_attack(damage: int) -> bool:
+	if GameManager.world_node != null and GameManager.world_node.in_interior:
+		return false
+	var hit_any := false
+	var reach := 54.0
+	for mob in get_tree().get_nodes_in_group("creatures"):
+		if not is_instance_valid(mob) or not mob.visible:
+			continue
+		var diff: Vector2 = mob.global_position - global_position
+		var dist := diff.length()
+		if dist <= reach:
+			if dist < 14.0 or diff.normalized().dot(facing) >= 0.15:
+				mob.take_damage(damage, facing)
+				if GameManager.world_node != null:
+					GameManager.world_node.spawn_hit_particles(mob.global_position + Vector2(0, -10), Color("#ff8a65"), 6)
+				hit_any = true
+	return hit_any
+
+func _is_near_indoor_exit(target_tile: Vector2i) -> bool:
+	var world = GameManager.world_node
+	if world == null or not world.in_interior:
+		return false
+	if world.get_tile_type(target_tile.x, target_tile.y) == "indoor_mat":
+		return true
+	var pt: Vector2i = world.world_to_tile(global_position)
+	return pt.y >= MainWorld.INTERIOR_H - 3 and pt.x >= 5 and pt.x <= 8
+
+func _find_interactable_structure(target_tile: Vector2i) -> Dictionary:
+	var world = GameManager.world_node
+	var direct: Dictionary = world.get_structure_info_at(target_tile.x, target_tile.y)
+	if not direct.is_empty():
+		return direct
+	var pt: Vector2i = world.world_to_tile(global_position)
+	var best := {}
+	var best_d := 99999.0
+	for dy in range(-2, 3):
+		for dx in range(-2, 3):
+			var info: Dictionary = world.get_structure_info_at(pt.x + dx, pt.y + dy)
+			if not info.is_empty():
+				var cpos: Vector2 = world.tile_to_world_center(Vector2i(pt.x + dx, pt.y + dy))
+				var d := global_position.distance_to(cpos)
+				if d <= (INTERACT_TILES + 0.5) * TILE_SIZE and d < best_d:
+					best_d = d
+					best = info
+	return best
+
+func _perform_context_interact() -> void:
+	if not fishing.state.is_empty():
+		fishing.cancel()
+		return
+	if not _pending.is_empty():
+		return
+	if GameManager.world_node == null:
+		return
+	var world = GameManager.world_node
+	var target_tile := get_target_tile()
+
+	# 室内推门外出检查
+	if world.in_interior and world.get_tile_type(target_tile.x, target_tile.y) == "indoor_mat":
+		world.exit_farmhouse()
+		return
+
+	var crop_here: Dictionary = world.get_crop_at(target_tile.x, target_tile.y)
+	if not crop_here.is_empty():
+		if crop_here.get("mature",false) and ItemDB.get_crop(crop_here.id).harvest_tool != "hand":
+			EventBus.toast_requested.emit(SoilRules.harvest_tip(ItemDB.get_crop(crop_here.id)), Color("#ffe09d"))
+			return
+		if world.harvest_or_pick(target_tile.x, target_tile.y):
+			motion.play("pick",facing,0.30)
+		else:
+			EventBus.toast_requested.emit(world.inspect_tile(target_tile.x, target_tile.y).detail, Color("#c1e493"))
+		return
+	var prop_here: Dictionary = world.get_prop_at(target_tile.x, target_tile.y)
+	if not prop_here.is_empty():
+		if world.harvest_or_pick(target_tile.x, target_tile.y):
+			motion.play("pick",facing,0.30)
+			return
+
+	var sinfo := _find_interactable_structure(target_tile)
+	if not sinfo.is_empty():
+		_interact_with_structure(sinfo["anchor"], sinfo["data"])
+		return
+
+	if _is_near_indoor_exit(target_tile):
+		world.exit_farmhouse()
+		return
+
+	var slot = GameManager.get_selected_item()
+	if slot != null:
+		var item_id := String(slot["id"])
+		var idef := ItemDB.get_item(item_id)
+		var cat := String(idef.get("category", ""))
+		if cat == "equipment":
+			if GameManager.equip_from_inventory(GameManager.selected_slot):
+				EventBus.toast_requested.emit("已穿戴：%s" % idef.get("name", item_id), Color("#81c784"))
+			return
+		elif cat == "food":
+			if GameManager.hunger >= GameManager.max_hunger - 0.5 and float(idef.get("hp", 0)) <= 0.0 and not idef.has("buff"):
+				EventBus.toast_requested.emit("现在已经很饱了。", Color("#fff59d"))
+				return
+			motion.play("eat",facing,0.4,item_id)
+			var dh := float(idef.get("hunger", 0))
+			var dhp := float(idef.get("hp", 0))
+			var buff_id := String(idef.get("buff", ""))
+			var buff_dur := float(idef.get("buff_duration", 0.0))
+			GameManager.consume_slot(GameManager.selected_slot, 1)
+			GameManager.modify_stats(dhp, dh)
+			if not buff_id.is_empty():
+				GameManager.apply_food_buff(buff_id, buff_dur)
+			SfxManager.play("eat")
+			EventBus.floating_text_requested.emit(global_position + Vector2(0, -24), "饱食%+d" % int(dh), Color("#aed581"))
+			return
+		elif item_id == "herb_salve":
+			if _salve_cooldown > 0.0:
+				EventBus.toast_requested.emit("药膏冷却中（%.1f秒）" % _salve_cooldown, Color("#ffb74d"))
+				return
+			if GameManager.hp >= GameManager.max_hp - 0.5:
+				EventBus.toast_requested.emit("当前生命值已满。", Color("#81c784"))
+				return
+			_salve_cooldown = float(idef.get("cooldown", 3.0))
+			var heal := float(idef.get("hp", 35))
+			GameManager.consume_slot(GameManager.selected_slot, 1)
+			GameManager.modify_stats(heal, 0.0)
+			SfxManager.play("eat")
+			EventBus.floating_text_requested.emit(global_position + Vector2(0, -24), "+%d HP" % int(heal), Color("#69f0ae"))
+			return
+
+func _interact_with_structure(anchor: Vector2i, sdata: Dictionary) -> void:
+	var sid := String(sdata.get("id", ""))
+	if ItemDB.preparations.has(sid):
+		SfxManager.play("ui_click")
+		EventBus.open_cookpot_requested.emit(sdata)
+		return
+	var slot = GameManager.get_selected_item()
+	var held_id := String(slot["id"]) if slot != null else ""
+	var held_def := ItemDB.get_item(held_id) if not held_id.is_empty() else {}
+
+	match sid:
+		"farmhouse":
+			GameManager.world_node.enter_farmhouse(anchor)
+		"indoor_bed":
+			if TimeManager.can_sleep():
+				SfxManager.play("sleep")
+				GameManager.modify_stats(20.0, 0.0) # 农舍大木床额外回血加成
+				TimeManager.advance_to_next_morning(true)
+			else:
+				EventBus.toast_requested.emit("农舍温暖舒适！黄昏或夜晚可在大木床上睡觉至天亮（+70 HP 并存档）。", Color("#ffe082"))
+		"stone_furnace":
+			SfxManager.play("ui_click")
+			EventBus.open_furnace_requested.emit(sdata)
+		"sprinkler_t1", "sprinkler_t2", "sprinkler_t3":
+			var cnt: int = GameManager.world_node.trigger_sprinkler_at(anchor.x, anchor.y, sid, true)
+			var sz := int(ItemDB.get_item(sid).get("sprinkler_size", 3))
+			EventBus.toast_requested.emit("%s 已喷淋周围 %d×%d 范围（新浇湿 %d 块耕地）！" % [ItemDB.get_item_name(sid), sz, sz, cnt], Color("#81d4fa"))
+		"shop_stall":
+			SfxManager.play("ui_click")
+			EventBus.open_shop_requested.emit()
+		"chest":
+			SfxManager.play("ui_click")
+			EventBus.open_chest_requested.emit(sdata)
+		"shipping_bin":
+			SfxManager.play("ui_click")
+			EventBus.open_shipping_bin_requested.emit()
+		"ruin_chest":
+			GameManager.world_node.open_ruin_chest(anchor, sdata)
+		"wood_fence":
+			sdata["gate_open"] = not bool(sdata.get("gate_open", false))
+			GameManager.world_node._refresh_view(anchor.x, anchor.y, "structure")
+			SfxManager.play("ui_click")
+		"tent":
+			respawn_position = GameManager.world_node.tile_to_world_center(Vector2i(anchor.x, anchor.y + 2))
+			if TimeManager.can_sleep():
+				SfxManager.play("sleep")
+				TimeManager.advance_to_next_morning(true)
+			else:
+				EventBus.toast_requested.emit("复活点已绑定！黄昏或夜晚可在帐篷睡觉至天亮。", Color("#81d4fa"))
+		"campfire":
+			if held_def.has("fuel_value"):
+				var cur_f := float(sdata.get("fuel", 0.0))
+				if cur_f >= 175.0:
+					EventBus.toast_requested.emit("篝火柴火已经很旺了！", Color("#ffcc80"))
+					return
+				sdata["fuel"] = minf(180.0, cur_f + float(held_def["fuel_value"]))
+				GameManager.consume_slot(GameManager.selected_slot, 1)
+				GameManager.world_node._refresh_view(anchor.x, anchor.y, "structure")
+				SfxManager.play("craft")
+				EventBus.toast_requested.emit("已向篝火添柴！", Color("#ffb74d"))
+				return
+			if held_def.has("roast_to"):
+				if float(sdata.get("fuel", 0.0)) <= 0.0:
+					EventBus.toast_requested.emit("篝火已熄灭，请先添柴点火！", Color("#ef5350"))
+					return
+				var cooked_id := String(held_def["roast_to"])
+				GameManager.consume_slot(GameManager.selected_slot, 1)
+				var rem := GameManager.add_item(cooked_id, 1)
+				if rem > 0:
+					GameManager.world_node.spawn_dropped_item(global_position, cooked_id, rem)
+				SfxManager.play("craft")
+				EventBus.floating_text_requested.emit(global_position + Vector2(0, -24), "烤制：%s" % ItemDB.get_item_name(cooked_id), Color("#ffcc80"))
+				return
+			if float(sdata.get("fuel", 0.0)) <= 0.0:
+				if GameManager.remove_item("wood", 1):
+					sdata["fuel"] = 90.0
+					GameManager.world_node._refresh_view(anchor.x, anchor.y, "structure")
+					SfxManager.play("craft")
+					EventBus.toast_requested.emit("消耗 1 个木头重新点燃了篝火！", Color("#ffb74d"))
+				else:
+					EventBus.toast_requested.emit("篝火已熄灭，需要木头、木炭、干草或凝胶点燃。", Color("#ffb74d"))
+			else:
+				EventBus.toast_requested.emit("篝火燃烧中（剩余 %.0f 秒）— 手持生食按 E 烤熟，或按 Tab 批量烤制。" % float(sdata["fuel"]), Color("#ffcc80"))
+		"workbench":
+			EventBus.toast_requested.emit("已靠近工作台，按 Tab 即可打造金属工具、三级自动洒水器与农舍木屋。", Color("#81c784"))
+
+# ==================== 悬停检测与交互提示 ====================
+
+func _update_hover_inspection() -> void:
+	var world = GameManager.world_node
+	if world == null:
+		return
+	var mpos := get_global_mouse_position()
+	if mpos.distance_to(global_position) > 7.5 * TILE_SIZE:
+		_emit_hover("", "", -1.0)
+		return
+
+	if not world.in_interior:
+		for mob in get_tree().get_nodes_in_group("creatures"):
+			if is_instance_valid(mob) and mob.visible and mpos.distance_to(mob.global_position + Vector2(0, -10)) <= 18.0:
+				var ratio := clampf(float(mob.hp) / float(maxi(1, mob.max_hp)), 0.0, 1.0)
+				_emit_hover(String(mob.display_name), "生命：%d / %d" % [int(mob.hp), int(mob.max_hp)], ratio)
+				return
+
+	var mt: Vector2i = world.world_to_tile(mpos)
+	var info: Dictionary = world.inspect_tile(mt.x, mt.y)
+	if info.is_empty():
+		_emit_hover("", "", -1.0)
+	else:
+		_emit_hover(String(info.get("title", "")), String(info.get("detail", "")), float(info.get("hp_ratio", -1.0)))
+
+func _emit_hover(title_s: String, detail_s: String, ratio: float) -> void:
+	var sig := "%s|%s|%.2f" % [title_s, detail_s, ratio]
+	if sig == _last_hover_sig:
+		return
+	_last_hover_sig = sig
+	EventBus.hover_info_changed.emit(title_s, detail_s, ratio)
+
+func _update_interaction_hint() -> void:
+	var current = GameManager.get_selected_item()
+	if current != null and current.id == "fishing_rod" and not GameManager.world_node.in_interior:
+		EventBus.interaction_prompt_changed.emit(fishing.prompt())
+		return
+	var world = GameManager.world_node
+	if world == null:
+		return
+	var tt := get_target_tile()
+	if _is_near_indoor_exit(tt):
+		EventBus.interaction_prompt_changed.emit("[右键 / E] 推门离开农舍回到室外")
+		return
+
+	var crop: Dictionary = world.get_crop_at(tt.x, tt.y)
+	var held := ItemDB.get_item(current.id) if current!=null else {}
+	var tilled: bool = not world.in_interior and world.get_tile_type(tt.x,tt.y) in ["tilled_dry","tilled_wet"]
+	if held.has("fertility_bonus") and tilled:
+		EventBus.interaction_prompt_changed.emit(SoilRules.fertilizer_preview(held,world.get_fertility(tt.x,tt.y),crop))
+		return
+	if not crop.is_empty():
+		var c := ItemDB.get_crop(crop.id)
+		var hint := "[G] 作物图鉴"
+		if crop.get("mature", false):
+			hint = "%s · %s" % [SoilRules.harvest_tip(c), c.name]
+		elif not ItemDB.is_crop_in_season(crop.id, TimeManager.get_season()):
+			hint = "休眠中 · 适种 " + ItemDB.format_crop_seasons(crop.id)
+		EventBus.interaction_prompt_changed.emit(hint + "    [Ctrl + 右键] 清株" + ("并收回藤架" if crop.get("trellis", false) else ""))
+		return
+	if held.has("crop_id"):
+		var c := ItemDB.get_crop(held.crop_id)
+		var info := "%s · %s" % [c.name, CropRules.summary(c)]
+		if tilled:
+			var level: int = world.get_fertility(tt.x,tt.y)
+			var speed := SoilRules.rate(c,level)
+			info = "%s · %s · 地力 %d · 速度 %d%% · 预计 %d 天首收" % [
+				c.name, SoilRules.TOOLS[c.harvest_tool], level, speed*10, ceili(c.grow_days*10.0/speed)]
+			if not ItemDB.is_crop_in_season(c.id,TimeManager.get_season()):
+				info = "%s · 适合%s播种" % [c.name,ItemDB.format_crop_seasons(c.id)]
+		if CropRules.needs_trellis(c):
+			info += "（藤架 %d）" % GameManager.count_item("trellis")
+		EventBus.interaction_prompt_changed.emit(info + "    [G] 图鉴")
+		return
+
+	var sinfo := _find_interactable_structure(tt)
+	if not sinfo.is_empty():
+		var sid := String(sinfo["data"].get("id", ""))
+		if ItemDB.preparations.has(sid):
+			EventBus.interaction_prompt_changed.emit("[右键 / E] %s · %s   [K] 食谱" % [ItemDB.get_item_name(sid), KitchenRules.status(sinfo.data)])
+			return
+		match sid:
+			"farmhouse":
+				EventBus.interaction_prompt_changed.emit("[右键 / E] 推门进入温馨农舍木屋")
+				return
+			"indoor_bed":
+				EventBus.interaction_prompt_changed.emit("[右键 / E] 在舒适大木床睡觉 (+70 HP 并存档)" if TimeManager.can_sleep() else "[右键 / E] 农舍舒适大木床（黄昏/夜晚可睡）")
+				return
+			"stone_furnace":
+				EventBus.interaction_prompt_changed.emit("[右键 / E] 打开石制熔炉（冶炼铜/铁/金锭、木炭与精钻）")
+				return
+			"sprinkler_t1", "sprinkler_t2", "sprinkler_t3":
+				EventBus.interaction_prompt_changed.emit("[右键 / E] 手动触发洒水器喷淋")
+				return
+			"shop_stall":
+				EventBus.interaction_prompt_changed.emit("[右键 / E] 打开家园自助货摊")
+				return
+			"ruin_chest":
+				if not bool(sinfo["data"].get("opened", false)):
+					EventBus.interaction_prompt_changed.emit("[右键 / E] 开启古老遗迹宝箱！")
+					return
+			"chest":
+				EventBus.interaction_prompt_changed.emit("[右键 / E] 打开储物木箱")
+				return
+			"shipping_bin":
+				EventBus.interaction_prompt_changed.emit("[右键 / E] 打开出货箱")
+				return
+			"tent":
+				EventBus.interaction_prompt_changed.emit("[右键 / E] 睡觉过夜并存档" if TimeManager.can_sleep() else "[右键 / E] 绑定帐篷复活点")
+				return
+			"campfire":
+				EventBus.interaction_prompt_changed.emit("[右键 / E] 篝火（添柴 / 烤熟手中生食）")
+				return
+			"wood_fence":
+				EventBus.interaction_prompt_changed.emit("[右键 / E] 开关木栅栏门")
+				return
+
+	var slot = GameManager.get_selected_item()
+	if slot != null:
+		var idef := ItemDB.get_item(String(slot["id"]))
+		var cat := String(idef.get("category", ""))
+		if cat == "equipment":
+			EventBus.interaction_prompt_changed.emit("[右键 / E] 穿戴 %s" % idef.get("name", ""))
+			return
+		elif cat == "food":
+			EventBus.interaction_prompt_changed.emit("[右键 / E] 食用 %s" % idef.get("name", ""))
+			return
+		elif String(slot["id"]) == "herb_salve":
+			EventBus.interaction_prompt_changed.emit("[右键 / E] 使用草药回血膏 (+35 HP)")
+			return
+	EventBus.interaction_prompt_changed.emit("")
+
+# ==================== 四方向纸娃娃 + 手持物品 + 蓄力/洒水器覆盖网格渲染 ====================
+
+func _get_facing_dir_name() -> String:
+	if absf(facing.x) > absf(facing.y):
+		return "right" if facing.x >= 0.0 else "left"
+	return "down" if facing.y >= 0.0 else "up"
+
+func _draw() -> void:
+	var tint := Color(1.0,0.46,0.46) if _hurt_flash>0.0 else Color.WHITE
+	if _invuln_timer>0.0 and int(_invuln_timer*10.0)%2==0 and _hurt_flash<=0.0:
+		tint.a = 0.72
+	var slot = GameManager.get_selected_item()
+	var id := String(slot.id) if slot!=null else ""
+	var pose := motion.pose(id,facing,_charge_timer if _charging_tool else -1.0,_dash_timer,_hurt_flash>0)
+	if not fishing.state.is_empty():
+		fishing.update_pose(pose)
+	var aim: Vector2 = pose.aim
+	var dir := "right" if aim.x>=0.0 else "left"
+	if absf(aim.y)>=absf(aim.x):
+		dir = "down" if aim.y>=0.0 else "up"
+	motion.draw_trail(self)
+	var tip: Vector2 = ArtDB.farmer.paint(self, Vector2.ZERO, dir, GameManager.equipment, GameManager.appearance, 1.0, tint, pose)
+	if not fishing.state.is_empty():
+		fishing.draw_line_and_float(self,tip)
+
+	if _charging_tool:
+		var prog := clampf(_charge_timer / 0.30, 0.0, 1.0)
+		var ring_col := Color(1.0, 0.88, 0.25, 0.85) if prog >= 1.0 else Color(0.75, 0.92, 1.0, 0.7)
+		draw_arc(Vector2(0, -14), 16.0, -PI * 0.5, -PI * 0.5 + TAU * prog, 20, ring_col, 2.2)
+
+	if _shelter_timer > 0.0:
+		draw_arc(Vector2(0, -12), 18.0, 0.0, TAU, 24, Color(0.5, 0.88, 1.0, 0.55), 1.6)
+
+func draw_placement_preview(canvas: Node2D) -> void:
+	if GameManager.ui_modal_open or GameManager.world_node == null:
+		return
+	var world = GameManager.world_node
+	var selected = GameManager.get_selected_item()
+	if selected!=null and selected.id=="fishing_rod":
+		if fishing.state.is_empty() and not world.in_interior:
+			var spot: Vector2i = world.world_to_tile(get_global_mouse_position())
+			var at: Vector2 = world.tile_to_world_center(spot)
+			if world.get_tile_type(spot.x,spot.y)=="water":
+				var ok := at.distance_to(global_position) <= TILE_SIZE*5
+				canvas.draw_arc(at,9.0,0,TAU,16,Color("#feecad") if ok else Color("#f46955"),1.4)
+		return
+
+	# 1. 鼠标悬停已放置洒水器时：显示其 3×3 / 4×4 / 5×5 精准蓝色覆盖网格
+	var mpos := get_global_mouse_position()
+	if mpos.distance_to(global_position) <= 7.5 * TILE_SIZE:
+		var mt: Vector2i = world.world_to_tile(mpos)
+		var hover_struct: Dictionary = world.get_structure_info_at(mt.x, mt.y)
+		if not hover_struct.is_empty():
+			var hsid := String(hover_struct["data"].get("id", ""))
+			var sp_offsets := ItemDB.get_sprinkler_offsets(hsid)
+			if not sp_offsets.is_empty():
+				var h_anchor: Vector2i = hover_struct["anchor"]
+				for off in sp_offsets:
+					var srect := Rect2(Vector2((h_anchor.x + off.x) * TILE_SIZE, (h_anchor.y + off.y) * TILE_SIZE), Vector2(TILE_SIZE, TILE_SIZE))
+					canvas.draw_rect(srect, Color(0.20, 0.75, 1.0, 0.20), true)
+					canvas.draw_rect(srect, Color(0.35, 0.88, 1.0, 0.70), false, 1.1)
+		elif not world.get_crop_at(mt.x, mt.y).is_empty() or not world.get_prop_at(mt.x, mt.y).is_empty():
+			var hrect := Rect2(Vector2(mt.x * TILE_SIZE, mt.y * TILE_SIZE), Vector2(TILE_SIZE, TILE_SIZE))
+			canvas.draw_rect(hrect, Color(1.0, 1.0, 1.0, 0.25), false, 1.0)
+
+	# 2. 正在蓄力的高阶锄头 / 水壶金色多格预览框
+	if _charging_tool:
+		var aoe_tiles := _get_charged_aoe_tiles()
+		var charged := _charge_timer >= 0.30
+		var fill_c := Color(1.0, 0.85, 0.22, 0.30) if charged else Color(1.0, 0.96, 0.70, 0.16)
+		var line_c := Color(1.0, 0.90, 0.30, 0.92) if charged else Color(1.0, 0.95, 0.65, 0.55)
+		for at in aoe_tiles:
+			var arect := Rect2(Vector2(at.x * TILE_SIZE, at.y * TILE_SIZE), Vector2(TILE_SIZE, TILE_SIZE))
+			canvas.draw_rect(arect, fill_c, true)
+			canvas.draw_rect(arect, line_c, false, 1.5)
+		return
+
+	# 3. 建筑放置（含手持三级洒水器时的 3×3 / 4×4 / 5×5 覆盖网格预览！）
+	var tt := get_target_tile()
+	var slot = GameManager.get_selected_item()
+	if slot != null:
+		var item_id := String(slot["id"])
+		var idef := ItemDB.get_item(item_id)
+		var cat := String(idef.get("category", ""))
+		if cat == "structure":
+			var held_sp_offsets := ItemDB.get_sprinkler_offsets(item_id)
+			for off2 in held_sp_offsets:
+				var wrect := Rect2(Vector2((tt.x + off2.x) * TILE_SIZE, (tt.y + off2.y) * TILE_SIZE), Vector2(TILE_SIZE, TILE_SIZE))
+				canvas.draw_rect(wrect, Color(0.20, 0.75, 1.0, 0.22), true)
+				canvas.draw_rect(wrect, Color(0.40, 0.90, 1.0, 0.72), false, 1.1)
+
+			var ok: bool = world.can_place_structure(tt.x, tt.y, item_id)
+			var sz_arr: Array = idef.get("size", [1, 1])
+			var rect := Rect2(Vector2(tt.x * TILE_SIZE, tt.y * TILE_SIZE), Vector2(int(sz_arr[0]) * TILE_SIZE, int(sz_arr[1]) * TILE_SIZE))
+			var fill := Color(0.2, 0.95, 0.35, 0.30) if ok else Color(0.95, 0.25, 0.25, 0.32)
+			var border := Color(0.3, 1.0, 0.45, 0.90) if ok else Color(1.0, 0.35, 0.35, 0.90)
+			canvas.draw_rect(rect, fill, true)
+			canvas.draw_rect(rect, border, false, 1.6)
+			return
+		elif cat in ["tool", "seed"] or idef.has("fertility_bonus"):
+			var rect2 := Rect2(Vector2(tt.x * TILE_SIZE, tt.y * TILE_SIZE), Vector2(TILE_SIZE, TILE_SIZE))
+			var color := Color(1.0, 0.95, 0.65, 0.46)
+			if idef.has("fertility_bonus"):
+				var allowed: bool = world.get_tile_type(tt.x,tt.y) in ["tilled_wet","tilled_dry"] and world.get_fertility(tt.x,tt.y) < 100
+				color = Color("#c1f872") if allowed else Color("#f88570")
+			if cat == "seed" and idef.has("crop_id"):
+				var c := ItemDB.get_crop(idef.crop_id)
+				var valid: bool = world.sowing_error(tt.x, tt.y, c).is_empty()
+				color = Color("#aff288") if valid else Color("#f88570")
+				if valid:
+					var spr := ArtDB.get_crop_texture(c.id, 1)
+					canvas.draw_texture(spr, rect2.position + Vector2(16 - spr.get_width()/2, 31 - spr.get_height()), Color(1, 1, 1, 0.58))
+			canvas.draw_rect(rect2, color, false, 1.3)

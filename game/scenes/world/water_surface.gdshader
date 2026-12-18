@@ -1,0 +1,52 @@
+shader_type canvas_item;
+render_mode unshaded;
+
+// Drawn after the Y-sorted sprites but before sky and HUD. The nearest shore is
+// constant across one column of tiles. Sampling the lit scene also mirrors torches.
+uniform sampler2D scene : hint_screen_texture, filter_nearest, repeat_disable;
+uniform float moment;
+uniform float daylight;
+uniform float storm;
+uniform float dusk;
+uniform float zoom;
+
+varying vec2 world_pixel;
+varying float shore_depth;
+
+void vertex() {
+	world_pixel = (MODEL_MATRIX * vec4(VERTEX,0.0,1.0)).xy;
+	shore_depth = round((1.0-COLOR.a)*8.0);
+}
+
+float hash2(vec2 v) {
+	vec3 p = fract(v.xyx * vec3(0.1031, 0.1030, 0.0973));
+	p += dot(p,p.yzx+33.33);
+	return fract((p.x+p.y)*p.z);
+}
+
+void fragment() {
+	vec2 p = floor(world_pixel);
+	float t = moment;
+	float band = floor(p.y*0.5);
+	float chop = sin(0.068*p.x+0.43*band-2.3*t) + 0.66*sin(1.04*band+1.4*t+0.025*p.x);
+	float wind = sin(0.021*p.x + 0.059*p.y - 1.3*t);
+	float edge = mod(p.y,32.0) + shore_depth * 32.0;
+	float mirror = (1.0-smoothstep(2.0, 60.0,edge))*(1.0-storm*0.38);
+	vec2 offset = vec2(round(chop * (1.8+storm) + wind), -2.22*edge + floor(2.0*chop));
+	vec2 reflected_uv = SCREEN_UV + offset*SCREEN_PIXEL_SIZE*zoom;
+	mirror *= smoothstep(0.0,0.045,reflected_uv.y);
+	// Skip warm/green foreground pixels where branches, reeds or the player cover water.
+	vec3 surface = texture(scene, SCREEN_UV).rgb;
+	float water_mask = smoothstep(0.025, 0.11, surface.b - surface.r)
+		* smoothstep(-0.035, 0.035, surface.b - surface.g);
+	vec3 reflected = texture(scene,clamp(reflected_uv,vec2(0.001),vec2(0.999))).rgb;
+	vec3 cool = mix(vec3(0.08,0.18,0.36),vec3(0.33,0.78,0.86),daylight);
+	vec3 sky = mix(cool,vec3(0.89,0.55,0.49),dusk*0.58);
+	float sun_path = 0.5 + 0.5*sin(0.024*p.x + 0.003*p.y + wind*0.4);
+	float tip = step(1.29, chop+wind*0.4) * step(0.49,hash2(vec2(floor(p.x*0.17),band)));
+	float glint = (0.12+0.75*pow(sun_path,4.0))*tip*(1.0-0.88*storm);
+	vec3 highlight = mix(vec3(0.66,0.88,1.0),vec3(1.0,0.91,0.63),dusk);
+	vec3 water = mix(sky, reflected, mirror*0.92);
+	float opacity = 0.11+0.31*mirror+0.045*chop+0.048*wind;
+	COLOR = vec4(mix(water,highlight,glint), water_mask * clamp(opacity+glint*0.45,0.0,0.66));
+}

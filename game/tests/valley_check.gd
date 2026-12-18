@@ -1,0 +1,93 @@
+extends SceneTree
+## Run with --headless --path game --script res://tests/valley_check.gd. No slot is written.
+var errors := 0
+
+func check(ok: bool, what: String) -> void:
+	if not ok:
+		errors += 1
+		push_error(what)
+
+func _initialize() -> void:
+	run.call_deferred()
+
+func run() -> void:
+	var game = load("res://scenes/main.tscn").instantiate()
+	root.add_child(game)
+	current_scene = game
+	var gm = root.get_node("GameManager")
+	var tm = root.get_node("TimeManager")
+	var world = game.world
+	root.get_node("SfxManager").muted = true
+	gm.reset_player_state()
+	gm.in_game = true
+	tm.reset_for_new_game()
+	tm.paused = false
+	world.show()
+	world.start_world(12345,{})
+	var p = world.player
+	check(world.get_tile_type(88,94)=="bridge" and not world.is_tile_blocked(88,94), "bridge")
+	check(world.get_tile_type(88,97)=="waterfall" and world.is_tile_blocked(88,97), "waterfall")
+	check(not world.can_place_structure(88,97,"wood_floor"), "waterfall construction")
+	var gen = world.generator.get_script()
+	for seed_val in [1,12435,999999]:
+		var a = gen.new(seed_val)
+		var b = gen.new(seed_val)
+		for cy in range(12):
+			for cx in range(12):
+				var data = a.generate_chunk(cx,cy)
+				check(data.tiles==b.generate_chunk(cx,cy).tiles,"seed reproducibility")
+				for index in data.props:
+					var xy = index.split(",")
+					var t = data.tiles[int(xy[1])*16+int(xy[0])]
+					check(t not in ["water","waterfall","bridge","cliff"],"blocked resource")
+	p.global_position = world.tile_to_world_center(Vector2i(94,98))
+	gm.inventory[0] = gm.make_item_instance("stone_axe",1)
+	var target = world.tile_to_world_center(Vector2i(93,98))
+	p._perform_primary_action(target)
+	check(world.get_prop_at(93,98).hp==100,"early strike")
+	p._update_strike(0.2)
+	check(world.get_prop_at(93,98).hp==75 and gm.inventory[0].durability==44,"axe contact")
+	p._action_cooldown = 0.0
+	p._perform_primary_action(target)
+	gm.set_selected_slot(1)
+	p._update_strike(0.2)
+	check(world.get_prop_at(93,98).hp==75,"slot change")
+	gm.set_selected_slot(0)
+	p.global_position = world.tile_to_world_center(Vector2i(96,96))
+	for id in ["stone_hoe","watering_can"]:
+		gm.inventory[0] = gm.make_item_instance(id,1)
+		p._action_cooldown = 0.0
+		p._perform_primary_action(world.tile_to_world_center(Vector2i(97,96)))
+		p._update_strike(0.2)
+	check(world.get_tile_type(97,96)=="tilled_wet","till and water")
+	gm.inventory[0] = gm.make_item_instance("fishing_rod",1)
+	p.global_position = world.tile_to_world_center(Vector2i(88,95))
+	var fish = p.fishing
+	fish.press(world,p,Vector2i(88,96))
+	fish.tick(0.5,world,p)
+	check(fish.state=="float","cast")
+	fish.tick(4.0,world,p)
+	fish.press(world,p,Vector2i(88,96))
+	fish.tick(0.4,world,p)
+	check(gm.count_item("stream_fish")==1 and gm.inventory[0].durability==44,"catch")
+	game.inv_modal.open_modal()
+	for button in game.inv_modal._style_buttons.values():
+		button.pressed.emit()
+	game.inv_modal.close_modal()
+	check(gm.appearance=={"hair":1,"skin":1,"style":1,"shirt":1},"wardrobe")
+	tm.load_state({"day":31,"time_of_day":0.2})
+	check(world.harvest_or_pick(100,98) and not world.harvest_or_pick(100,98),"apple cooldown")
+	var data = JSON.parse_string(JSON.stringify({"player":gm.serialize_player(),"world":world.serialize_world_deltas()}))
+	gm.load_player_dict(data.player)
+	world.start_world(12345,data)
+	check(gm.appearance.hair==1 and world.get_tile_type(97,96)=="tilled_wet","round trip")
+	world._set_interior_mode(true,true)
+	check(not world.atmosphere.visible, "indoor weather")
+	world._set_interior_mode(false,true)
+	check(world.atmosphere.visible, "outdoor weather")
+	world.start_world(12345,{"world":{},"player":{}})
+	check(world.get_tile_type(88,94)=="grass" and world.serialize_world_deltas().landscape_version==1,"legacy terrain")
+	game.queue_free()
+	await process_frame
+	print("Valley checks finished. Failures: ",errors)
+	quit(errors)

@@ -1,0 +1,146 @@
+name: Build & Release Windows Game
+
+on:
+  push:
+    branches:
+      - main
+      - master
+    tags:
+      - "v*"
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  GODOT_VERSION: "4.8-stable"
+  GODOT_TEMPLATE_FOLDER: "4.8.stable"
+
+jobs:
+  test-and-build:
+    name: Headless Tests & Windows x64 Export
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Install CJK Font Support for Headless UI Checks
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends fonts-noto-cjk unzip zip
+
+      - name: Cache Godot Engine & Export Templates
+        id: cache-godot
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/godot-bin
+            ~/.local/share/godot/export_templates/${{ env.GODOT_TEMPLATE_FOLDER }}
+          key: godot-${{ runner.os }}-${{ env.GODOT_VERSION }}-win64
+
+      - name: Download Godot 4.8 & Windows Export Template
+        if: steps.cache-godot.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/.cache/godot-bin
+          mkdir -p ~/.local/share/godot/export_templates/${GODOT_TEMPLATE_FOLDER}
+
+          GH_BASE="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}"
+          MIRROR_BASE="https://godot-releases.nbg1.your-objectstorage.com/${GODOT_VERSION}"
+
+          echo "Downloading Godot ${GODOT_VERSION} Linux x86_64..."
+          curl -fL --retry 3 "${GH_BASE}/Godot_v${GODOT_VERSION}_linux.x86_64.zip" -o /tmp/godot.zip \
+            || curl -fL --retry 3 "${MIRROR_BASE}/Godot_v${GODOT_VERSION}_linux.x86_64.zip" -o /tmp/godot.zip
+          unzip -o /tmp/godot.zip -d ~/.cache/godot-bin
+          mv ~/.cache/godot-bin/Godot_v${GODOT_VERSION}_linux.x86_64 ~/.cache/godot-bin/godot
+          chmod +x ~/.cache/godot-bin/godot
+          rm -f /tmp/godot.zip
+
+          echo "Downloading Windows x86_64 Release Export Template..."
+          curl -fL --retry 3 "${GH_BASE}/Godot_v${GODOT_VERSION}_export_templates.tpz" -o /tmp/templates.tpz \
+            || curl -fL --retry 3 "${MIRROR_BASE}/Godot_v${GODOT_VERSION}_export_templates.tpz" -o /tmp/templates.tpz
+          unzip -j -o /tmp/templates.tpz \
+            "templates/windows_release_x86_64.exe" \
+            "templates/windows_debug_x86_64.exe" \
+            -d ~/.local/share/godot/export_templates/${GODOT_TEMPLATE_FOLDER}/
+          rm -f /tmp/templates.tpz
+
+      - name: Import Project Assets
+        run: |
+          export PATH="$HOME/.cache/godot-bin:$PATH"
+          godot --version
+          godot --headless --path game --import
+
+      - name: Run Automated Headless Regression Tests
+        run: |
+          export PATH="$HOME/.cache/godot-bin:$PATH"
+          godot --headless --path game --script res://tests/valley_check.gd
+          godot --headless --path game --script res://tests/harvest_check.gd
+          godot --headless --path game --script res://tests/harvest_ui_check.gd
+          godot --headless --path game --script res://tests/kitchen_check.gd
+          godot --headless --path game --script res://tests/kitchen_ui_check.gd
+
+      - name: Export Windows 64-bit Standalone Package
+        run: |
+          export PATH="$HOME/.cache/godot-bin:$PATH"
+          mkdir -p dist/Homestead
+
+          godot --headless --path game --export-release "Windows Desktop" ../dist/Homestead/Homestead.exe
+          test -f dist/Homestead/Homestead.exe
+
+          # Generate third-party Godot license notice
+          cat << 'EOF' > /tmp/gen_notices.gd
+          extends SceneTree
+          func _initialize():
+          	var out = FileAccess.open("res://../dist/Homestead/Godot-Licenses.txt", FileAccess.WRITE)
+          	out.store_line(Engine.get_license_text())
+          	for item in Engine.get_copyright_info():
+          		out.store_line(item.name)
+          		for part in item.parts:
+          			out.store_line("\n".join(part.copyright))
+          			out.store_line(part.license)
+          	var licenses = Engine.get_license_info()
+          	for lname in licenses:
+          		out.store_line(lname)
+          		out.store_line(licenses[lname])
+          	out.close()
+          	quit()
+          EOF
+          godot --headless --path game --script /tmp/gen_notices.gd
+
+          # Bundle player quick-start guide & manuals
+          cp docs/四季种植手册.md dist/Homestead/
+          cp docs/美食食谱.md dist/Homestead/
+          cat << 'EOF' > dist/Homestead/开始游戏.txt
+          荒野小农庄 (Wilderness Homestead)  |  Windows 64 位免安装单机版
+          ================================================================
+
+          1. 请先将 ZIP 压缩包全部解压到普通文件夹，再双击 Homestead.exe 开始游玩（无需安装 Godot）。
+          2. 存档自动保存在本机用户目录中，互不覆盖。
+
+          【操作速查】
+          - WASD / 方向键：移动  |  Shift：疾跑  |  Space：滑步闪避
+          - 鼠标左键（支持长按）：连续采集/攻击/射箭/收割/施肥；高阶锄头与水壶长按蓄力多格耕浇；鱼竿抛竿/收线
+          - 鼠标右键 或 E：交互（手采作物、进出温馨农舍、打开熔炉/烹饪锅/加工台/木箱/货摊、进食、穿戴）
+          - Tab 或 B：背包、外观定制、6 部位穿戴纸娃娃与制作面板
+          - G：四季作物图鉴  |  K：美食食谱  |  M：探索大地图与标点  |  Esc：暂停与存读档
+          EOF
+
+          cd dist
+          mv Homestead 荒野小农庄
+          zip -r -9 Homestead-Windows-x64.zip 荒野小农庄
+
+      - name: Upload Playable Build Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Homestead-Windows-x64
+          path: dist/Homestead-Windows-x64.zip
+          retention-days: 30
+
+      - name: Publish to GitHub Releases (on v* tag)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/Homestead-Windows-x64.zip
+          generate_release_notes: true

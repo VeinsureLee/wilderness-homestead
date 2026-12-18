@@ -1,0 +1,388 @@
+{
+  "crops": [
+    {
+      "id": "radish", "name": "速生萝卜", "seed_id": "radish_seed", "produce_id": "radish",
+      "seasons": ["spring", "autumn"], "growth": "root", "grow_days": 4, "regrow_days": 0,
+      "yield_min": 1, "yield_max": 2, "bonus_seed_chance": 0.3,
+      "min_fertility": 0, "soil_cost": 5, "soil_return": 0, "harvest_tool": "hoe",
+      "stage_days": [0, 1, 2, 3, 4], "stage_names": ["播种", "子叶", "伸叶", "膨根", "红肩"],
+      "tip": "红皮露出土面时，连叶拔起就能收获。"
+    },
+    {
+      "id": "potato", "name": "土豆", "seed_id": "potato_seed", "produce_id": "potato",
+      "seasons": ["spring", "autumn"], "growth": "tuber", "grow_days": 8, "regrow_days": 0,
+      "yield_min": 2, "yield_max": 4, "bonus_seed_chance": 0.3,
+      "min_fertility": 30, "soil_cost": 14, "soil_return": 0, "harvest_tool": "hoe",
+      "stage_days": [0, 1, 3, 6, 8], "stage_names": ["播种", "萌芽", "展叶", "开花", "薯熟"],
+      "tip": "花落后叶尖泛黄，挖起整株可得一窝土豆。"
+    },
+    {
+      "id": "carrot", "name": "胡萝卜", "seed_id": "carrot_seed", "produce_id": "carrot",
+      "seasons": ["spring", "autumn"], "growth": "root", "grow_days": 7, "regrow_days": 0,
+      "yield_min": 1, "yield_max": 2, "bonus_seed_chance": 0.3,
+      "min_fertility": 20, "soil_cost": 8, "soil_return": 0, "harvest_tool": "hoe",
+      "stage_days": [0, 1, 3, 5, 7], "stage_names": ["播种", "细芽", "羽叶", "肥根", "橙肩"],
+      "tip": "羽毛状叶丛下露出一圈橙色，就是拔根的时候。"
+    },
+    {
+      "id": "beet", "name": "甜菜", "seed_id": "beet_seed", "produce_id": "beet",
+      "seasons": ["autumn", "winter"], "growth": "root", "grow_days": 8, "regrow_days": 0,
+      "yield_min": 1, "yield_max": 2, "bonus_seed_chance": 0.3,
+      "min_fertility": 25, "soil_cost": 10, "soil_return": 0, "harvest_tool": "hoe",
+      "stage_days": [0, 1, 3, 6, 8], "stage_names": ["播种", "红芽", "展叶", "圆根", "紫肩"],
+      "tip": "紫红叶柄抱紧根肩，土里的甜菜已经长圆。"
+    },
+    {
+      "id": "sweet_potato", "name": "红薯", "seed_id": "sweet_potato_seed", "produce_id": "sweet_potato",
+      "seasons": ["autumn"], "growth": "tuber", "grow_days": 13, "regrow_days": 0,
+      "yield_min": 2, "yield_max": 4, "bonus_seed_chance": 0.3,
+      "min_fertility": 25, "soil_cost": 15, "soil_return": 0, "harvest_tool": "hoe",
+      "stage_days": [0, 2, 5, 9, 13], "stage_names": ["播种", "抽芽", "铺蔓", "结薯", "薯熟"],
+      "tip": "心形叶沿地面铺开，叶色转黄后挖出整窝红薯。"
+    },
+    {
+      "id": "daikon", "name": "白萝卜", "seed_id": "daikon_seed", "produce_id": "daikon",
+      "seasons": ["winter"], "growth": "root", "grow_days": 6, "regrow_days": 0,
+      "yield_min": 1, "yield_max": 2, "bonus_seed_chance": 0.3,
+      "min_fertility": 0, "soil_cost": 6, "soil_return": 0, "harvest_tool": "hoe",
+      "stage_days": [0, 1, 2, 4, 6], "stage_names": ["播种", "萌芽", "锯叶", "伸根", "白肩"],
+      "tip": "白色根肩长出地面，握住叶柄向上拔。"
+    },
+    {
+      "id": "garlic", "name": "大蒜", "seed_id": "garlic_seed", "produce_id": "garlic",
+      "seasons": ["winter"], "growth": "bulb", "grow_days": 10, "regrow_days": 0,
+      "yield_min": 2, "yield_max": 3, "bonus_seed_chance": 0.3,
+      "min_fertility": 20, "soil_cost": 9, "soil_return": 0, "harvest_tool": "hoe",
+      "stage_days": [0, 2, 4, 7, 10], "stage_names": ["播种", "出苗", "抽叶", "抽薹", "分瓣"],
+      "tip": "蒜薹弯起，叶尖枯黄后可挖出分瓣的蒜头。"
+    },
+    {
+      "id": "onion", "name": "洋葱", "seed_id": "onion_seed", "produce_id": "onion",
+      "seasons": ["spring", "summer"], "growth": "bulb", "grow_days": 8, "regrow_days": 0,
+      "yield_min": 1, "yield_max": 2, "bonus_seed_chance": 0.3,
+      "min_fertility": 25, "soil_cost": 9, "soil_return": 0, "harvest_tool": "hoe",
+      "stage_days": [0, 1, 3, 6, 8], "stage_names": ["播种", "出苗", "葱叶", "膨球", "倒伏"],
+      "tip": "葱管自然垂下时，土里的鳞茎已经饱满。"
+    },
+    {
+      "id": "peanut", "name": "花生", "seed_id": "peanut_seed", "produce_id": "peanut",
+      "seasons": ["summer"], "growth": "tuber", "grow_days": 11, "regrow_days": 0,
+      "yield_min": 3, "yield_max": 5, "bonus_seed_chance": 0.3,
+      "min_fertility": 0, "soil_cost": 4, "soil_return": 22, "harvest_tool": "hoe",
+      "stage_days": [0, 2, 4, 8, 11], "stage_names": ["播种", "对叶", "分枝", "黄花", "结荚"],
+      "tip": "黄色小花谢后果针扎入泥土，挖出一串带壳花生。"
+    },
+    {
+      "id": "taro", "name": "芋头", "seed_id": "taro_seed", "produce_id": "taro",
+      "seasons": ["summer", "autumn"], "growth": "tuber", "grow_days": 12, "regrow_days": 0,
+      "yield_min": 2, "yield_max": 3, "bonus_seed_chance": 0.3,
+      "min_fertility": 40, "soil_cost": 14, "soil_return": 0, "harvest_tool": "hoe",
+      "stage_days": [0, 2, 5, 9, 12], "stage_names": ["播种", "卷叶", "展扇", "分株", "芋熟"],
+      "tip": "宽大的盾形叶下藏着子芋，靠水种植能省去浇水。", "water_edge": true
+    },
+    {
+      "id": "ginger", "name": "生姜", "seed_id": "ginger_seed", "produce_id": "ginger",
+      "seasons": ["summer"], "growth": "tuber", "grow_days": 12, "regrow_days": 0,
+      "yield_min": 2, "yield_max": 3, "bonus_seed_chance": 0.3,
+      "min_fertility": 35, "soil_cost": 13, "soil_return": 0, "harvest_tool": "hoe",
+      "stage_days": [0, 2, 5, 9, 12], "stage_names": ["播种", "尖芽", "竹叶", "分蘖", "姜熟"],
+      "tip": "茎秆成簇抽高，叶缘转金后挖取横生的姜块。"
+    },
+    {
+      "id": "turnip", "name": "紫顶芜菁", "seed_id": "turnip_seed", "produce_id": "turnip",
+      "seasons": ["spring", "winter"], "growth": "root", "grow_days": 5, "regrow_days": 0,
+      "yield_min": 1, "yield_max": 2, "bonus_seed_chance": 0.3,
+      "min_fertility": 0, "soil_cost": 5, "soil_return": 0, "harvest_tool": "hoe",
+      "stage_days": [0, 1, 2, 3, 5], "stage_names": ["播种", "圆芽", "莲座", "膨根", "紫顶"],
+      "tip": "霜白的根顶浮出一抹紫色，赶在早春就能收获。"
+    },
+    {
+      "id": "lettuce", "name": "生菜", "seed_id": "lettuce_seed", "produce_id": "lettuce",
+      "seasons": ["spring"], "growth": "head", "grow_days": 5, "regrow_days": 0,
+      "yield_min": 1, "yield_max": 1, "bonus_seed_chance": 0.3,
+      "min_fertility": 15, "soil_cost": 6, "soil_return": 0, "harvest_tool": "hand",
+      "stage_days": [0, 1, 2, 3, 5], "stage_names": ["播种", "嫩芽", "散叶", "卷心", "结球"],
+      "tip": "浅绿叶片由外向内卷，中心变得紧实时采下整棵。"
+    },
+    {
+      "id": "cauliflower", "name": "花椰菜", "seed_id": "cauliflower_seed", "produce_id": "cauliflower",
+      "seasons": ["spring"], "growth": "head", "grow_days": 11, "regrow_days": 0,
+      "yield_min": 1, "yield_max": 1, "bonus_seed_chance": 0.3,
+      "min_fertility": 45, "soil_cost": 16, "soil_return": 0, "harvest_tool": "hand",
+      "stage_days": [0, 2, 4, 8, 11], "stage_names": ["播种", "双叶", "大叶", "现蕾", "白球"],
+      "tip": "护叶中间的白色花球长满，适合整棵采收。"
+    },
+    {
+      "id": "winter_cabbage", "name": "霜白菜", "seed_id": "cabbage_seed", "produce_id": "winter_cabbage",
+      "seasons": ["autumn", "winter"], "growth": "head", "grow_days": 7, "regrow_days": 0,
+      "yield_min": 1, "yield_max": 2, "bonus_seed_chance": 0.3,
+      "min_fertility": 25, "soil_cost": 10, "soil_return": 0, "harvest_tool": "hand",
+      "stage_days": [0, 1, 3, 5, 7], "stage_names": ["播种", "嫩芽", "抱叶", "包心", "紧实"],
+      "tip": "雪青色外叶包住浅色菜心，冬季也能长成。"
+    },
+    {
+      "id": "broccoli", "name": "西兰花", "seed_id": "broccoli_seed", "produce_id": "broccoli",
+      "seasons": ["winter"], "growth": "floret", "grow_days": 10, "regrow_days": 4,
+      "yield_min": 1, "yield_max": 2, "bonus_seed_chance": 0.1,
+      "min_fertility": 40, "soil_cost": 8, "soil_return": 0, "harvest_tool": "hand",
+      "stage_days": [0, 2, 4, 7, 10], "stage_names": ["播种", "幼株", "展叶", "结蕾", "花球"],
+      "tip": "主花球采下后，保留植株还能从两侧长出新花球。"
+    },
+    {
+      "id": "spinach", "name": "菠菜", "seed_id": "spinach_seed", "produce_id": "spinach",
+      "seasons": ["spring", "winter"], "growth": "cut", "grow_days": 5, "regrow_days": 3,
+      "yield_min": 1, "yield_max": 2, "bonus_seed_chance": 0.1,
+      "min_fertility": 0, "soil_cost": 4, "soil_return": 0, "harvest_tool": "sickle",
+      "stage_days": [0, 1, 2, 3, 5], "stage_names": ["播种", "嫩芽", "对叶", "展丛", "肥叶"],
+      "tip": "圆叶展开时割下嫩叶，留下根部就能再长。"
+    },
+    {
+      "id": "chives", "name": "韭菜", "seed_id": "chives_seed", "produce_id": "chives",
+      "seasons": ["spring", "summer", "autumn"], "growth": "cut", "grow_days": 6, "regrow_days": 3,
+      "yield_min": 1, "yield_max": 2, "bonus_seed_chance": 0.1,
+      "min_fertility": 0, "soil_cost": 4, "soil_return": 0, "harvest_tool": "sickle",
+      "stage_days": [0, 1, 2, 4, 6], "stage_names": ["播种", "出苗", "分叶", "成簇", "长叶"],
+      "tip": "齐根上方割下细长叶片，保留短茬再浇水。"
+    },
+    {
+      "id": "kale", "name": "羽衣甘蓝", "seed_id": "kale_seed", "produce_id": "kale",
+      "seasons": ["autumn", "winter"], "growth": "cut", "grow_days": 8, "regrow_days": 4,
+      "yield_min": 1, "yield_max": 2, "bonus_seed_chance": 0.1,
+      "min_fertility": 20, "soil_cost": 6, "soil_return": 0, "harvest_tool": "sickle",
+      "stage_days": [0, 1, 3, 6, 8], "stage_names": ["播种", "子叶", "皱叶", "立茎", "卷边"],
+      "tip": "摘下卷边的深色外叶，顶端嫩心还会继续抽叶。"
+    },
+    {
+      "id": "scallion", "name": "大葱", "seed_id": "scallion_seed", "produce_id": "scallion",
+      "seasons": ["winter"], "growth": "cut", "grow_days": 6, "regrow_days": 3,
+      "yield_min": 1, "yield_max": 2, "bonus_seed_chance": 0.1,
+      "min_fertility": 0, "soil_cost": 4, "soil_return": 0, "harvest_tool": "sickle",
+      "stage_days": [0, 1, 2, 4, 6], "stage_names": ["播种", "葱芽", "短管", "分蘖", "青葱"],
+      "tip": "葱白留在地里，只割青绿的葱管，可反复收取。"
+    },
+    {
+      "id": "celery", "name": "芹菜", "seed_id": "celery_seed", "produce_id": "celery",
+      "seasons": ["autumn", "winter"], "growth": "cut", "grow_days": 7, "regrow_days": 4,
+      "yield_min": 1, "yield_max": 2, "bonus_seed_chance": 0.1,
+      "min_fertility": 25, "soil_cost": 6, "soil_return": 0, "harvest_tool": "sickle",
+      "stage_days": [0, 1, 3, 5, 7], "stage_names": ["播种", "幼芽", "羽叶", "抽柄", "成束"],
+      "tip": "割取外层的粗壮叶柄，嫩心还能长成一束新芹菜。"
+    },
+    {
+      "id": "wheat", "name": "黄金麦穗", "seed_id": "wheat_seed", "produce_id": "wheat",
+      "seasons": ["spring", "summer", "autumn"], "growth": "grain", "grow_days": 7, "regrow_days": 0,
+      "yield_min": 2, "yield_max": 3, "bonus_seed_chance": 0.3,
+      "min_fertility": 15, "soil_cost": 8, "soil_return": 0, "harvest_tool": "sickle",
+      "stage_days": [0, 1, 3, 5, 7], "stage_names": ["播种", "出苗", "拔节", "抽穗", "金穗"],
+      "tip": "一簇麦秆变成金色就能收割，收完需要重新播种。"
+    },
+    {
+      "id": "rice", "name": "水稻", "seed_id": "rice_seed", "produce_id": "rice",
+      "seasons": ["summer", "autumn"], "growth": "paddy", "grow_days": 12, "regrow_days": 0,
+      "yield_min": 3, "yield_max": 5, "bonus_seed_chance": 0.3,
+      "min_fertility": 40, "soil_cost": 15, "soil_return": 0, "harvest_tool": "sickle",
+      "stage_days": [0, 2, 5, 9, 12], "stage_names": ["播种", "秧苗", "分蘖", "扬花", "垂穗"],
+      "tip": "沿岸栽种可自行吸水，稻穗弯下时收割。", "water_edge": true
+    },
+    {
+      "id": "barley", "name": "大麦", "seed_id": "barley_seed", "produce_id": "barley",
+      "seasons": ["spring", "winter"], "growth": "grain", "grow_days": 9, "regrow_days": 0,
+      "yield_min": 2, "yield_max": 4, "bonus_seed_chance": 0.3,
+      "min_fertility": 0, "soil_cost": 8, "soil_return": 0, "harvest_tool": "sickle",
+      "stage_days": [0, 1, 4, 6, 9], "stage_names": ["播种", "出苗", "拔节", "吐芒", "长芒"],
+      "tip": "细长麦芒迎风散开，冬春交替时也能生长。"
+    },
+    {
+      "id": "corn", "name": "玉米", "seed_id": "corn_seed", "produce_id": "corn",
+      "seasons": ["summer", "autumn"], "growth": "stalk", "grow_days": 12, "regrow_days": 4,
+      "yield_min": 1, "yield_max": 2, "bonus_seed_chance": 0.1,
+      "min_fertility": 35, "soil_cost": 8, "soil_return": 0, "harvest_tool": "hand",
+      "stage_days": [0, 2, 5, 9, 12], "stage_names": ["播种", "破土", "拔节", "抽雄", "金棒"],
+      "tip": "高秆自己直立，每次只掰下玉米棒，保留茎秆继续结穗。"
+    },
+    {
+      "id": "sorghum", "name": "高粱", "seed_id": "sorghum_seed", "produce_id": "sorghum",
+      "seasons": ["autumn"], "growth": "grain", "grow_days": 11, "regrow_days": 0,
+      "yield_min": 3, "yield_max": 4, "bonus_seed_chance": 0.3,
+      "min_fertility": 0, "soil_cost": 9, "soil_return": 0, "harvest_tool": "sickle",
+      "stage_days": [0, 2, 4, 8, 11], "stage_names": ["播种", "破土", "拔节", "扬花", "红穗"],
+      "tip": "穗头由青转成砖红色时收割，一株能收多粒。"
+    },
+    {
+      "id": "pea", "name": "豌豆", "seed_id": "pea_seed", "produce_id": "pea",
+      "seasons": ["spring"], "growth": "trellis", "grow_days": 8, "regrow_days": 3,
+      "yield_min": 1, "yield_max": 2, "bonus_seed_chance": 0.1,
+      "min_fertility": 0, "soil_cost": 3, "soil_return": 13, "harvest_tool": "hand",
+      "stage_days": [0, 1, 3, 6, 8], "stage_names": ["播种", "出芽", "卷须", "白花", "鼓荚"],
+      "tip": "卷须攀上横杆，豆荚鼓起时分批摘取。"
+    },
+    {
+      "id": "cucumber", "name": "黄瓜", "seed_id": "cucumber_seed", "produce_id": "cucumber",
+      "seasons": ["spring", "summer"], "growth": "trellis", "grow_days": 8, "regrow_days": 3,
+      "yield_min": 1, "yield_max": 2, "bonus_seed_chance": 0.1,
+      "min_fertility": 30, "soil_cost": 6, "soil_return": 0, "harvest_tool": "hand",
+      "stage_days": [0, 1, 3, 6, 8], "stage_names": ["播种", "嫩芽", "爬架", "黄花", "挂瓜"],
+      "tip": "掐下带刺的长瓜，保留藤上的小黄花和卷须。"
+    },
+    {
+      "id": "tomato", "name": "西红柿", "seed_id": "tomato_seed", "produce_id": "tomato",
+      "seasons": ["summer", "autumn"], "growth": "trellis", "grow_days": 10, "regrow_days": 3,
+      "yield_min": 1, "yield_max": 2, "bonus_seed_chance": 0.1,
+      "min_fertility": 40, "soil_cost": 7, "soil_return": 0, "harvest_tool": "hand",
+      "stage_days": [0, 2, 4, 7, 10], "stage_names": ["播种", "发芽", "上架", "开花", "红果"],
+      "tip": "借木架托起果枝，等果实转红再摘，原藤继续开花。"
+    },
+    {
+      "id": "green_bean", "name": "四季豆", "seed_id": "green_bean_seed", "produce_id": "green_bean",
+      "seasons": ["summer"], "growth": "trellis", "grow_days": 7, "regrow_days": 3,
+      "yield_min": 2, "yield_max": 3, "bonus_seed_chance": 0.1,
+      "min_fertility": 0, "soil_cost": 3, "soil_return": 12, "harvest_tool": "hand",
+      "stage_days": [0, 1, 3, 5, 7], "stage_names": ["播种", "对叶", "缠绕", "紫花", "长荚"],
+      "tip": "成对的细长豆荚垂在架边，及时采下可长出下一茬。"
+    },
+    {
+      "id": "grape", "name": "葡萄", "seed_id": "grape_seed", "produce_id": "grape",
+      "seasons": ["autumn"], "growth": "trellis", "grow_days": 15, "regrow_days": 4,
+      "yield_min": 2, "yield_max": 3, "bonus_seed_chance": 0.1,
+      "min_fertility": 45, "soil_cost": 9, "soil_return": 0, "harvest_tool": "hand",
+      "stage_days": [0, 3, 6, 11, 15], "stage_names": ["播种", "萌芽", "牵蔓", "青串", "紫串"],
+      "tip": "架上小果由青转紫，沿果梗摘下一整串。"
+    },
+    {
+      "id": "snow_pea", "name": "荷兰豆", "seed_id": "snow_pea_seed", "produce_id": "snow_pea",
+      "seasons": ["spring", "winter"], "growth": "trellis", "grow_days": 9, "regrow_days": 4,
+      "yield_min": 1, "yield_max": 2, "bonus_seed_chance": 0.1,
+      "min_fertility": 0, "soil_cost": 3, "soil_return": 14, "harvest_tool": "hand",
+      "stage_days": [0, 1, 4, 6, 9], "stage_names": ["播种", "双叶", "卷须", "粉花", "扁荚"],
+      "tip": "冷天也能沿架攀升，豆荚仍然扁嫩时采下。"
+    },
+    {
+      "id": "berry_crop", "name": "甜浆果丛", "seed_id": "berry_seed", "produce_id": "berry",
+      "seasons": ["spring", "summer"], "growth": "bush", "grow_days": 8, "regrow_days": 4,
+      "yield_min": 2, "yield_max": 3, "bonus_seed_chance": 0.1,
+      "min_fertility": 0, "soil_cost": 5, "soil_return": 0, "harvest_tool": "hand",
+      "stage_days": [0, 1, 3, 6, 8], "stage_names": ["播种", "出芽", "分枝", "白花", "红莓"],
+      "tip": "低矮枝头挂满红莓，采下浆果后保留枝条。"
+    },
+    {
+      "id": "blueberry", "name": "蓝莓", "seed_id": "blueberry_seed", "produce_id": "blueberry",
+      "seasons": ["summer"], "growth": "bush", "grow_days": 11, "regrow_days": 4,
+      "yield_min": 2, "yield_max": 3, "bonus_seed_chance": 0.1,
+      "min_fertility": 30, "soil_cost": 7, "soil_return": 0, "harvest_tool": "hand",
+      "stage_days": [0, 2, 4, 8, 11], "stage_names": ["播种", "发芽", "分枝", "钟花", "蓝果"],
+      "tip": "成簇白花长成蓝紫色小果，一丛可以反复采摘。"
+    },
+    {
+      "id": "eggplant", "name": "茄子", "seed_id": "eggplant_seed", "produce_id": "eggplant",
+      "seasons": ["summer", "autumn"], "growth": "bush", "grow_days": 10, "regrow_days": 4,
+      "yield_min": 1, "yield_max": 2, "bonus_seed_chance": 0.1,
+      "min_fertility": 35, "soil_cost": 7, "soil_return": 0, "harvest_tool": "hand",
+      "stage_days": [0, 2, 4, 7, 10], "stage_names": ["播种", "萌芽", "展叶", "紫花", "长果"],
+      "tip": "茄子从紫花下长出，深紫色果皮发亮时就能采摘。"
+    },
+    {
+      "id": "chili", "name": "辣椒", "seed_id": "chili_seed", "produce_id": "chili",
+      "seasons": ["summer"], "growth": "bush", "grow_days": 9, "regrow_days": 3,
+      "yield_min": 2, "yield_max": 3, "bonus_seed_chance": 0.1,
+      "min_fertility": 20, "soil_cost": 6, "soil_return": 0, "harvest_tool": "hand",
+      "stage_days": [0, 1, 4, 6, 9], "stage_names": ["播种", "子叶", "分杈", "小花", "红椒"],
+      "tip": "辣椒由青转红后分批采下，植株继续开出白花。"
+    },
+    {
+      "id": "strawberry", "name": "草莓", "seed_id": "strawberry_seed", "produce_id": "strawberry",
+      "seasons": ["spring"], "growth": "runner", "grow_days": 9, "regrow_days": 4,
+      "yield_min": 2, "yield_max": 3, "bonus_seed_chance": 0.0,
+      "min_fertility": 30, "soil_cost": 6, "soil_return": 0, "harvest_tool": "hand",
+      "stage_days": [0, 1, 4, 6, 9], "stage_names": ["播种", "三叶", "走茎", "白花", "红果"],
+      "tip": "贴地抽出细长走茎，白花结成带小点的红色果实。"
+    },
+    {
+      "id": "cranberry", "name": "蔓越莓", "seed_id": "cranberry_seed", "produce_id": "cranberry",
+      "seasons": ["winter"], "growth": "runner", "grow_days": 10, "regrow_days": 4,
+      "yield_min": 2, "yield_max": 3, "bonus_seed_chance": 0.0,
+      "min_fertility": 15, "soil_cost": 5, "soil_return": 0, "harvest_tool": "hand",
+      "stage_days": [0, 2, 4, 7, 10], "stage_names": ["播种", "幼芽", "铺枝", "粉花", "红珠"],
+      "tip": "枝条贴着地面伸展，积雪里也会结成一串红珠。"
+    },
+    {
+      "id": "bell_pepper", "name": "甜椒", "seed_id": "bell_pepper_seed", "produce_id": "bell_pepper",
+      "seasons": ["summer"], "growth": "bush", "grow_days": 11, "regrow_days": 4,
+      "yield_min": 1, "yield_max": 2, "bonus_seed_chance": 0.1,
+      "min_fertility": 35, "soil_cost": 8, "soil_return": 0, "harvest_tool": "hand",
+      "stage_days": [0, 2, 4, 8, 11], "stage_names": ["播种", "出芽", "展叶", "白花", "彩椒"],
+      "tip": "直立的枝干托住厚实的橙黄色果实，摘果后可再生。"
+    },
+    {
+      "id": "summer_melon", "name": "冰镇夏瓜", "seed_id": "melon_seed", "produce_id": "summer_melon",
+      "seasons": ["summer"], "growth": "vine", "grow_days": 12, "regrow_days": 0,
+      "yield_min": 1, "yield_max": 2, "bonus_seed_chance": 0.3,
+      "min_fertility": 45, "soil_cost": 17, "soil_return": 0, "harvest_tool": "hand",
+      "stage_days": [0, 2, 5, 9, 12], "stage_names": ["播种", "出芽", "铺藤", "坐果", "条纹"],
+      "tip": "瓜藤贴地盘绕，深浅条纹清楚时整株收获。"
+    },
+    {
+      "id": "pumpkin", "name": "大南瓜", "seed_id": "pumpkin_seed", "produce_id": "pumpkin",
+      "seasons": ["autumn"], "growth": "vine", "grow_days": 14, "regrow_days": 0,
+      "yield_min": 1, "yield_max": 1, "bonus_seed_chance": 0.3,
+      "min_fertility": 50, "soil_cost": 20, "soil_return": 0, "harvest_tool": "hand",
+      "stage_days": [0, 2, 6, 10, 14], "stage_names": ["播种", "出苗", "伸蔓", "青瓜", "橙瓜"],
+      "tip": "瓜皮从青绿变成橙黄，收下饱满的大南瓜。"
+    },
+    {
+      "id": "zucchini", "name": "西葫芦", "seed_id": "zucchini_seed", "produce_id": "zucchini",
+      "seasons": ["summer"], "growth": "vine", "grow_days": 10, "regrow_days": 4,
+      "yield_min": 1, "yield_max": 2, "bonus_seed_chance": 0.1,
+      "min_fertility": 30, "soil_cost": 7, "soil_return": 0, "harvest_tool": "hand",
+      "stage_days": [0, 2, 4, 7, 10], "stage_names": ["播种", "双叶", "展丛", "黄花", "长瓜"],
+      "tip": "大叶间开出喇叭花，剪下嫩瓜后仍能继续结果。"
+    },
+    {
+      "id": "wax_gourd", "name": "冬瓜", "seed_id": "wax_gourd_seed", "produce_id": "wax_gourd",
+      "seasons": ["summer", "autumn"], "growth": "vine", "grow_days": 15, "regrow_days": 0,
+      "yield_min": 1, "yield_max": 2, "bonus_seed_chance": 0.3,
+      "min_fertility": 45, "soil_cost": 18, "soil_return": 0, "harvest_tool": "hand",
+      "stage_days": [0, 3, 6, 11, 15], "stage_names": ["播种", "嫩芽", "伸蔓", "坐果", "白霜"],
+      "tip": "喜暖的瓜藤结出青皮长瓜，果皮蒙上白霜时成熟。"
+    },
+    {
+      "id": "sunflower", "name": "向日葵", "seed_id": "sunflower_seed", "produce_id": "sunflower",
+      "seasons": ["summer", "autumn"], "growth": "flower", "grow_days": 11, "regrow_days": 0,
+      "yield_min": 1, "yield_max": 2, "bonus_seed_chance": 0.3,
+      "min_fertility": 15, "soil_cost": 9, "soil_return": 0, "harvest_tool": "hand",
+      "stage_days": [0, 2, 4, 8, 11], "stage_names": ["播种", "破土", "高茎", "花盘", "金瓣"],
+      "tip": "花盘转金后先留在田间，能为周围的果菜引来蜜蜂。"
+    },
+    {
+      "id": "tulip", "name": "郁金香", "seed_id": "tulip_seed", "produce_id": "tulip",
+      "seasons": ["spring"], "growth": "flower", "grow_days": 6, "regrow_days": 0,
+      "yield_min": 1, "yield_max": 1, "bonus_seed_chance": 0.3,
+      "min_fertility": 10, "soil_cost": 6, "soil_return": 0, "harvest_tool": "hand",
+      "stage_days": [0, 1, 2, 4, 6], "stage_names": ["播种", "尖芽", "抽叶", "花苞", "杯花"],
+      "tip": "杯形花朵盛开时适合留田引蜂，也可以摘下出售。"
+    },
+    {
+      "id": "snow_lotus", "name": "雪莲", "seed_id": "snow_lotus_seed", "produce_id": "snow_lotus",
+      "seasons": ["winter"], "growth": "flower", "grow_days": 14, "regrow_days": 0,
+      "yield_min": 1, "yield_max": 1, "bonus_seed_chance": 0.3,
+      "min_fertility": 40, "soil_cost": 12, "soil_return": 0, "harvest_tool": "hand",
+      "stage_days": [0, 2, 6, 10, 14], "stage_names": ["播种", "银芽", "银叶", "花苞", "雪瓣"],
+      "tip": "雪地里长出冰蓝花瓣，适合与冬季果菜搭配种植。"
+    },
+    {
+      "id": "lavender", "name": "薰衣草", "seed_id": "lavender_seed", "produce_id": "lavender",
+      "seasons": ["spring", "summer"], "growth": "flower", "grow_days": 9, "regrow_days": 4,
+      "yield_min": 1, "yield_max": 2, "bonus_seed_chance": 0.1,
+      "min_fertility": 0, "soil_cost": 4, "soil_return": 0, "harvest_tool": "hand",
+      "stage_days": [0, 1, 4, 6, 9], "stage_names": ["播种", "嫩芽", "抽枝", "花序", "紫穗"],
+      "tip": "剪下紫色花穗后仍会再开，下一次盛花时又能引蜂。"
+    },
+    {
+      "id": "chrysanthemum", "name": "秋菊", "seed_id": "chrysanthemum_seed", "produce_id": "chrysanthemum",
+      "seasons": ["autumn"], "growth": "flower", "grow_days": 8, "regrow_days": 0,
+      "yield_min": 1, "yield_max": 2, "bonus_seed_chance": 0.3,
+      "min_fertility": 0, "soil_cost": 7, "soil_return": 0, "harvest_tool": "hand",
+      "stage_days": [0, 1, 3, 6, 8], "stage_names": ["播种", "子叶", "分枝", "圆蕾", "重瓣"],
+      "tip": "深秋依旧盛放的重瓣黄花，适合种在瓜田边。"
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+# Godot 4+ Editor cache & generated folders
+.godot/
+game/.godot/
+.import/
+
+# Local export / build outputs (built automatically on GitHub Actions)
+dist/
+build/
+export/
+*.pck
+*.exe
+*.apk
+*.aab
+*.dmg
+*.zip
+
+# Logs & temporary files
+*.log
+*.tmp
+*.bak
+*.swp
+
+# Python bytecode (for art generator tools)
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# OS & IDE files
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
