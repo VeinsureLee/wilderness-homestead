@@ -91,7 +91,7 @@
       "upgrade_id": "backpack_1",
       "name": "行囊扩容包 I (+8 格)",
       "price": 200,
-      "desc": "将背包总容量从 24 格永久扩展至 32 格。"
+      "desc": "将背包总容量从 32 格永久扩展至 40 格。"
     },
     {
       "id": "shop_backpack_2",
@@ -100,7 +100,7 @@
       "requires_upgrade": "backpack_1",
       "name": "行囊扩容包 II (+8 格)",
       "price": 450,
-      "desc": "将背包总容量从 32 格永久扩展至 40 格。"
+      "desc": "将背包总容量从 40 格永久扩展至 48 格。"
     },
     {"id": "shop_salt", "type": "item", "item_id": "salt", "count": 1, "price": 3, "daily_limit": 0, "desc": "用于腌菜和调味。"},
     {"id": "shop_manure", "type": "item", "item_id": "manure", "count": 1, "price": 9, "daily_limit": 8, "desc": "施在耕地上，地力 +15。也可加入堆肥箱。"},

@@ -126,6 +126,14 @@
       "ingredients": { "stone": 10, "wood": 4 }
     },
     {
+      "id": "craft_repair_bench",
+      "output": "repair_bench",
+      "count": 1,
+      "category": "structure",
+      "station": "workbench",
+      "ingredients": { "wood": 4, "stone": 6, "iron_ingot": 2 }
+    },
+    {
       "id": "craft_farmhouse",
       "output": "farmhouse",
       "count": 1,

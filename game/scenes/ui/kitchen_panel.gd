@@ -105,12 +105,13 @@ func build(structure: Dictionary, title: Label, subtitle: Label, left: VBoxConta
 	_text(left,"背包  ·  领取成品后可再次投料" if data.has("job") else "背包  ·  亮色物品可以投入",15,GOLD)
 	var grid := GridContainer.new()
 	grid.columns = 8
-	grid.add_theme_constant_override("h_separation",5)
-	grid.add_theme_constant_override("v_separation",5)
+	grid.add_theme_constant_override("h_separation",4)
+	grid.add_theme_constant_override("v_separation",4)
 	left.add_child(grid)
+	var k_slot_px := 42 if GameManager.inventory.size() > 40 else (45 if GameManager.inventory.size() > 32 else 48)
 	for idx in GameManager.inventory.size():
 		var tile := PanelContainer.new()
-		tile.custom_minimum_size = Vector2(50,50)
+		tile.custom_minimum_size = Vector2(k_slot_px,k_slot_px)
 		var item = GameManager.inventory[idx]
 		var ok: bool = item!=null and not data.has("job") and KitchenRules.accepts(station,item.id)
 		UIHelper.populate_slot_visual(tile,item,str(idx+1) if idx<8 else "",false,not ok)

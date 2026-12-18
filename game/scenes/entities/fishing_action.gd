@@ -1,7 +1,7 @@
 extends RefCounted
 ## Short, interruptible fishing action. Only an actual catch grants an item.
 const CAST_TIME := 0.42
-const BITE_WINDOW := 1.35
+const BITE_WINDOW := 1.75
 const REEL_TIME := 0.36
 var state := ""
 var target := Vector2.ZERO
@@ -27,6 +27,11 @@ func press(world, player, tile: Vector2i) -> void:
 		state = "reel"
 		_timer = 0.0
 		SfxManager.play("water")
+		return
+	var slot = GameManager.get_selected_item()
+	if GameManager.is_tool_broken(slot):
+		SfxManager.play("error")
+		EventBus.toast_requested.emit("木鱼竿已破损，请先在【铁砧修补台】修补！", Color("#ef5350"))
 		return
 	if world.in_interior or world.get_tile_type(tile.x,tile.y)!="water":
 		EventBus.toast_requested.emit("朝向河流或池塘的水面抛竿。", Color("#ffcc80"))
@@ -56,7 +61,7 @@ func tick(delta: float, world, player) -> void:
 	if state.is_empty():
 		return
 	var slot = GameManager.get_selected_item()
-	if slot == null or slot.id!="fishing_rod" or world.in_interior or _start.distance_to(player.global_position)>3:
+	if slot == null or slot.id!="fishing_rod" or world.in_interior or _start.distance_to(player.global_position)>10.0:
 		cancel()
 		return
 	_timer += delta

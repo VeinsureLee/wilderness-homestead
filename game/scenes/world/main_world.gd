@@ -952,6 +952,18 @@ func spawn_dropped_item(wpos: Vector2, item_id: String, count: int, scatter: boo
 	drop.quality = clampi(quality,0,3)
 	drop.setup(item_id, count, scatter)
 
+func spawn_player_dropped_slot(wpos: Vector2, slot_data: Dictionary, qty: int, throw_dir: Vector2) -> void:
+	if qty <= 0 or slot_data.is_empty():
+		return
+	var meta := {}
+	for k in ["quality", "durability", "water", "burn_left", "age"]:
+		if slot_data.has(k):
+			meta[k] = slot_data[k]
+	var drop := DroppedItem.new()
+	ysort_root.add_child(drop)
+	drop.global_position = wpos
+	drop.setup_player_drop(String(slot_data["id"]), qty, throw_dir, meta)
+
 func hit_prop(tx: int, ty: int, tool_type: String, power: int, tool_tier: int = 1) -> bool:
 	if in_interior:
 		return false

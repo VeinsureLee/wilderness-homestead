@@ -4,12 +4,18 @@ extends Control
 
 var _hp_bar: ProgressBar
 var _hp_label: Label
+var _hunger_tag: Label
 var _hunger_bar: ProgressBar
+var _hunger_fg: StyleBoxFlat
 var _hunger_label: Label
 var _gold_label: Label
 var _equip_summary_label: Label
 var _buff_label: Label
 var _biome_label: Label
+
+var _status_vignette: Control
+var _alert_banner: Label
+var _alert_pulse: float = 0.0
 
 var _season_label: Label
 var _time_label: Label
@@ -64,6 +70,9 @@ func _process(delta: float) -> void:
 			pos.y = mp.y - _hover_panel.size.y - 14
 		_hover_panel.position = pos
 
+	_alert_pulse += delta
+	_update_status_alerts()
+
 	if _save_badge != null and _save_badge.visible:
 		_save_badge_timer -= delta
 		if _save_badge_timer <= 0.0:
@@ -86,6 +95,27 @@ func _process(delta: float) -> void:
 				_biome_label.text = "区域：%s (%d, %d)" % [bname, pt.x, pt.y]
 
 func _build_ui() -> void:
+	# 0. 全屏低饱食与黑暗逼近边缘视觉预警层（完全不拦截鼠标）
+	_status_vignette = Control.new()
+	_status_vignette.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_status_vignette.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_status_vignette.draw.connect(_draw_status_vignette)
+	add_child(_status_vignette)
+
+	_alert_banner = Label.new()
+	_alert_banner.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_alert_banner.offset_left = -240
+	_alert_banner.offset_right = 240
+	_alert_banner.offset_top = 18
+	_alert_banner.offset_bottom = 46
+	_alert_banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_alert_banner.add_theme_font_size_override("font_size", 15)
+	_alert_banner.add_theme_color_override("font_outline_color", Color.BLACK)
+	_alert_banner.add_theme_constant_override("outline_size", 4)
+	_alert_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_alert_banner.visible = false
+	add_child(_alert_banner)
+
 	# 1. 左上角角色状态面板
 	var tl_panel := PanelContainer.new()
 	tl_panel.add_theme_stylebox_override("panel", UIHelper.make_panel_style())
@@ -126,26 +156,26 @@ func _build_ui() -> void:
 
 	var hg_row := HBoxContainer.new()
 	tl_vbox.add_child(hg_row)
-	var hg_tag := Label.new()
-	hg_tag.text = "饱食"
-	hg_tag.custom_minimum_size.x = 38
-	hg_tag.add_theme_font_size_override("font_size", 13)
-	hg_row.add_child(hg_tag)
+	_hunger_tag = Label.new()
+	_hunger_tag.text = "饱食"
+	_hunger_tag.custom_minimum_size.x = 38
+	_hunger_tag.add_theme_font_size_override("font_size", 13)
+	hg_row.add_child(_hunger_tag)
 
 	_hunger_bar = ProgressBar.new()
-	_hunger_bar.max_value = 100
-	_hunger_bar.value = 100
+	_hunger_bar.max_value = 150
+	_hunger_bar.value = 150
 	_hunger_bar.show_percentage = false
 	_hunger_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_hunger_bar.custom_minimum_size.y = 17
-	var hg_fg := StyleBoxFlat.new()
-	hg_fg.bg_color = Color("#fb8c00")
-	hg_fg.set_corner_radius_all(4)
-	_hunger_bar.add_theme_stylebox_override("fill", hg_fg)
+	_hunger_fg = StyleBoxFlat.new()
+	_hunger_fg.bg_color = Color("#fb8c00")
+	_hunger_fg.set_corner_radius_all(4)
+	_hunger_bar.add_theme_stylebox_override("fill", _hunger_fg)
 	hg_row.add_child(_hunger_bar)
 
 	_hunger_label = Label.new()
-	_hunger_label.text = "100/100"
+	_hunger_label.text = "150/150"
 	_hunger_label.custom_minimum_size.x = 58
 	_hunger_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_hunger_label.add_theme_font_size_override("font_size", 12)
@@ -190,7 +220,7 @@ func _build_ui() -> void:
 	tr_panel.offset_left = -208
 	tr_panel.offset_top = 14
 	tr_panel.offset_right = -14
-	tr_panel.offset_bottom = 244
+	tr_panel.offset_bottom = 258
 	add_child(tr_panel)
 
 	var tr_vbox := VBoxContainer.new()
@@ -221,7 +251,7 @@ func _build_ui() -> void:
 	map_center.add_child(_minimap_ctrl)
 
 	var shortcut_lbl := Label.new()
-	shortcut_lbl.text = "[Tab]包 [M]图 [G]作物 [K]食谱 [V]牧场"
+	shortcut_lbl.text = "[Tab]包 [M]图 [G]作物 [K]食谱 [V]牧场\n[H]吃药 [J]干粮 [Q]丢弃 [右键栏]整理"
 	shortcut_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	shortcut_lbl.add_theme_font_size_override("font_size", 10)
 	shortcut_lbl.add_theme_color_override("font_color", Color(0.8, 0.76, 0.68))
@@ -311,8 +341,12 @@ func _build_ui() -> void:
 		slot_p.custom_minimum_size = Vector2(52, 52)
 		var idx := i
 		slot_p.gui_input.connect(func(ev: InputEvent):
-			if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
-				GameManager.set_selected_slot(idx)
+			if ev is InputEventMouseButton and ev.pressed:
+				if ev.button_index == MOUSE_BUTTON_LEFT:
+					GameManager.set_selected_slot(idx)
+				elif ev.button_index == MOUSE_BUTTON_RIGHT:
+					GameManager.sort_and_merge_inventory()
+					EventBus.toast_requested.emit("已快速整理并合并背包与快捷栏。", Color("#a5d6a7"))
 		)
 		hb_row.add_child(slot_p)
 		_hotbar_panels.append(slot_p)
@@ -345,6 +379,99 @@ func _on_game_saved(slot: int) -> void:
 	_save_badge_timer = 2.8
 	_save_badge.modulate.a = 1.0
 	_save_badge.visible = true
+
+func _update_status_alerts() -> void:
+	var h := GameManager.hunger
+	var pulse := 0.5 + 0.5 * sin(_alert_pulse * 5.2)
+	var fast_pulse := 0.5 + 0.5 * sin(_alert_pulse * 9.5)
+	if _hunger_fg != null:
+		if h <= 20.0:
+			_hunger_fg.bg_color = Color("#e53935").lerp(Color("#ff8a65"), fast_pulse * 0.45)
+			_hunger_tag.text = "饥饿"
+			_hunger_tag.add_theme_color_override("font_color", Color("#ff8a80"))
+			_hunger_label.add_theme_color_override("font_color", Color("#ff8a80"))
+		elif h <= 45.0:
+			_hunger_fg.bg_color = Color("#ff7043").lerp(Color("#ffb74d"), pulse)
+			_hunger_tag.text = "偏饿"
+			_hunger_tag.add_theme_color_override("font_color", Color("#ffcc80"))
+			_hunger_label.add_theme_color_override("font_color", Color("#ffe082"))
+		else:
+			_hunger_fg.bg_color = Color("#fb8c00")
+			_hunger_tag.text = "饱食"
+			_hunger_tag.remove_theme_color_override("font_color")
+			_hunger_label.remove_theme_color_override("font_color")
+
+	var dark_danger := 0.0
+	var dark_flash := 0.0
+	if GameManager.player_node != null and GameManager.player_node.has_method("get_darkness_danger"):
+		dark_danger = GameManager.player_node.get_darkness_danger()
+		dark_flash = float(GameManager.player_node._dark_strike_flash)
+
+	if dark_danger > 0.05 or dark_flash > 0.0:
+		_alert_banner.visible = true
+		_alert_banner.text = "⚠ 黑暗侵袭！快点亮火把或靠近光源！" if (dark_danger > 0.72 or dark_flash > 0.0) else "⚠ 黑暗正在逼近，请尽快寻找光源…"
+		_alert_banner.add_theme_color_override("font_color", Color("#ea80fc").lerp(Color("#ff5252"), fast_pulse))
+	elif h <= 20.0:
+		_alert_banner.visible = true
+		_alert_banner.text = "⚠ 体力严重不足！按 [J] 快速吃干粮补充"
+		_alert_banner.add_theme_color_override("font_color", Color("#ff8a80").lerp(Color("#ffe082"), fast_pulse))
+	elif h <= 45.0:
+		_alert_banner.visible = true
+		_alert_banner.text = "体力偏低，按 [J] 可随时吃干粮"
+		_alert_banner.add_theme_color_override("font_color", Color("#ffcc80"))
+		_alert_banner.modulate.a = 0.65 + 0.35 * pulse
+	else:
+		_alert_banner.visible = false
+		_alert_banner.modulate.a = 1.0
+
+	if dark_danger > 0.0 or dark_flash > 0.0 or h <= 45.0:
+		_status_vignette.queue_redraw()
+	elif _status_vignette != null:
+		_status_vignette.queue_redraw()
+
+func _draw_status_vignette() -> void:
+	var vp := size
+	if vp.x <= 1.0 or vp.y <= 1.0:
+		return
+	var h := GameManager.hunger
+	var pulse := 0.5 + 0.5 * sin(_alert_pulse * 5.2)
+	var fast_pulse := 0.5 + 0.5 * sin(_alert_pulse * 9.5)
+
+	# 1. 低饱食度柔和暖橙/红边缘呼吸光晕（<= 45 开始显现，<= 20 加强）
+	if h <= 45.0:
+		var sev := clampf((45.0 - h) / 45.0, 0.0, 1.0)
+		var base_col := Color(0.95, 0.45, 0.12) if h > 20.0 else Color(0.90, 0.16, 0.14)
+		var max_a := (0.14 + 0.18 * sev) * (0.65 + 0.35 * (fast_pulse if h <= 20.0 else pulse))
+		var bands := 4
+		for i in range(bands):
+			var frac := 1.0 - float(i) / float(bands)
+			var thick := (18.0 + 28.0 * sev) * (float(i + 1) / float(bands))
+			var col := Color(base_col.r, base_col.g, base_col.b, max_a * frac * 0.45)
+			_status_vignette.draw_rect(Rect2(0, 0, vp.x, thick), col)
+			_status_vignette.draw_rect(Rect2(0, vp.y - thick, vp.x, thick), col)
+			_status_vignette.draw_rect(Rect2(0, thick, thick, vp.y - thick * 2.0), col)
+			_status_vignette.draw_rect(Rect2(vp.x - thick, thick, thick, vp.y - thick * 2.0), col)
+
+	# 2. 黑暗侵袭逼近暗紫阴影收缩 + 受击紫红闪屏
+	var dark_danger := 0.0
+	var dark_flash := 0.0
+	if GameManager.player_node != null and GameManager.player_node.has_method("get_darkness_danger"):
+		dark_danger = GameManager.player_node.get_darkness_danger()
+		dark_flash = float(GameManager.player_node._dark_strike_flash)
+	if dark_danger > 0.01 or dark_flash > 0.0:
+		var creep := clampf(dark_danger * 0.85 + dark_flash * 0.45, 0.0, 1.0)
+		var bands2 := 5
+		var max_thick := 42.0 + 92.0 * creep
+		var d_col := Color(0.18, 0.03, 0.28).lerp(Color(0.55, 0.06, 0.35), clampf(dark_flash * 1.4, 0.0, 1.0))
+		for i in range(bands2):
+			var frac := 1.0 - float(i) / float(bands2)
+			var t := max_thick * (float(i + 1) / float(bands2))
+			var a := (0.28 + 0.42 * creep) * (0.78 + 0.22 * fast_pulse) * frac * 0.48
+			var col2 := Color(d_col.r, d_col.g, d_col.b, a)
+			_status_vignette.draw_rect(Rect2(0, 0, vp.x, t), col2)
+			_status_vignette.draw_rect(Rect2(0, vp.y - t, vp.x, t), col2)
+			_status_vignette.draw_rect(Rect2(0, t, t, vp.y - t * 2.0), col2)
+			_status_vignette.draw_rect(Rect2(vp.x - t, t, t, vp.y - t * 2.0), col2)
 
 func refresh_all() -> void:
 	_refresh_hotbar()

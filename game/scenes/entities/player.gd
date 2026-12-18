@@ -28,13 +28,16 @@ var _salve_cooldown: float = 0.0
 var _dash_timer: float = 0.0
 var _dash_cooldown: float = 0.0
 var _dash_dir: Vector2 = Vector2.DOWN
+var _knockback_vel: Vector2 = Vector2.ZERO
 var _sneaking: bool = false
+var _hunger_warned: bool = false
 
 var _invuln_timer: float = 0.0
 var _shelter_timer: float = 0.0
 var _darkness_timer: float = 0.0
 var _darkness_tick: float = 0.0
 var _dark_warned: bool = false
+var _dark_strike_flash: float = 0.0
 
 var _cold_timer: float = 0.0
 var _cold_tick: float = 0.0
@@ -97,6 +100,7 @@ func _reset_motion() -> void:
 	_holding_primary = false
 	_charging_tool = false
 	_dash_timer = 0.0
+	_knockback_vel = Vector2.ZERO
 	queue_redraw()
 
 func configure_camera_bounds(indoor: bool) -> void:
@@ -198,6 +202,7 @@ func _physics_process(delta: float) -> void:
 	_dash_cooldown = maxf(0.0, _dash_cooldown - delta)
 	_invuln_timer = maxf(0.0, _invuln_timer - delta)
 	_shelter_timer = maxf(0.0, _shelter_timer - delta)
+	_dark_strike_flash = maxf(0.0, _dark_strike_flash - delta)
 	if not GameManager.ui_modal_open:
 		motion.advance(delta)
 	_hurt_flash = maxf(0.0, _hurt_flash - delta)
@@ -255,7 +260,7 @@ func _can_start_aoe_charge() -> bool:
 	if world == null or world.in_interior or _action_cooldown > 0.0:
 		return false
 	var slot = GameManager.get_selected_item()
-	if slot == null:
+	if slot == null or GameManager.is_tool_broken(slot):
 		return false
 	var idef := ItemDB.get_item(String(slot["id"]))
 	var ttype := String(idef.get("tool_type", ""))
@@ -340,7 +345,7 @@ func _release_aoe_charge() -> void:
 				affected += 1
 		if affected > 0:
 			SfxManager.play("till")
-			GameManager.modify_stats(0.0, -float(idef.get("hunger_cost", 1.2)) * minf(2.5, 1.0 + affected * 0.12))
+			_spend_hunger(float(idef.get("hunger_cost", 0.8)) * minf(2.0, 1.0 + affected * 0.10))
 			GameManager.damage_tool_in_slot(GameManager.selected_slot, 1)
 	elif ttype == "watering_can":
 		var cur_w := int(slot.get("water", 0))
@@ -357,8 +362,14 @@ func _release_aoe_charge() -> void:
 		if affected > 0:
 			slot["water"] = cur_w
 			SfxManager.play("water")
-			GameManager.modify_stats(0.0, -float(idef.get("hunger_cost", 0.8)) * minf(2.2, 1.0 + affected * 0.1))
+			_spend_hunger(float(idef.get("hunger_cost", 0.5)) * minf(1.8, 1.0 + affected * 0.08))
 			EventBus.inventory_changed.emit()
+
+func _spend_hunger(base_cost: float) -> void:
+	if base_cost <= 0.0:
+		return
+	var save_ratio := clampf(float(GameManager.get_equip_totals().get("hunger_save", 0.0)), 0.0, 0.75)
+	GameManager.modify_stats(0.0, -base_cost * (1.0 - save_ratio * 0.5))
 
 # ==================== 移动、闪避与室内外生存判定 ====================
 
@@ -379,13 +390,16 @@ func _try_start_dodge() -> void:
 	_dash_timer = 0.18
 	_dash_cooldown = 1.25
 	_invuln_timer = maxf(_invuln_timer, 0.24)
-	GameManager.modify_stats(0.0, -1.8)
+	_spend_hunger(1.0)
 	SfxManager.play("dash")
 	if GameManager.world_node != null:
 		GameManager.world_node.spawn_hit_particles(global_position, Color(0.92, 0.95, 1.0, 0.8), 6)
 
 func _handle_movement(delta: float) -> void:
 	var world = GameManager.world_node
+	if _knockback_vel.length_squared() > 4.0:
+		_apply_slide_step(_knockback_vel * delta, world)
+		_knockback_vel = _knockback_vel.move_toward(Vector2.ZERO, 680.0 * delta)
 	if _dash_timer > 0.0:
 		_dash_timer = maxf(0.0, _dash_timer - delta)
 		_sprinting = true
@@ -421,7 +435,7 @@ func _handle_movement(delta: float) -> void:
 		if not _charging_tool:
 			facing = dir.normalized()
 		if sprinting:
-			GameManager.modify_stats(0.0, (-0.16 if world.ranch.ride_id()=="horse" and world.ranch.herd[world.ranch.riding].gear=="shoes" else -0.32) * delta)
+			_spend_hunger((0.09 if world.ranch.ride_id()=="horse" and world.ranch.herd[world.ranch.riding].gear=="shoes" else 0.18) * delta)
 		_apply_slide_step(dir.normalized() * speed * delta, world)
 	else:
 		_sprinting = false
@@ -459,7 +473,7 @@ func _tick_survival(delta: float) -> void:
 	var heat_mult := 1.0
 	if not inside_house and season == "summer" and TimeManager.get_phase() == "day" and not TimeManager.is_raining():
 		if int(eq_totals.get("coolness", 0)) < 20:
-			heat_mult = 1.35
+			heat_mult = 1.20
 			if not _heat_warned:
 				_heat_warned = true
 				EventBus.toast_requested.emit("夏日炎炎！穿戴草帽/亚麻衫、进木屋避暑或吃冰镇夏瓜可消暑。", Color("#ffb74d"))
@@ -468,8 +482,15 @@ func _tick_survival(delta: float) -> void:
 	else:
 		_heat_warned = false
 
-	var drain_rate := (60.0 / TimeManager.DAY_DURATION) * (1.0 - hunger_save) * heat_mult
+	var drain_rate := (36.0 / TimeManager.DAY_DURATION) * (1.0 - hunger_save) * heat_mult
 	GameManager.modify_stats(0.0, -drain_rate * sim_dt)
+
+	if GameManager.hunger <= 25.0:
+		if not _hunger_warned:
+			_hunger_warned = true
+			EventBus.toast_requested.emit("体力/饱食偏低，记得吃点食物补充体力！", Color("#ffcc80"))
+	elif GameManager.hunger >= 35.0:
+		_hunger_warned = false
 
 	if GameManager.hunger <= 0.0:
 		take_damage(2.0 * delta, Vector2.ZERO, true)
@@ -548,6 +569,7 @@ func _tick_survival(delta: float) -> void:
 				_darkness_tick += delta
 				if _darkness_tick >= 2.0:
 					_darkness_tick -= 2.0
+					_dark_strike_flash = 0.65
 					EventBus.floating_text_requested.emit(global_position + Vector2(0, -24), "黑暗侵袭 -5", Color("#ce93d8"))
 					take_damage(5.0, Vector2.ZERO, true)
 		else:
@@ -559,9 +581,9 @@ func _tick_survival(delta: float) -> void:
 		_darkness_tick = 0.0
 		_dark_warned = false
 
-func take_damage(amount: float, knockback: Vector2 = Vector2.ZERO, is_env_damage: bool = false) -> void:
+func take_damage(amount: float, knockback: Vector2 = Vector2.ZERO, is_env_damage: bool = false) -> bool:
 	if not is_env_damage and (_invuln_timer > 0.0 or _shelter_timer > 0.0):
-		return
+		return false
 	var final_dmg := amount
 	if not is_env_damage:
 		var def_val := int(GameManager.get_equip_totals().get("defense", 0))
@@ -573,13 +595,13 @@ func take_damage(amount: float, knockback: Vector2 = Vector2.ZERO, is_env_damage
 		_invuln_timer = 0.8
 		SfxManager.play("hurt")
 		EventBus.floating_text_requested.emit(global_position + Vector2(0, -22), "-%d" % int(round(final_dmg)), Color("#ff5252"))
-		if knockback.length_squared() > 0.1 and GameManager.world_node != null:
-			var target := global_position + knockback * 14.0
-			if GameManager.world_node.is_circle_walkable(target, 8.5):
-				global_position = target
+		if knockback.length_squared() > 0.01:
+			var k_scale := clampf(knockback.length(), 0.5, 1.8)
+			_knockback_vel = knockback.normalized() * (120.0 * k_scale)
 
 	if GameManager.hp <= 0.0:
 		_trigger_respawn()
+	return true
 
 func _trigger_respawn() -> void:
 	if GameManager.world_node!=null and GameManager.world_node.ranch.riding!="":
@@ -591,7 +613,7 @@ func _trigger_respawn() -> void:
 		GameManager.world_node._set_interior_mode(false, false)
 	global_position = GameManager.world_node.safe_standing_position(respawn_position) if GameManager.world_node!=null else respawn_position
 	GameManager.hp = 60.0
-	GameManager.hunger = maxf(GameManager.hunger, 40.0)
+	GameManager.hunger = maxf(GameManager.hunger, 60.0)
 	GameManager.modify_stats(0.0, 0.0)
 
 	_invuln_timer = 10.0
@@ -599,6 +621,7 @@ func _trigger_respawn() -> void:
 	_darkness_timer = 0.0
 	_darkness_tick = 0.0
 	_dark_warned = false
+	_dark_strike_flash = 0.0
 	_cold_timer = 0.0
 	_cold_tick = 0.0
 
@@ -670,6 +693,12 @@ func _perform_primary_action(mpos: Vector2 = get_global_mouse_position()) -> voi
 
 	# Keep cooldowns unchanged. Resolve one strike at the contact frame, using the
 	# original tile and inventory instance rather than the mouse/slot at impact.
+	if GameManager.is_tool_broken(slot):
+		SfxManager.play("error")
+		EventBus.toast_requested.emit("【%s】已破损（0 耐久），请先到【铁砧修补台】修补恢复！" % idef.get("name", item_id), Color("#ef5350"))
+		_holding_primary = false
+		_action_cooldown = 0.25
+		return
 	if tool_type == "fishing_rod":
 		_holding_primary = false
 		var cast_tile: Vector2i = world.world_to_tile(mpos)
@@ -772,7 +801,7 @@ func _update_strike(delta: float) -> void:
 			shoot_dir = facing
 		world.spawn_arrow(global_position + Vector2(0, -12) + shoot_dir * 12.0, shoot_dir, bow_dmg)
 		SfxManager.play("bow_shoot")
-		GameManager.modify_stats(0.0, -float(idef.get("hunger_cost", 1.0)))
+		_spend_hunger(float(idef.get("hunger_cost", 0.6)))
 		GameManager.damage_tool_in_slot(GameManager.selected_slot, 1)
 		return
 
@@ -781,29 +810,29 @@ func _update_strike(delta: float) -> void:
 		SfxManager.play("swing")
 		var dmg := int(round(float(idef.get("combat_damage", 20)) * dmg_mult))
 		if _try_melee_attack(dmg):
-			GameManager.modify_stats(0.0, -float(idef.get("hunger_cost", 1.5)))
+			_spend_hunger(float(idef.get("hunger_cost", 0.9)))
 			GameManager.damage_tool_in_slot(GameManager.selected_slot, 1)
 		return
 
 	if cat == "tool":
-		var hcost := float(idef.get("hunger_cost", 1.5))
+		var hcost := float(idef.get("hunger_cost", 0.9))
 		match tool_type:
 			"axe", "pickaxe":
 				var prop: Dictionary = world.get_prop_at(target_tile.x, target_tile.y)
 				if not prop.is_empty():
 					var t_tier := int(idef.get("tool_tier", 1))
 					if world.hit_prop(target_tile.x, target_tile.y, tool_type, int(idef.get("power", 25)), t_tier):
-						GameManager.modify_stats(0.0, -hcost)
+						_spend_hunger(hcost)
 						GameManager.damage_tool_in_slot(GameManager.selected_slot, 1)
 					else:
 						_holding_primary = false
 					return
 				if _try_melee_attack(int(round(float(idef.get("combat_damage", 10)) * dmg_mult))):
-					GameManager.modify_stats(0.0, -hcost)
+					_spend_hunger(hcost)
 					GameManager.damage_tool_in_slot(GameManager.selected_slot, 1)
 					return
 				if world.dismantle_structure(target_tile.x, target_tile.y):
-					GameManager.modify_stats(0.0, -hcost * 0.5)
+					_spend_hunger(hcost * 0.5)
 					GameManager.damage_tool_in_slot(GameManager.selected_slot, 1)
 					_holding_primary = false
 					return
@@ -812,7 +841,7 @@ func _update_strike(delta: float) -> void:
 				if not acted and tool_type == "hoe":
 					acted = world.till_tile(target_tile.x, target_tile.y)
 				if acted:
-					GameManager.modify_stats(0.0, -hcost)
+					_spend_hunger(hcost)
 					GameManager.damage_tool_in_slot(GameManager.selected_slot, 1)
 				return
 			"watering_can":
@@ -832,7 +861,7 @@ func _update_strike(delta: float) -> void:
 					return
 				if world.water_tile(target_tile.x, target_tile.y):
 					slot["water"] = cur_w - 1
-					GameManager.modify_stats(0.0, -hcost)
+					_spend_hunger(hcost)
 					EventBus.inventory_changed.emit()
 				return
 
@@ -900,6 +929,170 @@ func _find_interactable_structure(target_tile: Vector2i) -> Dictionary:
 					best = info
 	return best
 
+func get_darkness_danger() -> float:
+	if _darkness_timer <= 0.6:
+		return 0.0
+	return clampf((_darkness_timer - 0.6) / 4.4, 0.0, 1.0)
+
+func drop_selected_item(drop_all: bool = false) -> bool:
+	var world = GameManager.world_node
+	if world == null or world.ranch.flying or not fishing.state.is_empty():
+		return false
+	var idx := GameManager.selected_slot
+	var slot = GameManager.get_selected_item()
+	if slot == null:
+		return false
+	var qty := int(slot.get("count", 1)) if drop_all else 1
+	var iid := String(slot["id"])
+	var throw_dir := facing.normalized() if facing.length_squared() > 0.01 else Vector2.DOWN
+	var drop_pos := global_position + throw_dir * 22.0
+	world.spawn_player_dropped_slot(drop_pos, slot, qty, throw_dir)
+	GameManager.consume_slot(idx, qty)
+	SfxManager.play("ui_click")
+	EventBus.floating_text_requested.emit(global_position + Vector2(0, -24), "丢弃 %s ×%d" % [ItemDB.get_item_name(iid), qty], Color("#cfd8dc"))
+	return true
+
+func _consume_food_at_slot(slot_idx: int) -> bool:
+	if slot_idx < 0 or slot_idx >= GameManager.inventory.size():
+		return false
+	var slot = GameManager.inventory[slot_idx]
+	if slot == null:
+		return false
+	var item_id := String(slot["id"])
+	var idef := ItemDB.get_item(item_id)
+	if String(idef.get("category", "")) != "food":
+		return false
+	if GameManager.hunger >= GameManager.max_hunger - 0.5 and float(idef.get("hp", 0)) <= 0.0 and not idef.has("buff"):
+		EventBus.toast_requested.emit("现在已经很饱了。", Color("#fff59d"))
+		return false
+	motion.play("eat", facing, 0.4, item_id)
+	var dh := float(idef.get("hunger", 0))
+	var dhp := float(idef.get("hp", 0))
+	var buff_id := String(idef.get("buff", ""))
+	var buff_dur := float(idef.get("buff_duration", 0.0))
+	GameManager.consume_slot(slot_idx, 1)
+	if item_id == "garlic_roast":
+		GameManager.active_buffs["garlic"] = 150
+	GameManager.modify_stats(dhp, dh)
+	if not buff_id.is_empty():
+		GameManager.apply_food_buff(buff_id, buff_dur)
+	SfxManager.play("eat")
+	var label := "饱食%+d" % int(dh) if dhp <= 0.0 else ("+%d HP  饱食%+d" % [int(dhp), int(dh)])
+	EventBus.floating_text_requested.emit(global_position + Vector2(0, -24), label, Color("#aed581"))
+	return true
+
+func _use_salve_at_slot(slot_idx: int) -> bool:
+	if _salve_cooldown > 0.0:
+		EventBus.toast_requested.emit("药膏冷却中（%.1f秒）" % _salve_cooldown, Color("#ffb74d"))
+		return false
+	if GameManager.hp >= GameManager.max_hp - 0.5:
+		EventBus.toast_requested.emit("当前生命值已满。", Color("#81c784"))
+		return false
+	var slot = GameManager.inventory[slot_idx]
+	if slot == null:
+		return false
+	var idef := ItemDB.get_item(String(slot["id"]))
+	_salve_cooldown = float(idef.get("cooldown", 3.0))
+	var heal := float(idef.get("hp", 35))
+	GameManager.consume_slot(slot_idx, 1)
+	GameManager.modify_stats(heal, 0.0)
+	SfxManager.play("eat")
+	EventBus.floating_text_requested.emit(global_position + Vector2(0, -24), "+%d HP" % int(heal), Color("#69f0ae"))
+	return true
+
+func quick_heal() -> bool:
+	if GameManager.world_node != null and GameManager.world_node.ranch.flying:
+		return false
+	if GameManager.hp >= GameManager.max_hp - 0.5:
+		EventBus.toast_requested.emit("当前生命值已满。", Color("#81c784"))
+		return false
+	var salve_idx := -1
+	var best_food_idx := -1
+	var best_hp := 0.0
+	for i in range(GameManager.inventory.size()):
+		var s = GameManager.inventory[i]
+		if s == null:
+			continue
+		var iid := String(s["id"])
+		if iid == "herb_salve" and salve_idx < 0:
+			salve_idx = i
+		else:
+			var def := ItemDB.get_item(iid)
+			if String(def.get("category", "")) == "food":
+				var hval := float(def.get("hp", 0))
+				if hval > best_hp:
+					best_hp = hval
+					best_food_idx = i
+	if salve_idx >= 0 and _salve_cooldown <= 0.0:
+		return _use_salve_at_slot(salve_idx)
+	if best_food_idx >= 0:
+		return _consume_food_at_slot(best_food_idx)
+	if salve_idx >= 0:
+		return _use_salve_at_slot(salve_idx)
+	EventBus.toast_requested.emit("背包里没有草药回血膏或可回血食物。", Color("#ffb74d"))
+	return false
+
+func quick_eat() -> bool:
+	if GameManager.world_node != null and GameManager.world_node.ranch.flying:
+		return false
+	if GameManager.hunger >= GameManager.max_hunger - 1.0:
+		EventBus.toast_requested.emit("现在已经很饱了。", Color("#fff59d"))
+		return false
+	var deficit := GameManager.max_hunger - GameManager.hunger
+	var best_idx := -1
+	var best_score := -99999.0
+	for i in range(GameManager.inventory.size()):
+		var s = GameManager.inventory[i]
+		if s == null:
+			continue
+		var def := ItemDB.get_item(String(s["id"]))
+		if String(def.get("category", "")) != "food":
+			continue
+		var hval := float(def.get("hunger", 0))
+		if hval <= 0.0:
+			continue
+		var has_buff := not String(def.get("buff", "")).is_empty()
+		var wasted := maxf(0.0, hval - deficit)
+		var score := minf(hval, deficit) - wasted * 0.45
+		if has_buff and deficit < 55.0:
+			score -= 22.0
+		if float(s.get("age", 0.0)) >= 4.0:
+			score += 10.0
+		if score > best_score:
+			best_score = score
+			best_idx = i
+	if best_idx >= 0:
+		return _consume_food_at_slot(best_idx)
+	EventBus.toast_requested.emit("背包里没有可食用的干粮或料理。", Color("#ffb74d"))
+	return false
+
+func _is_held_consumable_or_equip() -> bool:
+	var slot = GameManager.get_selected_item()
+	if slot == null:
+		return false
+	var iid := String(slot["id"])
+	var cat := String(ItemDB.get_item(iid).get("category", ""))
+	return cat in ["food", "equipment"] or iid == "herb_salve"
+
+func _use_held_context_item() -> bool:
+	var slot = GameManager.get_selected_item()
+	if slot == null:
+		return false
+	var item_id := String(slot["id"])
+	var idef := ItemDB.get_item(item_id)
+	var cat := String(idef.get("category", ""))
+	if cat == "equipment":
+		if GameManager.equip_from_inventory(GameManager.selected_slot):
+			EventBus.toast_requested.emit("已穿戴：%s" % idef.get("name", item_id), Color("#81c784"))
+		return true
+	elif cat == "food":
+		_consume_food_at_slot(GameManager.selected_slot)
+		return true
+	elif item_id == "herb_salve":
+		_use_salve_at_slot(GameManager.selected_slot)
+		return true
+	return false
+
 func _perform_context_interact() -> void:
 	if GameManager.world_node!=null and GameManager.world_node.ranch.flying:
 		return
@@ -932,6 +1125,13 @@ func _perform_context_interact() -> void:
 		if _start_hand_gather(target_tile):
 			return
 
+	# 手持食物/药膏/装备时：只要鼠标未直接指向建筑（或指向工作台），优先进食/吃药/穿戴，不再被附近商店或工作台抢占！
+	var direct_sinfo: Dictionary = world.get_structure_info_at(target_tile.x, target_tile.y)
+	var direct_sid := String(direct_sinfo["data"].get("id", "")) if not direct_sinfo.is_empty() else ""
+	if _is_held_consumable_or_equip() and (direct_sinfo.is_empty() or direct_sid == "workbench"):
+		if _use_held_context_item():
+			return
+
 	var sinfo := _find_interactable_structure(target_tile)
 	if not sinfo.is_empty():
 		_interact_with_structure(sinfo["anchor"], sinfo["data"])
@@ -941,47 +1141,7 @@ func _perform_context_interact() -> void:
 		world.exit_farmhouse()
 		return
 
-	var slot = GameManager.get_selected_item()
-	if slot != null:
-		var item_id := String(slot["id"])
-		var idef := ItemDB.get_item(item_id)
-		var cat := String(idef.get("category", ""))
-		if cat == "equipment":
-			if GameManager.equip_from_inventory(GameManager.selected_slot):
-				EventBus.toast_requested.emit("已穿戴：%s" % idef.get("name", item_id), Color("#81c784"))
-			return
-		elif cat == "food":
-			if GameManager.hunger >= GameManager.max_hunger - 0.5 and float(idef.get("hp", 0)) <= 0.0 and not idef.has("buff"):
-				EventBus.toast_requested.emit("现在已经很饱了。", Color("#fff59d"))
-				return
-			motion.play("eat",facing,0.4,item_id)
-			var dh := float(idef.get("hunger", 0))
-			var dhp := float(idef.get("hp", 0))
-			var buff_id := String(idef.get("buff", ""))
-			var buff_dur := float(idef.get("buff_duration", 0.0))
-			GameManager.consume_slot(GameManager.selected_slot, 1)
-			if item_id=="garlic_roast":
-				GameManager.active_buffs["garlic"] = 150
-			GameManager.modify_stats(dhp, dh)
-			if not buff_id.is_empty():
-				GameManager.apply_food_buff(buff_id, buff_dur)
-			SfxManager.play("eat")
-			EventBus.floating_text_requested.emit(global_position + Vector2(0, -24), "饱食%+d" % int(dh), Color("#aed581"))
-			return
-		elif item_id == "herb_salve":
-			if _salve_cooldown > 0.0:
-				EventBus.toast_requested.emit("药膏冷却中（%.1f秒）" % _salve_cooldown, Color("#ffb74d"))
-				return
-			if GameManager.hp >= GameManager.max_hp - 0.5:
-				EventBus.toast_requested.emit("当前生命值已满。", Color("#81c784"))
-				return
-			_salve_cooldown = float(idef.get("cooldown", 3.0))
-			var heal := float(idef.get("hp", 35))
-			GameManager.consume_slot(GameManager.selected_slot, 1)
-			GameManager.modify_stats(heal, 0.0)
-			SfxManager.play("eat")
-			EventBus.floating_text_requested.emit(global_position + Vector2(0, -24), "+%d HP" % int(heal), Color("#69f0ae"))
-			return
+	_use_held_context_item()
 
 func _refresh_structure_view(anchor: Vector2i) -> void:
 	var world = GameManager.world_node
@@ -1032,6 +1192,9 @@ func _interact_with_structure(anchor: Vector2i, sdata: Dictionary) -> void:
 				return
 			SfxManager.play("ui_click")
 			EventBus.open_furnace_requested.emit(sdata)
+		"repair_bench":
+			SfxManager.play("ui_click")
+			EventBus.open_repair_requested.emit()
 		"sprinkler_t1", "sprinkler_t2", "sprinkler_t3":
 			var cnt: int = GameManager.world_node.trigger_sprinkler_at(anchor.x, anchor.y, sid, true)
 			var sz := int(ItemDB.get_item(sid).get("sprinkler_size", 3))
@@ -1190,6 +1353,22 @@ func _update_interaction_hint() -> void:
 		EventBus.interaction_prompt_changed.emit(info + "    [G] 图鉴")
 		return
 
+	var direct_hint_s: Dictionary = world.get_structure_info_at(tt.x, tt.y)
+	var direct_hint_id := String(direct_hint_s["data"].get("id", "")) if not direct_hint_s.is_empty() else ""
+	if _is_held_consumable_or_equip() and (direct_hint_s.is_empty() or direct_hint_id == "workbench"):
+		var hs = GameManager.get_selected_item()
+		var hdef := ItemDB.get_item(String(hs["id"]))
+		var hcat := String(hdef.get("category", ""))
+		if hcat == "equipment":
+			EventBus.interaction_prompt_changed.emit("[右键 / E] 穿戴 %s" % hdef.get("name", ""))
+			return
+		elif hcat == "food":
+			EventBus.interaction_prompt_changed.emit("[右键 / E] 食用 %s   [J]一键干粮  [H]一键回血" % hdef.get("name", ""))
+			return
+		elif String(hs["id"]) == "herb_salve":
+			EventBus.interaction_prompt_changed.emit("[右键 / E] 使用草药回血膏 (+35 HP)   [H]一键回血")
+			return
+
 	var sinfo := _find_interactable_structure(tt)
 	if not sinfo.is_empty():
 		var sid := String(sinfo["data"].get("id", ""))
@@ -1218,6 +1397,9 @@ func _update_interaction_hint() -> void:
 					EventBus.interaction_prompt_changed.emit("[右键 / E] 石制熔炉 · %s" % KitchenRules.status(fd))
 				else:
 					EventBus.interaction_prompt_changed.emit("[右键 / E] 打开石制熔炉（冶炼铜/铁/金锭、木炭与精钻）")
+				return
+			"repair_bench":
+				EventBus.interaction_prompt_changed.emit("[右键 / E] 打开铁砧修补台（用少量材料修补残血/破损工具）")
 				return
 			"sprinkler_t1", "sprinkler_t2", "sprinkler_t3":
 				EventBus.interaction_prompt_changed.emit("[右键 / E] 手动触发洒水器喷淋")

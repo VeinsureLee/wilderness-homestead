@@ -91,7 +91,7 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 func _can_fetch_drop(drop: Node2D, owl: bool) -> bool:
-	if not is_instance_valid(drop) or drop.is_queued_for_deletion() or drop._age<0.35:
+	if not is_instance_valid(drop) or drop.is_queued_for_deletion() or drop._age<0.35 or drop._must_leave_first or drop._age<drop.pickup_delay:
 		return false
 	if not owl and not (drop.item_id.ends_with("hide") or drop.item_id.ends_with("meat") or drop.item_id in ["pork","beef","venison","mutton","poultry","fur"]):
 		return false

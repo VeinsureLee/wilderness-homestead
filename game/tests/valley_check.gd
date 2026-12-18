@@ -92,7 +92,55 @@ func run() -> void:
 	world._set_interior_mode(false,true)
 	check(world.atmosphere.visible, "outdoor weather")
 	world.start_world(12345,{"world":{},"player":{}})
+	p = world.player
 	check(world.get_tile_type(88,94)=="grass" and world.serialize_world_deltas().landscape_version==1,"legacy terrain")
+	# Check knockback is safely bounded (even if passed a large vector) and hunger cap is 150
+	gm.reset_player_state()
+	check(gm.max_hunger==150.0 and gm.hunger==150.0 and gm.inventory.size()==32,"raised hunger cap and 32-slot base bag")
+	var before_kb: Vector2 = p.global_position
+	p.take_damage(5.0, Vector2(245.0, 0.0))
+	check(p.global_position.distance_to(before_kb)==0.0,"no instant knockback teleport")
+	for _k in 20:
+		p._handle_movement(0.05)
+	check(p.global_position.distance_to(before_kb)<=64.0,"smooth bounded knockback")
+	# Check broken tool retention + repair bench repair + trash destroy
+	gm.inventory[0] = gm.make_item_instance("iron_pickaxe", 1)
+	gm.inventory[0]["durability"] = 1
+	gm.damage_tool_in_slot(0, 1)
+	check(gm.inventory[0] != null and gm.is_tool_broken(gm.inventory[0]), "broken tool stays at 0 durability")
+	gm.add_item("iron_ingot", 2)
+	gm.add_item("wood", 2)
+	check(gm.repair_inventory_slot(0) and not gm.is_tool_broken(gm.inventory[0]) and int(gm.inventory[0]["durability"]) == int(root.get_node("ItemDB").get_item("iron_pickaxe").get("durability", 0)), "repair restores tool to full durability")
+	gm.inventory[5] = gm.make_item_instance("fiber", 4)
+	check(gm.destroy_inventory_slot(5) and gm.inventory[5] == null, "trash destroys slot")
+	# Check Q drop does not immediately re-pickup at player feet
+	gm.inventory[0] = gm.make_item_instance("stone", 3)
+	gm.set_selected_slot(0)
+	var before_drops: int = get_nodes_in_group("pasture_pickups").size()
+	p.drop_selected_item(false)
+	var after_nodes: Array = get_nodes_in_group("pasture_pickups")
+	check(gm.count_item("stone") == 2 and after_nodes.size() == before_drops + 1, "drop_selected_item spawns dropped item")
+	var dropped = after_nodes[after_nodes.size() - 1]
+	dropped.global_position = p.global_position
+	dropped._process(0.5)
+	check(dropped._must_leave_first and gm.count_item("stone") == 2, "dropped item does not immediately vacuum back")
+	# Check quick heal (H) and quick eat (J) from non-selected slots
+	gm.inventory[10] = gm.make_item_instance("herb_salve", 1)
+	gm.inventory[11] = gm.make_item_instance("cooked_meat", 1)
+	gm.hp = 50.0
+	gm.hunger = 60.0
+	p.quick_heal()
+	check(gm.hp > 50.0 and gm.inventory[10] == null, "quick_heal consumes salve from backpack")
+	p.quick_eat()
+	check(gm.hunger > 60.0 and gm.inventory[11] == null, "quick_eat consumes food from backpack")
+	# Check eating food while standing next to workbench is not hijacked
+	var wb_tile: Vector2i = world.world_to_tile(p.global_position) + Vector2i(1, 0)
+	world.place_structure(wb_tile.x, wb_tile.y, "workbench")
+	gm.inventory[0] = gm.make_item_instance("berry", 2)
+	gm.set_selected_slot(0)
+	gm.hunger = 80.0
+	p._perform_context_interact()
+	check(gm.count_item("berry") == 1 and gm.hunger > 80.0, "holding food near workbench eats instead of being blocked")
 	game.queue_free()
 	await process_frame
 	print("Valley checks finished. Failures: ",errors)

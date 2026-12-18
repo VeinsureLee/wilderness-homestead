@@ -1005,7 +1005,7 @@
    "sell_price": 0,
    "combat_damage": 35,
    "durability": 55,
-   "hunger_cost": 1.5,
+   "hunger_cost": 0.9,
    "desc": "武器（长矛）：攻击 35，耐久 55，锋利狼牙打造的高伤近战长矛。",
    "visual_base": "wood_spear"
   },
@@ -1033,7 +1033,7 @@
    "sell_price": 0,
    "combat_damage": 29,
    "durability": 55,
-   "hunger_cost": 1.5,
+   "hunger_cost": 0.9,
    "desc": "武器（长矛）：攻击 29，耐久 55，命中目标附加 3 秒减速效果。",
    "visual_base": "wood_spear"
   },

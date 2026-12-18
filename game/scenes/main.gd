@@ -70,6 +70,10 @@ func _ready() -> void:
 		_close_all_modals()
 		container_shop_modal.open_furnace(fdata)
 	)
+	EventBus.open_repair_requested.connect(func():
+		_close_all_modals()
+		container_shop_modal.open_repair()
+	)
 	EventBus.open_shipping_bin_requested.connect(func():
 		_close_all_modals()
 		container_shop_modal.open_shipping_bin()
@@ -112,6 +116,18 @@ func _unhandled_input(event: InputEvent) -> void:
 			if event.keycode==KEY_R:
 				if world.player._pending.is_empty() and not world.player._charging_tool and world.player.fishing.state.is_empty():
 					world.ranch.mount(world.ranch.bound)
+				return
+			if event.keycode==KEY_Q:
+				world.player.drop_selected_item(Input.is_key_pressed(KEY_SHIFT))
+				get_viewport().set_input_as_handled()
+				return
+			if event.keycode==KEY_H:
+				world.player.quick_heal()
+				get_viewport().set_input_as_handled()
+				return
+			if event.keycode==KEY_J:
+				world.player.quick_eat()
+				get_viewport().set_input_as_handled()
 				return
 	if event.is_action_pressed("toggle_cookbook"):
 		SfxManager.play("ui_click")

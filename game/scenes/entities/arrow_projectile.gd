@@ -21,9 +21,9 @@ func _physics_process(delta: float) -> void:
 	global_position += step
 	_traveled += step.length()
 
-	# 检测命中怪物/野兔
+	# 检测命中怪物/野兔（忽略白天隐身未激活的夜间生物）
 	for mob in get_tree().get_nodes_in_group("creatures"):
-		if not is_instance_valid(mob):
+		if not is_instance_valid(mob) or not mob.visible:
 			continue
 		if global_position.distance_to(mob.global_position + Vector2(0, -10)) <= 17.0:
 			mob.take_damage(damage, direction)

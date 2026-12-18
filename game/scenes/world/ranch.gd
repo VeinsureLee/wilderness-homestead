@@ -773,7 +773,7 @@ func _process(delta: float) -> void:
 						if w.till_tile(t.x,t.y,true):
 							tilled += 1
 				if tilled>0:
-					GameManager.modify_stats(0.0, -0.4 * float(tilled))
+					GameManager.modify_stats(0.0, -0.25 * float(tilled))
 					plow_delay = 0.45
 	scan -= 0.25
 	if scan<=0:

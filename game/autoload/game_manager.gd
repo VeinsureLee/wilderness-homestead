@@ -2,7 +2,7 @@ extends Node
 ## 全局游戏状态、输入映射、背包整理/拖拽、6部位穿戴防具饰品、料理 Buff、经济与地图标点管理器
 
 const HOTBAR_SLOTS := 8
-const BASE_INVENTORY_SLOTS := 24
+const BASE_INVENTORY_SLOTS := 32
 const SHIPPING_SLOTS := 16
 const EQUIP_SLOTS := ["hat", "shirt", "pants", "boots", "cloak", "ring"]
 
@@ -15,8 +15,8 @@ var in_game: bool = false
 # 玩家核心数值
 var max_hp: float = 100.0
 var hp: float = 100.0
-var max_hunger: float = 100.0
-var hunger: float = 100.0
+var max_hunger: float = 150.0
+var hunger: float = 150.0
 var gold: int = 50
 var selected_slot: int = 0
 
@@ -93,8 +93,8 @@ func reset_player_state() -> void:
 	_load_appearance({})
 	max_hp = 100.0
 	hp = 100.0
-	max_hunger = 100.0
-	hunger = 100.0
+	max_hunger = 150.0
+	hunger = 150.0
 	gold = 50
 	selected_slot = 0
 	purchased_upgrades.clear()
@@ -384,13 +384,83 @@ func damage_tool_in_slot(slot_idx: int, amount: int = 1) -> void:
 	var slot = inventory[slot_idx]
 	if slot == null or not slot.has("durability"):
 		return
-	slot["durability"] = int(slot["durability"]) - amount
+	var cur := int(slot["durability"])
+	if cur <= 0:
+		return
+	slot["durability"] = maxi(0, cur - amount)
 	if int(slot["durability"]) <= 0:
 		var broken_name := ItemDB.get_item_name(String(slot["id"]))
-		inventory[slot_idx] = null
 		SfxManager.play("error")
-		EventBus.toast_requested.emit("%s 损坏了！" % broken_name, Color("#ef5350"))
+		EventBus.toast_requested.emit("【%s】耐久耗尽已破损！可带到【铁砧修补台】修补恢复。" % broken_name, Color("#ef5350"))
+	elif int(slot["durability"]) == 5:
+		EventBus.toast_requested.emit("提示：【%s】耐久度仅剩 5 点，快要破损了！" % ItemDB.get_item_name(String(slot["id"])), Color("#ffcc80"))
 	EventBus.inventory_changed.emit()
+
+func is_tool_broken(slot: Variant) -> bool:
+	return slot != null and typeof(slot) == TYPE_DICTIONARY and slot.has("durability") and int(slot["durability"]) <= 0
+
+func get_repair_cost(slot: Dictionary) -> Dictionary:
+	if slot.is_empty() or not slot.has("durability"):
+		return {}
+	var item_id := String(slot["id"])
+	var def := ItemDB.get_item(item_id)
+	var max_d := int(def.get("durability", 0))
+	var cur_d := int(slot["durability"])
+	if max_d <= 0 or cur_d >= max_d:
+		return {}
+	var cost := {}
+	if item_id.begins_with("diamond_"):
+		cost = {"gold_ingot": 1, "iron_ingot": 1}
+	elif item_id.begins_with("gold_"):
+		cost = {"gold_ingot": 1}
+	elif item_id.begins_with("iron_"):
+		cost = {"iron_ingot": 1}
+	elif item_id.begins_with("copper_"):
+		cost = {"copper_ingot": 1}
+	elif item_id in ["fang_spear", "venom_spear"]:
+		cost = {"iron_ingot": 1, "wood": 2}
+	elif item_id.begins_with("stone_") or item_id == "sickle":
+		cost = {"stone": 2}
+	else:
+		cost = {"wood": 2, "rope": 1}
+	var damaged_ratio := float(max_d - cur_d) / float(max_d)
+	if damaged_ratio < 0.5:
+		for k in cost.keys():
+			cost[k] = maxi(1, int(cost[k]) / 2)
+	return cost
+
+func repair_inventory_slot(slot_idx: int) -> bool:
+	if slot_idx < 0 or slot_idx >= inventory.size():
+		return false
+	var slot = inventory[slot_idx]
+	if slot == null or not slot.has("durability"):
+		return false
+	var def := ItemDB.get_item(String(slot["id"]))
+	var max_d := int(def.get("durability", 0))
+	if max_d <= 0 or int(slot["durability"]) >= max_d:
+		return false
+	var cost := get_repair_cost(slot)
+	if not has_ingredients(cost):
+		SfxManager.play("error")
+		return false
+	for k in cost.keys():
+		remove_item(String(k), int(cost[k]))
+	slot["durability"] = max_d
+	SfxManager.play("craft")
+	EventBus.inventory_changed.emit()
+	EventBus.toast_requested.emit("已修补【%s】，耐久已恢复至 %d/%d！" % [def.get("name", slot["id"]), max_d, max_d], Color("#81c784"))
+	return true
+
+func destroy_inventory_slot(slot_idx: int) -> bool:
+	if slot_idx < 0 or slot_idx >= inventory.size() or inventory[slot_idx] == null:
+		return false
+	var item_name := ItemDB.get_item_name(String(inventory[slot_idx]["id"]))
+	var qty := int(inventory[slot_idx].get("count", 1))
+	inventory[slot_idx] = null
+	SfxManager.play("ui_click")
+	EventBus.inventory_changed.emit()
+	EventBus.toast_requested.emit("已销毁 %s ×%d" % [item_name, qty], Color("#ef9a9a"))
+	return true
 
 func sort_and_merge_inventory() -> void:
 	ensure_inventory_size()
@@ -684,6 +754,8 @@ func settle_new_day(slept_in_tent: bool, season_switched: bool = false) -> void:
 		SfxManager.play("coin")
 
 	if slept_in_tent:
+		if hunger < 70.0:
+			hunger = 70.0
 		modify_stats(50.0, 0.0)
 
 	if world_node != null:
@@ -737,8 +809,9 @@ func load_player_dict(d: Dictionary) -> void:
 		equipment[s] = loaded_eq.get(s, null)
 
 	ensure_inventory_size()
-	hp = float(d.get("hp", 100.0))
-	hunger = float(d.get("hunger", 100.0))
+	max_hunger = 150.0
+	hp = clampf(float(d.get("hp", 100.0)), 0.0, max_hp)
+	hunger = clampf(float(d.get("hunger", 150.0)), 0.0, max_hunger)
 	gold = int(d.get("gold", 50))
 	selected_slot = int(d.get("selected_slot", 0))
 

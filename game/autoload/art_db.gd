@@ -311,6 +311,19 @@ func _generate_props() -> void:
 	_fill_rect(wb, 38, 13, 10, 7, Color("#6d4c41"))
 	_prop_textures["workbench"] = ImageTexture.create_from_image(wb)
 
+	# 铁砧修补台 (32x34)
+	var rb := Image.create(32, 34, false, Image.FORMAT_RGBA8)
+	_fill_rect(rb, 6, 20, 20, 12, Color("#6d421d"))
+	_fill_rect(rb, 8, 22, 16, 8, Color("#8d5a2b"))
+	_fill_rect(rb, 10, 15, 12, 7, Color("#37474f"))
+	_fill_rect(rb, 4, 9, 24, 7, Color("#546e7a"))
+	_fill_rect(rb, 6, 10, 20, 3, Color("#90a4ae"))
+	_fill_rect(rb, 2, 11, 5, 3, Color("#78909c"))
+	_fill_rect(rb, 25, 11, 4, 3, Color("#455a64"))
+	_fill_rect(rb, 19, 6, 6, 3, Color("#cfd8dc"))
+	_fill_rect(rb, 21, 9, 2, 4, Color("#a17954"))
+	_prop_textures["repair_bench"] = ImageTexture.create_from_image(rb)
+
 	var chest := Image.create(32, 32, false, Image.FORMAT_RGBA8)
 	_fill_rect(chest, 4, 8, 24, 19, Color("#6d421d"))
 	_fill_rect(chest, 6, 10, 20, 15, Color("#9c6230"))
@@ -604,6 +617,11 @@ func _build_item_icon(id: String) -> Texture2D:
 			_fill_rect(img, 3, 8, 18, 9, Color("#a9713b"))
 			_fill_rect(img, 5, 17, 3, 5, Color("#5d3a1a"))
 			_fill_rect(img, 16, 17, 3, 5, Color("#5d3a1a"))
+		"repair_bench":
+			_fill_rect(img, 5, 15, 14, 6, Color("#7b4f25"))
+			_fill_rect(img, 7, 11, 10, 5, Color("#455a64"))
+			_fill_rect(img, 3, 7, 18, 5, Color("#78909c"))
+			_fill_rect(img, 5, 8, 14, 2, Color("#b0bec5"))
 		"chest", "shipping_bin":
 			_fill_rect(img, 4, 6, 16, 13, Color("#9c6230"))
 			if id == "shipping_bin":

@@ -134,7 +134,7 @@ func run() -> void:
 	var bin := {"id":"compost_bin"}
 	world.player._interact_with_structure(Vector2i(97,96),bin)
 	await settle()
-	check(gm.inventory.size()==40 and shop._frame.size.y<=720 and shop._frame.size.x<=1280,"expanded bag fits screen")
+	check(gm.inventory.size()==48 and shop._frame.size.y<=720 and shop._frame.size.x<=1280,"expanded bag fits screen")
 	await press("补齐")
 	check(bin.slots.count(null)==1 and gm.count_item("fiber")==0,"fill three units from stack")
 	check(shop._frame.size.y<=720,"expanded bag and feedback fit screen")

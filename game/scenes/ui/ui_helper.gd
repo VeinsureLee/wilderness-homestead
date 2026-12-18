@@ -60,7 +60,12 @@ static func format_item_tooltip(slot_data: Variant) -> String:
 		var tier: String = ["新鲜", "尚可", "临期"][GameManager.fresh_band(age_v)]
 		lines.append("保鲜状态：%s · 约剩 %.1f 天（同档自动合并堆叠）" % [tier, maxf(0.0, 12.0 - age_v)])
 	if slot_data.has("durability"):
-		lines.append("耐久度：%d / %d" % [int(slot_data["durability"]), int(def.get("durability", 45))])
+		var cur_d := int(slot_data["durability"])
+		var max_d := int(def.get("durability", 45))
+		if cur_d <= 0:
+			lines.append("耐久度：0 / %d（已破损！可在【铁砧修补台】修补恢复）" % max_d)
+		else:
+			lines.append("耐久度：%d / %d" % [cur_d, max_d])
 	if slot_data.has("water"):
 		lines.append("剩余水量：%d / %d" % [int(slot_data["water"]), int(def.get("max_water", 12))])
 	if slot_data.has("burn_left"):
@@ -100,16 +105,32 @@ static func populate_slot_visual(container: PanelContainer, slot_data: Variant, 
 
 	var item_id := String(slot_data["id"])
 	var def := ItemDB.get_item(item_id)
+	var broken: bool = slot_data.has("durability") and int(slot_data["durability"]) <= 0
+	var box_w := maxf(40.0, container.custom_minimum_size.x)
+	var box_h := maxf(40.0, container.custom_minimum_size.y)
+	var icon_sz := clampf(box_w - 16.0, 24.0, 32.0)
 	var icon := TextureRect.new()
 	icon.texture = ArtDB.get_item_icon(item_id)
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	icon.position = Vector2(10, 8)
-	icon.size = Vector2(32, 32)
+	icon.position = Vector2((box_w - icon_sz) * 0.5, (box_h - icon_sz) * 0.5 - 2.0)
+	icon.size = Vector2(icon_sz, icon_sz)
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	if unsellable:
+	if broken:
+		icon.modulate = Color(0.95, 0.38, 0.38, 0.72)
+	elif unsellable:
 		icon.modulate = Color(0.55, 0.55, 0.55, 0.75)
 	root.add_child(icon)
+	if broken:
+		var bl := Label.new()
+		bl.text = "损"
+		bl.position = Vector2(box_w - 17.0, 1.0)
+		bl.add_theme_font_size_override("font_size", 11)
+		bl.add_theme_color_override("font_color", Color("#ff5252"))
+		bl.add_theme_color_override("font_outline_color", Color.BLACK)
+		bl.add_theme_constant_override("outline_size", 3)
+		bl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		root.add_child(bl)
 
 	var quality := int(slot_data.get("quality", 0))
 	if quality > 0:
@@ -127,9 +148,9 @@ static func populate_slot_visual(container: PanelContainer, slot_data: Variant, 
 		var cl := Label.new()
 		cl.text = str(cnt)
 		cl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		cl.position = Vector2(4, 32)
-		cl.size = Vector2(44, 16)
-		cl.add_theme_font_size_override("font_size", 12)
+		cl.position = Vector2(2, box_h - 19.0)
+		cl.size = Vector2(box_w - 6.0, 16)
+		cl.add_theme_font_size_override("font_size", 11 if box_w < 46.0 else 12)
 		cl.add_theme_color_override("font_color", Color.WHITE)
 		cl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		root.add_child(cl)
@@ -152,16 +173,17 @@ static func populate_slot_visual(container: PanelContainer, slot_data: Variant, 
 		bar_col = [Color("#66bb6a"), Color("#ffd54f"), Color("#ef5350")][GameManager.fresh_band(age_v)]
 
 	if ratio >= 0.0:
+		var bar_w := box_w - 10.0
 		var bg_bar := ColorRect.new()
 		bg_bar.color = Color(0, 0, 0, 0.65)
-		bg_bar.position = Vector2(5, 44)
-		bg_bar.size = Vector2(42, 4)
+		bg_bar.position = Vector2(5, box_h - 7.0)
+		bg_bar.size = Vector2(bar_w, 4)
 		bg_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		root.add_child(bg_bar)
 
 		var fg_bar := ColorRect.new()
 		fg_bar.color = bar_col
-		fg_bar.position = Vector2(5, 44)
-		fg_bar.size = Vector2(42.0 * clampf(ratio, 0.0, 1.0), 4)
+		fg_bar.position = Vector2(5, box_h - 7.0)
+		fg_bar.size = Vector2(bar_w * clampf(ratio, 0.0, 1.0), 4)
 		fg_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		root.add_child(fg_bar)

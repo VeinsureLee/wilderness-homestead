@@ -1,19 +1,41 @@
 {
   "items": [
     {
-      "id": "fishing_rod", "name": "木鱼竿", "category": "tool", "tool_type": "fishing_rod",
-      "max_stack": 1, "durability": 45, "sellable": false,
+      "id": "fishing_rod",
+      "name": "木鱼竿",
+      "category": "tool",
+      "tool_type": "fishing_rod",
+      "max_stack": 1,
+      "durability": 45,
+      "sellable": false,
       "desc": "左键向 5 格内的水面抛竿。鱼漂下沉、出现叹号时再次左键收线，移动可取消。"
     },
     {
-      "id": "stream_fish", "name": "溪鱼", "category": "material", "max_stack": 30,
-      "sellable": true, "sell_price": 9, "can_cookpot": true, "cook_tags": { "meat": 1.0 },
+      "id": "stream_fish",
+      "name": "溪鱼",
+      "category": "material",
+      "max_stack": 30,
+      "sellable": true,
+      "sell_price": 9,
+      "can_cookpot": true,
+      "cook_tags": {
+        "meat": 1.0
+      },
       "desc": "从水中钓到的小鱼，可放入烹饪锅或出售。"
     },
     {
-      "id": "apple", "name": "山苹果", "category": "food",
-      "max_stack": 50, "sellable": true, "sell_price": 6,
-      "hunger": 10, "hp": 2, "can_cookpot": true, "cook_tags": { "fruit": 1 },
+      "id": "apple",
+      "name": "山苹果",
+      "category": "food",
+      "max_stack": 50,
+      "sellable": true,
+      "sell_price": 6,
+      "hunger": 10,
+      "hp": 2,
+      "can_cookpot": true,
+      "cook_tags": {
+        "fruit": 1
+      },
       "desc": "夏秋两季从苹果树上摘下的脆苹果。可以吃，也可以入锅。"
     },
     {
@@ -25,7 +47,9 @@
       "sell_price": 2,
       "fuel_value": 45.0,
       "can_cookpot": true,
-      "cook_tags": { "inedible": 1.0 },
+      "cook_tags": {
+        "inedible": 1.0
+      },
       "desc": "基础木材，可用于建造、添柴或在石制熔炉闷烧成木炭。"
     },
     {
@@ -128,7 +152,9 @@
       "sell_price": 1,
       "fuel_value": 18.0,
       "can_cookpot": true,
-      "cook_tags": { "inedible": 1.0 },
+      "cook_tags": {
+        "inedible": 1.0
+      },
       "desc": "割野草所得，用于编绳、搭架、引火，也能当作有机料投入堆肥箱。"
     },
     {
@@ -139,7 +165,9 @@
       "sellable": true,
       "sell_price": 4,
       "can_cookpot": true,
-      "cook_tags": { "inedible": 1.0 },
+      "cook_tags": {
+        "inedible": 1.0
+      },
       "desc": "草原芳香野花，可做草药膏、服饰或投入堆肥箱。"
     },
     {
@@ -160,7 +188,9 @@
       "sell_price": 6,
       "fuel_value": 60.0,
       "can_cookpot": true,
-      "cook_tags": { "inedible": 1.0 },
+      "cook_tags": {
+        "inedible": 1.0
+      },
       "desc": "易燃发光的半透明凝胶，可作燃料或打造发光装备。"
     },
     {
@@ -182,97 +212,1095 @@
       "plant_tree": true,
       "desc": "左键种在草地或林地上，经过 4 天长成大树。"
     },
-    {"id": "trellis", "name": "藤架", "category": "material", "max_stack": 99, "sellable": true, "sell_price": 6, "desc": "攀藤作物播种时自动搭设，挡住一格。预留采收通道，清株后可收回。"},
-    {"id": "radish_seed", "name": "萝卜种子", "category": "seed", "max_stack": 99, "sellable": true, "sell_price": 5, "crop_id": "radish", "desc": "红皮露出土面时，连叶拔起就能收获。"},
-    {"id": "potato_seed", "name": "土豆种子", "category": "seed", "max_stack": 99, "sellable": true, "sell_price": 12, "crop_id": "potato", "desc": "花落后叶尖泛黄，挖起整株可得一窝土豆。"},
-    {"id": "potato", "name": "土豆", "category": "food", "max_stack": 30, "sellable": true, "sell_price": 21, "hunger": 12, "hp": 0, "can_cookpot": true, "cook_tags": {"veggie": 1.0}, "desc": "可食用，恢复 12 点饱食。可作蔬菜入锅。"},
-    {"id": "carrot_seed", "name": "胡萝卜种子", "category": "seed", "max_stack": 99, "sellable": true, "sell_price": 8, "crop_id": "carrot", "desc": "羽毛状叶丛下露出一圈橙色，就是拔根的时候。"},
-    {"id": "carrot", "name": "胡萝卜", "category": "food", "max_stack": 30, "sellable": true, "sell_price": 39, "hunger": 15, "hp": 1, "can_cookpot": true, "cook_tags": {"veggie": 1.0}, "desc": "可食用，恢复 15 点饱食和 1 点生命。可作蔬菜入锅。"},
-    {"id": "beet_seed", "name": "甜菜种子", "category": "seed", "max_stack": 99, "sellable": true, "sell_price": 11, "crop_id": "beet", "desc": "紫红叶柄抱紧根肩，土里的甜菜已经长圆。"},
-    {"id": "beet", "name": "甜菜", "category": "food", "max_stack": 30, "sellable": true, "sell_price": 46, "hunger": 14, "hp": 3, "can_cookpot": true, "cook_tags": {"veggie": 1.0}, "desc": "可食用，恢复 14 点饱食和 3 点生命。可作蔬菜入锅。"},
-    {"id": "sweet_potato_seed", "name": "红薯种子", "category": "seed", "max_stack": 99, "sellable": true, "sell_price": 19, "crop_id": "sweet_potato", "desc": "心形叶沿地面铺开，叶色转黄后挖出整窝红薯。"},
-    {"id": "sweet_potato", "name": "红薯", "category": "food", "max_stack": 30, "sellable": true, "sell_price": 38, "hunger": 21, "hp": 3, "can_cookpot": true, "cook_tags": {"veggie": 1.0}, "desc": "可食用，恢复 21 点饱食和 3 点生命。可作蔬菜入锅。"},
-    {"id": "daikon_seed", "name": "白萝卜种子", "category": "seed", "max_stack": 99, "sellable": true, "sell_price": 8, "crop_id": "daikon", "desc": "白色根肩长出地面，握住叶柄向上拔。"},
-    {"id": "daikon", "name": "白萝卜", "category": "food", "max_stack": 30, "sellable": true, "sell_price": 35, "hunger": 14, "hp": 2, "can_cookpot": true, "cook_tags": {"veggie": 1.0}, "desc": "可食用，恢复 14 点饱食和 2 点生命。可作蔬菜入锅。"},
-    {"id": "garlic_seed", "name": "大蒜种子", "category": "seed", "max_stack": 99, "sellable": true, "sell_price": 12, "crop_id": "garlic", "desc": "蒜薹弯起，叶尖枯黄后可挖出分瓣的蒜头。"},
-    {"id": "garlic", "name": "大蒜", "category": "food", "max_stack": 30, "sellable": true, "sell_price": 32, "hunger": 8, "hp": 4, "can_cookpot": true, "cook_tags": {"veggie": 1.0}, "desc": "可食用，恢复 8 点饱食和 4 点生命。可作蔬菜入锅。"},
-    {"id": "onion_seed", "name": "洋葱种子", "category": "seed", "max_stack": 99, "sellable": true, "sell_price": 9, "crop_id": "onion", "desc": "葱管自然垂下时，土里的鳞茎已经饱满。"},
-    {"id": "onion", "name": "洋葱", "category": "food", "max_stack": 30, "sellable": true, "sell_price": 43, "hunger": 11, "hp": 1, "can_cookpot": true, "cook_tags": {"veggie": 1.0}, "desc": "可食用，恢复 11 点饱食和 1 点生命。可作蔬菜入锅。"},
-    {"id": "peanut_seed", "name": "花生种子", "category": "seed", "max_stack": 99, "sellable": true, "sell_price": 15, "crop_id": "peanut", "desc": "黄色小花谢后果针扎入泥土，挖出一串带壳花生。"},
-    {"id": "peanut", "name": "花生", "category": "food", "max_stack": 30, "sellable": true, "sell_price": 21, "hunger": 11, "hp": 1, "can_cookpot": true, "cook_tags": {"grain": 1.0}, "desc": "可食用，恢复 11 点饱食和 1 点生命。可作谷物入锅。"},
-    {"id": "taro_seed", "name": "芋头种子", "category": "seed", "max_stack": 99, "sellable": true, "sell_price": 17, "crop_id": "taro", "desc": "宽大的盾形叶下藏着子芋，靠水种植能省去浇水。"},
-    {"id": "taro", "name": "芋头", "category": "food", "max_stack": 30, "sellable": true, "sell_price": 40, "hunger": 17, "hp": 1, "can_cookpot": true, "cook_tags": {"veggie": 1.0}, "desc": "可食用，恢复 17 点饱食和 1 点生命。可作蔬菜入锅。"},
-    {"id": "ginger_seed", "name": "生姜种子", "category": "seed", "max_stack": 99, "sellable": true, "sell_price": 16, "crop_id": "ginger", "desc": "茎秆成簇抽高，叶缘转金后挖取横生的姜块。"},
-    {"id": "ginger", "name": "生姜", "category": "food", "max_stack": 30, "sellable": true, "sell_price": 38, "hunger": 7, "hp": 6, "can_cookpot": true, "cook_tags": {"veggie": 1.0}, "desc": "可食用，恢复 7 点饱食和 6 点生命。可作蔬菜入锅。"},
-    {"id": "turnip_seed", "name": "紫顶芜菁种子", "category": "seed", "max_stack": 99, "sellable": true, "sell_price": 7, "crop_id": "turnip", "desc": "霜白的根顶浮出一抹紫色，赶在早春就能收获。"},
-    {"id": "turnip", "name": "紫顶芜菁", "category": "food", "max_stack": 30, "sellable": true, "sell_price": 29, "hunger": 13, "hp": 2, "can_cookpot": true, "cook_tags": {"veggie": 1.0}, "desc": "可食用，恢复 13 点饱食和 2 点生命。可作蔬菜入锅。"},
-    {"id": "lettuce_seed", "name": "生菜种子", "category": "seed", "max_stack": 99, "sellable": true, "sell_price": 6, "crop_id": "lettuce", "desc": "浅绿叶片由外向内卷，中心变得紧实时采下整棵。"},
-    {"id": "lettuce", "name": "生菜", "category": "food", "max_stack": 30, "sellable": true, "sell_price": 44, "hunger": 12, "hp": 0, "can_cookpot": true, "cook_tags": {"veggie": 1.0}, "desc": "可食用，恢复 12 点饱食。可作蔬菜入锅。"},
-    {"id": "cauliflower_seed", "name": "花椰菜种子", "category": "seed", "max_stack": 99, "sellable": true, "sell_price": 16, "crop_id": "cauliflower", "desc": "护叶中间的白色花球长满，适合整棵采收。"},
-    {"id": "cauliflower", "name": "花椰菜", "category": "food", "max_stack": 30, "sellable": true, "sell_price": 113, "hunger": 22, "hp": 4, "can_cookpot": true, "cook_tags": {"veggie": 1.0}, "desc": "可食用，恢复 22 点饱食和 4 点生命。可作蔬菜入锅。"},
-    {"id": "cabbage_seed", "name": "霜白菜种子", "category": "seed", "max_stack": 99, "sellable": true, "sell_price": 14, "crop_id": "winter_cabbage", "desc": "雪青色外叶包住浅色菜心，冬季也能长成。"},
-    {"id": "broccoli_seed", "name": "西兰花种子", "category": "seed", "max_stack": 99, "sellable": true, "sell_price": 21, "crop_id": "broccoli", "desc": "主花球采下后，保留植株还能从两侧长出新花球。"},
-    {"id": "broccoli", "name": "西兰花", "category": "food", "max_stack": 30, "sellable": true, "sell_price": 29, "hunger": 16, "hp": 3, "can_cookpot": true, "cook_tags": {"veggie": 1.0}, "desc": "可食用，恢复 16 点饱食和 3 点生命。可作蔬菜入锅。"},
-    {"id": "spinach_seed", "name": "菠菜种子", "category": "seed", "max_stack": 99, "sellable": true, "sell_price": 11, "crop_id": "spinach", "desc": "圆叶展开时割下嫩叶，留下根部就能再长。"},
-    {"id": "spinach", "name": "菠菜", "category": "food", "max_stack": 30, "sellable": true, "sell_price": 14, "hunger": 9, "hp": 2, "can_cookpot": true, "cook_tags": {"veggie": 1.0}, "desc": "可食用，恢复 9 点饱食和 2 点生命。可作蔬菜入锅。"},
-    {"id": "chives_seed", "name": "韭菜种子", "category": "seed", "max_stack": 99, "sellable": true, "sell_price": 12, "crop_id": "chives", "desc": "齐根上方割下细长叶片，保留短茬再浇水。"},
-    {"id": "chives", "name": "韭菜", "category": "food", "max_stack": 30, "sellable": true, "sell_price": 13, "hunger": 8, "hp": 1, "can_cookpot": true, "cook_tags": {"veggie": 1.0}, "desc": "可食用，恢复 8 点饱食和 1 点生命。可作蔬菜入锅。"},
-    {"id": "kale_seed", "name": "羽衣甘蓝种子", "category": "seed", "max_stack": 99, "sellable": true, "sell_price": 15, "crop_id": "kale", "desc": "摘下卷边的深色外叶，顶端嫩心还会继续抽叶。"},
-    {"id": "kale", "name": "羽衣甘蓝", "category": "food", "max_stack": 30, "sellable": true, "sell_price": 19, "hunger": 14, "hp": 3, "can_cookpot": true, "cook_tags": {"veggie": 1.0}, "desc": "可食用，恢复 14 点饱食和 3 点生命。可作蔬菜入锅。"},
-    {"id": "scallion_seed", "name": "大葱种子", "category": "seed", "max_stack": 99, "sellable": true, "sell_price": 11, "crop_id": "scallion", "desc": "葱白留在地里，只割青绿的葱管，可反复收取。"},
-    {"id": "scallion", "name": "大葱", "category": "food", "max_stack": 30, "sellable": true, "sell_price": 15, "hunger": 9, "hp": 1, "can_cookpot": true, "cook_tags": {"veggie": 1.0}, "desc": "可食用，恢复 9 点饱食和 1 点生命。可作蔬菜入锅。"},
-    {"id": "celery_seed", "name": "芹菜种子", "category": "seed", "max_stack": 99, "sellable": true, "sell_price": 14, "crop_id": "celery", "desc": "割取外层的粗壮叶柄，嫩心还能长成一束新芹菜。"},
-    {"id": "celery", "name": "芹菜", "category": "food", "max_stack": 30, "sellable": true, "sell_price": 19, "hunger": 12, "hp": 2, "can_cookpot": true, "cook_tags": {"veggie": 1.0}, "desc": "可食用，恢复 12 点饱食和 2 点生命。可作蔬菜入锅。"},
-    {"id": "wheat_seed", "name": "小麦种子", "category": "seed", "max_stack": 99, "sellable": true, "sell_price": 6, "crop_id": "wheat", "desc": "一簇麦秆变成金色就能收割，收完需要重新播种。"},
-    {"id": "rice_seed", "name": "水稻种子", "category": "seed", "max_stack": 99, "sellable": true, "sell_price": 15, "crop_id": "rice", "desc": "沿岸栽种可自行吸水，稻穗弯下时收割。"},
-    {"id": "rice", "name": "水稻", "category": "food", "max_stack": 30, "sellable": true, "sell_price": 24, "hunger": 15, "hp": 0, "can_cookpot": true, "cook_tags": {"grain": 1.0}, "desc": "可食用，恢复 15 点饱食。可作谷物入锅。"},
-    {"id": "barley_seed", "name": "大麦种子", "category": "seed", "max_stack": 99, "sellable": true, "sell_price": 10, "crop_id": "barley", "desc": "细长麦芒迎风散开，冬春交替时也能生长。"},
-    {"id": "barley", "name": "大麦", "category": "food", "max_stack": 30, "sellable": true, "sell_price": 21, "hunger": 12, "hp": 0, "can_cookpot": true, "cook_tags": {"grain": 1.0}, "desc": "可食用，恢复 12 点饱食。可作谷物入锅。"},
-    {"id": "corn_seed", "name": "玉米种子", "category": "seed", "max_stack": 99, "sellable": true, "sell_price": 21, "crop_id": "corn", "desc": "高秆自己直立，每次只掰下玉米棒，保留茎秆继续结穗。"},
-    {"id": "corn", "name": "玉米", "category": "food", "max_stack": 30, "sellable": true, "sell_price": 28, "hunger": 18, "hp": 0, "can_cookpot": true, "cook_tags": {"grain": 1.0}, "desc": "可食用，恢复 18 点饱食。可作谷物入锅。"},
-    {"id": "sorghum_seed", "name": "高粱种子", "category": "seed", "max_stack": 99, "sellable": true, "sell_price": 13, "crop_id": "sorghum", "desc": "穗头由青转成砖红色时收割，一株能收多粒。"},
-    {"id": "sorghum", "name": "高粱", "category": "food", "max_stack": 30, "sellable": true, "sell_price": 25, "hunger": 13, "hp": 0, "can_cookpot": true, "cook_tags": {"grain": 1.0}, "desc": "可食用，恢复 13 点饱食。可作谷物入锅。"},
-    {"id": "pea_seed", "name": "豌豆种子", "category": "seed", "max_stack": 99, "sellable": true, "sell_price": 15, "crop_id": "pea", "desc": "卷须攀上横杆，豆荚鼓起时分批摘取。"},
-    {"id": "pea", "name": "豌豆", "category": "food", "max_stack": 30, "sellable": true, "sell_price": 20, "hunger": 10, "hp": 1, "can_cookpot": true, "cook_tags": {"veggie": 1.0}, "desc": "可食用，恢复 10 点饱食和 1 点生命。可作蔬菜入锅。"},
-    {"id": "cucumber_seed", "name": "黄瓜种子", "category": "seed", "max_stack": 99, "sellable": true, "sell_price": 16, "crop_id": "cucumber", "desc": "掐下带刺的长瓜，保留藤上的小黄花和卷须。"},
-    {"id": "cucumber", "name": "黄瓜", "category": "food", "max_stack": 30, "sellable": true, "sell_price": 19, "hunger": 13, "hp": 2, "can_cookpot": true, "cook_tags": {"veggie": 1.0}, "desc": "可食用，恢复 13 点饱食和 2 点生命。可作蔬菜入锅。"},
-    {"id": "tomato_seed", "name": "西红柿种子", "category": "seed", "max_stack": 99, "sellable": true, "sell_price": 19, "crop_id": "tomato", "desc": "借木架托起果枝，等果实转红再摘，原藤继续开花。"},
-    {"id": "tomato", "name": "西红柿", "category": "food", "max_stack": 30, "sellable": true, "sell_price": 23, "hunger": 13, "hp": 3, "can_cookpot": true, "cook_tags": {"veggie": 1.0}, "desc": "可食用，恢复 13 点饱食和 3 点生命。可作蔬菜入锅。"},
-    {"id": "green_bean_seed", "name": "四季豆种子", "category": "seed", "max_stack": 99, "sellable": true, "sell_price": 16, "crop_id": "green_bean", "desc": "成对的细长豆荚垂在架边，及时采下可长出下一茬。"},
-    {"id": "green_bean", "name": "四季豆", "category": "food", "max_stack": 30, "sellable": true, "sell_price": 12, "hunger": 9, "hp": 0, "can_cookpot": true, "cook_tags": {"veggie": 1.0}, "desc": "可食用，恢复 9 点饱食。可作蔬菜入锅。"},
-    {"id": "grape_seed", "name": "葡萄种子", "category": "seed", "max_stack": 99, "sellable": true, "sell_price": 29, "crop_id": "grape", "desc": "架上小果由青转紫，沿果梗摘下一整串。"},
-    {"id": "grape", "name": "葡萄", "category": "food", "max_stack": 30, "sellable": true, "sell_price": 27, "hunger": 14, "hp": 4, "can_cookpot": true, "cook_tags": {"fruit": 1.0}, "desc": "可食用，恢复 14 点饱食和 4 点生命。可作水果入锅。"},
-    {"id": "snow_pea_seed", "name": "荷兰豆种子", "category": "seed", "max_stack": 99, "sellable": true, "sell_price": 18, "crop_id": "snow_pea", "desc": "冷天也能沿架攀升，豆荚仍然扁嫩时采下。"},
-    {"id": "snow_pea", "name": "荷兰豆", "category": "food", "max_stack": 30, "sellable": true, "sell_price": 24, "hunger": 12, "hp": 2, "can_cookpot": true, "cook_tags": {"veggie": 1.0}, "desc": "可食用，恢复 12 点饱食和 2 点生命。可作蔬菜入锅。"},
-    {"id": "berry_seed", "name": "浆果种子", "category": "seed", "max_stack": 99, "sellable": true, "sell_price": 12, "crop_id": "berry_crop", "desc": "低矮枝头挂满红莓，采下浆果后保留枝条。"},
-    {"id": "blueberry_seed", "name": "蓝莓种子", "category": "seed", "max_stack": 99, "sellable": true, "sell_price": 24, "crop_id": "blueberry", "desc": "成簇白花长成蓝紫色小果，一丛可以反复采摘。"},
-    {"id": "blueberry", "name": "蓝莓", "category": "food", "max_stack": 30, "sellable": true, "sell_price": 19, "hunger": 10, "hp": 3, "can_cookpot": true, "cook_tags": {"fruit": 1.0}, "desc": "可食用，恢复 10 点饱食和 3 点生命。可作水果入锅。"},
-    {"id": "eggplant_seed", "name": "茄子种子", "category": "seed", "max_stack": 99, "sellable": true, "sell_price": 18, "crop_id": "eggplant", "desc": "茄子从紫花下长出，深紫色果皮发亮时就能采摘。"},
-    {"id": "eggplant", "name": "茄子", "category": "food", "max_stack": 30, "sellable": true, "sell_price": 26, "hunger": 15, "hp": 2, "can_cookpot": true, "cook_tags": {"veggie": 1.0}, "desc": "可食用，恢复 15 点饱食和 2 点生命。可作蔬菜入锅。"},
-    {"id": "chili_seed", "name": "辣椒种子", "category": "seed", "max_stack": 99, "sellable": true, "sell_price": 18, "crop_id": "chili", "desc": "辣椒由青转红后分批采下，植株继续开出白花。"},
-    {"id": "chili", "name": "辣椒", "category": "food", "max_stack": 30, "sellable": true, "sell_price": 14, "hunger": 7, "hp": 2, "can_cookpot": true, "cook_tags": {"veggie": 1.0}, "desc": "可食用，恢复 7 点饱食和 2 点生命。可作蔬菜入锅。"},
-    {"id": "strawberry_seed", "name": "草莓种子", "category": "seed", "max_stack": 99, "sellable": true, "sell_price": 21, "crop_id": "strawberry", "desc": "贴地抽出细长走茎，白花结成带小点的红色果实。"},
-    {"id": "strawberry", "name": "草莓", "category": "food", "max_stack": 30, "sellable": true, "sell_price": 18, "hunger": 11, "hp": 3, "can_cookpot": true, "cook_tags": {"fruit": 1.0}, "desc": "可食用，恢复 11 点饱食和 3 点生命。可作水果入锅。"},
-    {"id": "cranberry_seed", "name": "蔓越莓种子", "category": "seed", "max_stack": 99, "sellable": true, "sell_price": 22, "crop_id": "cranberry", "desc": "枝条贴着地面伸展，积雪里也会结成一串红珠。"},
-    {"id": "cranberry", "name": "蔓越莓", "category": "food", "max_stack": 30, "sellable": true, "sell_price": 19, "hunger": 10, "hp": 4, "can_cookpot": true, "cook_tags": {"fruit": 1.0}, "desc": "可食用，恢复 10 点饱食和 4 点生命。可作水果入锅。"},
-    {"id": "bell_pepper_seed", "name": "甜椒种子", "category": "seed", "max_stack": 99, "sellable": true, "sell_price": 19, "crop_id": "bell_pepper", "desc": "直立的枝干托住厚实的橙黄色果实，摘果后可再生。"},
-    {"id": "bell_pepper", "name": "甜椒", "category": "food", "max_stack": 30, "sellable": true, "sell_price": 28, "hunger": 15, "hp": 3, "can_cookpot": true, "cook_tags": {"veggie": 1.0}, "desc": "可食用，恢复 15 点饱食和 3 点生命。可作蔬菜入锅。"},
-    {"id": "melon_seed", "name": "夏瓜种子", "category": "seed", "max_stack": 99, "sellable": true, "sell_price": 16, "crop_id": "summer_melon", "desc": "瓜藤贴地盘绕，深浅条纹清楚时整株收获。"},
-    {"id": "pumpkin_seed", "name": "南瓜种子", "category": "seed", "max_stack": 99, "sellable": true, "sell_price": 20, "crop_id": "pumpkin", "desc": "瓜皮从青绿变成橙黄，收下饱满的大南瓜。"},
-    {"id": "zucchini_seed", "name": "西葫芦种子", "category": "seed", "max_stack": 99, "sellable": true, "sell_price": 17, "crop_id": "zucchini", "desc": "大叶间开出喇叭花，剪下嫩瓜后仍能继续结果。"},
-    {"id": "zucchini", "name": "西葫芦", "category": "food", "max_stack": 30, "sellable": true, "sell_price": 25, "hunger": 14, "hp": 1, "can_cookpot": true, "cook_tags": {"veggie": 1.0}, "desc": "可食用，恢复 14 点饱食和 1 点生命。可作蔬菜入锅。"},
-    {"id": "wax_gourd_seed", "name": "冬瓜种子", "category": "seed", "max_stack": 99, "sellable": true, "sell_price": 22, "crop_id": "wax_gourd", "desc": "喜暖的瓜藤结出青皮长瓜，果皮蒙上白霜时成熟。"},
-    {"id": "wax_gourd", "name": "冬瓜", "category": "food", "max_stack": 30, "sellable": true, "sell_price": 88, "hunger": 24, "hp": 4, "can_cookpot": true, "cook_tags": {"veggie": 1.0}, "desc": "可食用，恢复 24 点饱食和 4 点生命。可作蔬菜入锅。"},
-    {"id": "sunflower_seed", "name": "向日葵种子", "category": "seed", "max_stack": 99, "sellable": true, "sell_price": 15, "crop_id": "sunflower", "desc": "花盘转金后先留在田间，能为周围的果菜引来蜜蜂。"},
-    {"id": "sunflower", "name": "向日葵", "category": "material", "max_stack": 30, "sellable": true, "sell_price": 49, "desc": "可出售。盛开时留在田间，能给周围的瓜果、豆荚等增产。"},
-    {"id": "tulip_seed", "name": "郁金香种子", "category": "seed", "max_stack": 99, "sellable": true, "sell_price": 11, "crop_id": "tulip", "desc": "杯形花朵盛开时适合留田引蜂，也可以摘下出售。"},
-    {"id": "tulip", "name": "郁金香", "category": "material", "max_stack": 30, "sellable": true, "sell_price": 52, "desc": "可出售。盛开时留在田间，能给周围的瓜果、豆荚等增产。"},
-    {"id": "snow_lotus_seed", "name": "雪莲种子", "category": "seed", "max_stack": 99, "sellable": true, "sell_price": 24, "crop_id": "snow_lotus", "desc": "雪地里长出冰蓝花瓣，适合与冬季果菜搭配种植。"},
-    {"id": "snow_lotus", "name": "雪莲", "category": "material", "max_stack": 30, "sellable": true, "sell_price": 137, "desc": "可出售。盛开时留在田间，能给周围的瓜果、豆荚等增产。"},
-    {"id": "lavender_seed", "name": "薰衣草种子", "category": "seed", "max_stack": 99, "sellable": true, "sell_price": 18, "crop_id": "lavender", "desc": "剪下紫色花穗后仍会再开，下一次盛花时又能引蜂。"},
-    {"id": "lavender", "name": "薰衣草", "category": "material", "max_stack": 30, "sellable": true, "sell_price": 20, "desc": "可出售。盛开时留在田间，能给周围的瓜果、豆荚等增产。"},
-    {"id": "chrysanthemum_seed", "name": "秋菊种子", "category": "seed", "max_stack": 99, "sellable": true, "sell_price": 12, "crop_id": "chrysanthemum", "desc": "深秋依旧盛放的重瓣黄花，适合种在瓜田边。"},
-    {"id": "chrysanthemum", "name": "秋菊", "category": "material", "max_stack": 30, "sellable": true, "sell_price": 41, "desc": "可出售。盛开时留在田间，能给周围的瓜果、豆荚等增产。"},
+    {
+      "id": "trellis",
+      "name": "藤架",
+      "category": "material",
+      "max_stack": 99,
+      "sellable": true,
+      "sell_price": 6,
+      "desc": "攀藤作物播种时自动搭设，挡住一格。预留采收通道，清株后可收回。"
+    },
+    {
+      "id": "radish_seed",
+      "name": "萝卜种子",
+      "category": "seed",
+      "max_stack": 99,
+      "sellable": true,
+      "sell_price": 5,
+      "crop_id": "radish",
+      "desc": "红皮露出土面时，连叶拔起就能收获。"
+    },
+    {
+      "id": "potato_seed",
+      "name": "土豆种子",
+      "category": "seed",
+      "max_stack": 99,
+      "sellable": true,
+      "sell_price": 12,
+      "crop_id": "potato",
+      "desc": "花落后叶尖泛黄，挖起整株可得一窝土豆。"
+    },
+    {
+      "id": "potato",
+      "name": "土豆",
+      "category": "food",
+      "max_stack": 30,
+      "sellable": true,
+      "sell_price": 21,
+      "hunger": 12,
+      "hp": 0,
+      "can_cookpot": true,
+      "cook_tags": {
+        "veggie": 1.0
+      },
+      "desc": "可食用，恢复 12 点饱食。可作蔬菜入锅。"
+    },
+    {
+      "id": "carrot_seed",
+      "name": "胡萝卜种子",
+      "category": "seed",
+      "max_stack": 99,
+      "sellable": true,
+      "sell_price": 8,
+      "crop_id": "carrot",
+      "desc": "羽毛状叶丛下露出一圈橙色，就是拔根的时候。"
+    },
+    {
+      "id": "carrot",
+      "name": "胡萝卜",
+      "category": "food",
+      "max_stack": 30,
+      "sellable": true,
+      "sell_price": 39,
+      "hunger": 15,
+      "hp": 1,
+      "can_cookpot": true,
+      "cook_tags": {
+        "veggie": 1.0
+      },
+      "desc": "可食用，恢复 15 点饱食和 1 点生命。可作蔬菜入锅。"
+    },
+    {
+      "id": "beet_seed",
+      "name": "甜菜种子",
+      "category": "seed",
+      "max_stack": 99,
+      "sellable": true,
+      "sell_price": 11,
+      "crop_id": "beet",
+      "desc": "紫红叶柄抱紧根肩，土里的甜菜已经长圆。"
+    },
+    {
+      "id": "beet",
+      "name": "甜菜",
+      "category": "food",
+      "max_stack": 30,
+      "sellable": true,
+      "sell_price": 46,
+      "hunger": 14,
+      "hp": 3,
+      "can_cookpot": true,
+      "cook_tags": {
+        "veggie": 1.0
+      },
+      "desc": "可食用，恢复 14 点饱食和 3 点生命。可作蔬菜入锅。"
+    },
+    {
+      "id": "sweet_potato_seed",
+      "name": "红薯种子",
+      "category": "seed",
+      "max_stack": 99,
+      "sellable": true,
+      "sell_price": 19,
+      "crop_id": "sweet_potato",
+      "desc": "心形叶沿地面铺开，叶色转黄后挖出整窝红薯。"
+    },
+    {
+      "id": "sweet_potato",
+      "name": "红薯",
+      "category": "food",
+      "max_stack": 30,
+      "sellable": true,
+      "sell_price": 38,
+      "hunger": 21,
+      "hp": 3,
+      "can_cookpot": true,
+      "cook_tags": {
+        "veggie": 1.0
+      },
+      "desc": "可食用，恢复 21 点饱食和 3 点生命。可作蔬菜入锅。"
+    },
+    {
+      "id": "daikon_seed",
+      "name": "白萝卜种子",
+      "category": "seed",
+      "max_stack": 99,
+      "sellable": true,
+      "sell_price": 8,
+      "crop_id": "daikon",
+      "desc": "白色根肩长出地面，握住叶柄向上拔。"
+    },
+    {
+      "id": "daikon",
+      "name": "白萝卜",
+      "category": "food",
+      "max_stack": 30,
+      "sellable": true,
+      "sell_price": 35,
+      "hunger": 14,
+      "hp": 2,
+      "can_cookpot": true,
+      "cook_tags": {
+        "veggie": 1.0
+      },
+      "desc": "可食用，恢复 14 点饱食和 2 点生命。可作蔬菜入锅。"
+    },
+    {
+      "id": "garlic_seed",
+      "name": "大蒜种子",
+      "category": "seed",
+      "max_stack": 99,
+      "sellable": true,
+      "sell_price": 12,
+      "crop_id": "garlic",
+      "desc": "蒜薹弯起，叶尖枯黄后可挖出分瓣的蒜头。"
+    },
+    {
+      "id": "garlic",
+      "name": "大蒜",
+      "category": "food",
+      "max_stack": 30,
+      "sellable": true,
+      "sell_price": 32,
+      "hunger": 8,
+      "hp": 4,
+      "can_cookpot": true,
+      "cook_tags": {
+        "veggie": 1.0
+      },
+      "desc": "可食用，恢复 8 点饱食和 4 点生命。可作蔬菜入锅。"
+    },
+    {
+      "id": "onion_seed",
+      "name": "洋葱种子",
+      "category": "seed",
+      "max_stack": 99,
+      "sellable": true,
+      "sell_price": 9,
+      "crop_id": "onion",
+      "desc": "葱管自然垂下时，土里的鳞茎已经饱满。"
+    },
+    {
+      "id": "onion",
+      "name": "洋葱",
+      "category": "food",
+      "max_stack": 30,
+      "sellable": true,
+      "sell_price": 43,
+      "hunger": 11,
+      "hp": 1,
+      "can_cookpot": true,
+      "cook_tags": {
+        "veggie": 1.0
+      },
+      "desc": "可食用，恢复 11 点饱食和 1 点生命。可作蔬菜入锅。"
+    },
+    {
+      "id": "peanut_seed",
+      "name": "花生种子",
+      "category": "seed",
+      "max_stack": 99,
+      "sellable": true,
+      "sell_price": 15,
+      "crop_id": "peanut",
+      "desc": "黄色小花谢后果针扎入泥土，挖出一串带壳花生。"
+    },
+    {
+      "id": "peanut",
+      "name": "花生",
+      "category": "food",
+      "max_stack": 30,
+      "sellable": true,
+      "sell_price": 21,
+      "hunger": 11,
+      "hp": 1,
+      "can_cookpot": true,
+      "cook_tags": {
+        "grain": 1.0
+      },
+      "desc": "可食用，恢复 11 点饱食和 1 点生命。可作谷物入锅。"
+    },
+    {
+      "id": "taro_seed",
+      "name": "芋头种子",
+      "category": "seed",
+      "max_stack": 99,
+      "sellable": true,
+      "sell_price": 17,
+      "crop_id": "taro",
+      "desc": "宽大的盾形叶下藏着子芋，靠水种植能省去浇水。"
+    },
+    {
+      "id": "taro",
+      "name": "芋头",
+      "category": "food",
+      "max_stack": 30,
+      "sellable": true,
+      "sell_price": 40,
+      "hunger": 17,
+      "hp": 1,
+      "can_cookpot": true,
+      "cook_tags": {
+        "veggie": 1.0
+      },
+      "desc": "可食用，恢复 17 点饱食和 1 点生命。可作蔬菜入锅。"
+    },
+    {
+      "id": "ginger_seed",
+      "name": "生姜种子",
+      "category": "seed",
+      "max_stack": 99,
+      "sellable": true,
+      "sell_price": 16,
+      "crop_id": "ginger",
+      "desc": "茎秆成簇抽高，叶缘转金后挖取横生的姜块。"
+    },
+    {
+      "id": "ginger",
+      "name": "生姜",
+      "category": "food",
+      "max_stack": 30,
+      "sellable": true,
+      "sell_price": 38,
+      "hunger": 7,
+      "hp": 6,
+      "can_cookpot": true,
+      "cook_tags": {
+        "veggie": 1.0
+      },
+      "desc": "可食用，恢复 7 点饱食和 6 点生命。可作蔬菜入锅。"
+    },
+    {
+      "id": "turnip_seed",
+      "name": "紫顶芜菁种子",
+      "category": "seed",
+      "max_stack": 99,
+      "sellable": true,
+      "sell_price": 7,
+      "crop_id": "turnip",
+      "desc": "霜白的根顶浮出一抹紫色，赶在早春就能收获。"
+    },
+    {
+      "id": "turnip",
+      "name": "紫顶芜菁",
+      "category": "food",
+      "max_stack": 30,
+      "sellable": true,
+      "sell_price": 29,
+      "hunger": 13,
+      "hp": 2,
+      "can_cookpot": true,
+      "cook_tags": {
+        "veggie": 1.0
+      },
+      "desc": "可食用，恢复 13 点饱食和 2 点生命。可作蔬菜入锅。"
+    },
+    {
+      "id": "lettuce_seed",
+      "name": "生菜种子",
+      "category": "seed",
+      "max_stack": 99,
+      "sellable": true,
+      "sell_price": 6,
+      "crop_id": "lettuce",
+      "desc": "浅绿叶片由外向内卷，中心变得紧实时采下整棵。"
+    },
+    {
+      "id": "lettuce",
+      "name": "生菜",
+      "category": "food",
+      "max_stack": 30,
+      "sellable": true,
+      "sell_price": 44,
+      "hunger": 12,
+      "hp": 0,
+      "can_cookpot": true,
+      "cook_tags": {
+        "veggie": 1.0
+      },
+      "desc": "可食用，恢复 12 点饱食。可作蔬菜入锅。"
+    },
+    {
+      "id": "cauliflower_seed",
+      "name": "花椰菜种子",
+      "category": "seed",
+      "max_stack": 99,
+      "sellable": true,
+      "sell_price": 16,
+      "crop_id": "cauliflower",
+      "desc": "护叶中间的白色花球长满，适合整棵采收。"
+    },
+    {
+      "id": "cauliflower",
+      "name": "花椰菜",
+      "category": "food",
+      "max_stack": 30,
+      "sellable": true,
+      "sell_price": 113,
+      "hunger": 22,
+      "hp": 4,
+      "can_cookpot": true,
+      "cook_tags": {
+        "veggie": 1.0
+      },
+      "desc": "可食用，恢复 22 点饱食和 4 点生命。可作蔬菜入锅。"
+    },
+    {
+      "id": "cabbage_seed",
+      "name": "霜白菜种子",
+      "category": "seed",
+      "max_stack": 99,
+      "sellable": true,
+      "sell_price": 14,
+      "crop_id": "winter_cabbage",
+      "desc": "雪青色外叶包住浅色菜心，冬季也能长成。"
+    },
+    {
+      "id": "broccoli_seed",
+      "name": "西兰花种子",
+      "category": "seed",
+      "max_stack": 99,
+      "sellable": true,
+      "sell_price": 21,
+      "crop_id": "broccoli",
+      "desc": "主花球采下后，保留植株还能从两侧长出新花球。"
+    },
+    {
+      "id": "broccoli",
+      "name": "西兰花",
+      "category": "food",
+      "max_stack": 30,
+      "sellable": true,
+      "sell_price": 29,
+      "hunger": 16,
+      "hp": 3,
+      "can_cookpot": true,
+      "cook_tags": {
+        "veggie": 1.0
+      },
+      "desc": "可食用，恢复 16 点饱食和 3 点生命。可作蔬菜入锅。"
+    },
+    {
+      "id": "spinach_seed",
+      "name": "菠菜种子",
+      "category": "seed",
+      "max_stack": 99,
+      "sellable": true,
+      "sell_price": 11,
+      "crop_id": "spinach",
+      "desc": "圆叶展开时割下嫩叶，留下根部就能再长。"
+    },
+    {
+      "id": "spinach",
+      "name": "菠菜",
+      "category": "food",
+      "max_stack": 30,
+      "sellable": true,
+      "sell_price": 14,
+      "hunger": 9,
+      "hp": 2,
+      "can_cookpot": true,
+      "cook_tags": {
+        "veggie": 1.0
+      },
+      "desc": "可食用，恢复 9 点饱食和 2 点生命。可作蔬菜入锅。"
+    },
+    {
+      "id": "chives_seed",
+      "name": "韭菜种子",
+      "category": "seed",
+      "max_stack": 99,
+      "sellable": true,
+      "sell_price": 12,
+      "crop_id": "chives",
+      "desc": "齐根上方割下细长叶片，保留短茬再浇水。"
+    },
+    {
+      "id": "chives",
+      "name": "韭菜",
+      "category": "food",
+      "max_stack": 30,
+      "sellable": true,
+      "sell_price": 13,
+      "hunger": 8,
+      "hp": 1,
+      "can_cookpot": true,
+      "cook_tags": {
+        "veggie": 1.0
+      },
+      "desc": "可食用，恢复 8 点饱食和 1 点生命。可作蔬菜入锅。"
+    },
+    {
+      "id": "kale_seed",
+      "name": "羽衣甘蓝种子",
+      "category": "seed",
+      "max_stack": 99,
+      "sellable": true,
+      "sell_price": 15,
+      "crop_id": "kale",
+      "desc": "摘下卷边的深色外叶，顶端嫩心还会继续抽叶。"
+    },
+    {
+      "id": "kale",
+      "name": "羽衣甘蓝",
+      "category": "food",
+      "max_stack": 30,
+      "sellable": true,
+      "sell_price": 19,
+      "hunger": 14,
+      "hp": 3,
+      "can_cookpot": true,
+      "cook_tags": {
+        "veggie": 1.0
+      },
+      "desc": "可食用，恢复 14 点饱食和 3 点生命。可作蔬菜入锅。"
+    },
+    {
+      "id": "scallion_seed",
+      "name": "大葱种子",
+      "category": "seed",
+      "max_stack": 99,
+      "sellable": true,
+      "sell_price": 11,
+      "crop_id": "scallion",
+      "desc": "葱白留在地里，只割青绿的葱管，可反复收取。"
+    },
+    {
+      "id": "scallion",
+      "name": "大葱",
+      "category": "food",
+      "max_stack": 30,
+      "sellable": true,
+      "sell_price": 15,
+      "hunger": 9,
+      "hp": 1,
+      "can_cookpot": true,
+      "cook_tags": {
+        "veggie": 1.0
+      },
+      "desc": "可食用，恢复 9 点饱食和 1 点生命。可作蔬菜入锅。"
+    },
+    {
+      "id": "celery_seed",
+      "name": "芹菜种子",
+      "category": "seed",
+      "max_stack": 99,
+      "sellable": true,
+      "sell_price": 14,
+      "crop_id": "celery",
+      "desc": "割取外层的粗壮叶柄，嫩心还能长成一束新芹菜。"
+    },
+    {
+      "id": "celery",
+      "name": "芹菜",
+      "category": "food",
+      "max_stack": 30,
+      "sellable": true,
+      "sell_price": 19,
+      "hunger": 12,
+      "hp": 2,
+      "can_cookpot": true,
+      "cook_tags": {
+        "veggie": 1.0
+      },
+      "desc": "可食用，恢复 12 点饱食和 2 点生命。可作蔬菜入锅。"
+    },
+    {
+      "id": "wheat_seed",
+      "name": "小麦种子",
+      "category": "seed",
+      "max_stack": 99,
+      "sellable": true,
+      "sell_price": 6,
+      "crop_id": "wheat",
+      "desc": "一簇麦秆变成金色就能收割，收完需要重新播种。"
+    },
+    {
+      "id": "rice_seed",
+      "name": "水稻种子",
+      "category": "seed",
+      "max_stack": 99,
+      "sellable": true,
+      "sell_price": 15,
+      "crop_id": "rice",
+      "desc": "沿岸栽种可自行吸水，稻穗弯下时收割。"
+    },
+    {
+      "id": "rice",
+      "name": "水稻",
+      "category": "food",
+      "max_stack": 30,
+      "sellable": true,
+      "sell_price": 24,
+      "hunger": 15,
+      "hp": 0,
+      "can_cookpot": true,
+      "cook_tags": {
+        "grain": 1.0
+      },
+      "desc": "可食用，恢复 15 点饱食。可作谷物入锅。"
+    },
+    {
+      "id": "barley_seed",
+      "name": "大麦种子",
+      "category": "seed",
+      "max_stack": 99,
+      "sellable": true,
+      "sell_price": 10,
+      "crop_id": "barley",
+      "desc": "细长麦芒迎风散开，冬春交替时也能生长。"
+    },
+    {
+      "id": "barley",
+      "name": "大麦",
+      "category": "food",
+      "max_stack": 30,
+      "sellable": true,
+      "sell_price": 21,
+      "hunger": 12,
+      "hp": 0,
+      "can_cookpot": true,
+      "cook_tags": {
+        "grain": 1.0
+      },
+      "desc": "可食用，恢复 12 点饱食。可作谷物入锅。"
+    },
+    {
+      "id": "corn_seed",
+      "name": "玉米种子",
+      "category": "seed",
+      "max_stack": 99,
+      "sellable": true,
+      "sell_price": 21,
+      "crop_id": "corn",
+      "desc": "高秆自己直立，每次只掰下玉米棒，保留茎秆继续结穗。"
+    },
+    {
+      "id": "corn",
+      "name": "玉米",
+      "category": "food",
+      "max_stack": 30,
+      "sellable": true,
+      "sell_price": 28,
+      "hunger": 18,
+      "hp": 0,
+      "can_cookpot": true,
+      "cook_tags": {
+        "grain": 1.0
+      },
+      "desc": "可食用，恢复 18 点饱食。可作谷物入锅。"
+    },
+    {
+      "id": "sorghum_seed",
+      "name": "高粱种子",
+      "category": "seed",
+      "max_stack": 99,
+      "sellable": true,
+      "sell_price": 13,
+      "crop_id": "sorghum",
+      "desc": "穗头由青转成砖红色时收割，一株能收多粒。"
+    },
+    {
+      "id": "sorghum",
+      "name": "高粱",
+      "category": "food",
+      "max_stack": 30,
+      "sellable": true,
+      "sell_price": 25,
+      "hunger": 13,
+      "hp": 0,
+      "can_cookpot": true,
+      "cook_tags": {
+        "grain": 1.0
+      },
+      "desc": "可食用，恢复 13 点饱食。可作谷物入锅。"
+    },
+    {
+      "id": "pea_seed",
+      "name": "豌豆种子",
+      "category": "seed",
+      "max_stack": 99,
+      "sellable": true,
+      "sell_price": 15,
+      "crop_id": "pea",
+      "desc": "卷须攀上横杆，豆荚鼓起时分批摘取。"
+    },
+    {
+      "id": "pea",
+      "name": "豌豆",
+      "category": "food",
+      "max_stack": 30,
+      "sellable": true,
+      "sell_price": 20,
+      "hunger": 10,
+      "hp": 1,
+      "can_cookpot": true,
+      "cook_tags": {
+        "veggie": 1.0
+      },
+      "desc": "可食用，恢复 10 点饱食和 1 点生命。可作蔬菜入锅。"
+    },
+    {
+      "id": "cucumber_seed",
+      "name": "黄瓜种子",
+      "category": "seed",
+      "max_stack": 99,
+      "sellable": true,
+      "sell_price": 16,
+      "crop_id": "cucumber",
+      "desc": "掐下带刺的长瓜，保留藤上的小黄花和卷须。"
+    },
+    {
+      "id": "cucumber",
+      "name": "黄瓜",
+      "category": "food",
+      "max_stack": 30,
+      "sellable": true,
+      "sell_price": 19,
+      "hunger": 13,
+      "hp": 2,
+      "can_cookpot": true,
+      "cook_tags": {
+        "veggie": 1.0
+      },
+      "desc": "可食用，恢复 13 点饱食和 2 点生命。可作蔬菜入锅。"
+    },
+    {
+      "id": "tomato_seed",
+      "name": "西红柿种子",
+      "category": "seed",
+      "max_stack": 99,
+      "sellable": true,
+      "sell_price": 19,
+      "crop_id": "tomato",
+      "desc": "借木架托起果枝，等果实转红再摘，原藤继续开花。"
+    },
+    {
+      "id": "tomato",
+      "name": "西红柿",
+      "category": "food",
+      "max_stack": 30,
+      "sellable": true,
+      "sell_price": 23,
+      "hunger": 13,
+      "hp": 3,
+      "can_cookpot": true,
+      "cook_tags": {
+        "veggie": 1.0
+      },
+      "desc": "可食用，恢复 13 点饱食和 3 点生命。可作蔬菜入锅。"
+    },
+    {
+      "id": "green_bean_seed",
+      "name": "四季豆种子",
+      "category": "seed",
+      "max_stack": 99,
+      "sellable": true,
+      "sell_price": 16,
+      "crop_id": "green_bean",
+      "desc": "成对的细长豆荚垂在架边，及时采下可长出下一茬。"
+    },
+    {
+      "id": "green_bean",
+      "name": "四季豆",
+      "category": "food",
+      "max_stack": 30,
+      "sellable": true,
+      "sell_price": 12,
+      "hunger": 9,
+      "hp": 0,
+      "can_cookpot": true,
+      "cook_tags": {
+        "veggie": 1.0
+      },
+      "desc": "可食用，恢复 9 点饱食。可作蔬菜入锅。"
+    },
+    {
+      "id": "grape_seed",
+      "name": "葡萄种子",
+      "category": "seed",
+      "max_stack": 99,
+      "sellable": true,
+      "sell_price": 29,
+      "crop_id": "grape",
+      "desc": "架上小果由青转紫，沿果梗摘下一整串。"
+    },
+    {
+      "id": "grape",
+      "name": "葡萄",
+      "category": "food",
+      "max_stack": 30,
+      "sellable": true,
+      "sell_price": 27,
+      "hunger": 14,
+      "hp": 4,
+      "can_cookpot": true,
+      "cook_tags": {
+        "fruit": 1.0
+      },
+      "desc": "可食用，恢复 14 点饱食和 4 点生命。可作水果入锅。"
+    },
+    {
+      "id": "snow_pea_seed",
+      "name": "荷兰豆种子",
+      "category": "seed",
+      "max_stack": 99,
+      "sellable": true,
+      "sell_price": 18,
+      "crop_id": "snow_pea",
+      "desc": "冷天也能沿架攀升，豆荚仍然扁嫩时采下。"
+    },
+    {
+      "id": "snow_pea",
+      "name": "荷兰豆",
+      "category": "food",
+      "max_stack": 30,
+      "sellable": true,
+      "sell_price": 24,
+      "hunger": 12,
+      "hp": 2,
+      "can_cookpot": true,
+      "cook_tags": {
+        "veggie": 1.0
+      },
+      "desc": "可食用，恢复 12 点饱食和 2 点生命。可作蔬菜入锅。"
+    },
+    {
+      "id": "berry_seed",
+      "name": "浆果种子",
+      "category": "seed",
+      "max_stack": 99,
+      "sellable": true,
+      "sell_price": 12,
+      "crop_id": "berry_crop",
+      "desc": "低矮枝头挂满红莓，采下浆果后保留枝条。"
+    },
+    {
+      "id": "blueberry_seed",
+      "name": "蓝莓种子",
+      "category": "seed",
+      "max_stack": 99,
+      "sellable": true,
+      "sell_price": 24,
+      "crop_id": "blueberry",
+      "desc": "成簇白花长成蓝紫色小果，一丛可以反复采摘。"
+    },
+    {
+      "id": "blueberry",
+      "name": "蓝莓",
+      "category": "food",
+      "max_stack": 30,
+      "sellable": true,
+      "sell_price": 19,
+      "hunger": 10,
+      "hp": 3,
+      "can_cookpot": true,
+      "cook_tags": {
+        "fruit": 1.0
+      },
+      "desc": "可食用，恢复 10 点饱食和 3 点生命。可作水果入锅。"
+    },
+    {
+      "id": "eggplant_seed",
+      "name": "茄子种子",
+      "category": "seed",
+      "max_stack": 99,
+      "sellable": true,
+      "sell_price": 18,
+      "crop_id": "eggplant",
+      "desc": "茄子从紫花下长出，深紫色果皮发亮时就能采摘。"
+    },
+    {
+      "id": "eggplant",
+      "name": "茄子",
+      "category": "food",
+      "max_stack": 30,
+      "sellable": true,
+      "sell_price": 26,
+      "hunger": 15,
+      "hp": 2,
+      "can_cookpot": true,
+      "cook_tags": {
+        "veggie": 1.0
+      },
+      "desc": "可食用，恢复 15 点饱食和 2 点生命。可作蔬菜入锅。"
+    },
+    {
+      "id": "chili_seed",
+      "name": "辣椒种子",
+      "category": "seed",
+      "max_stack": 99,
+      "sellable": true,
+      "sell_price": 18,
+      "crop_id": "chili",
+      "desc": "辣椒由青转红后分批采下，植株继续开出白花。"
+    },
+    {
+      "id": "chili",
+      "name": "辣椒",
+      "category": "food",
+      "max_stack": 30,
+      "sellable": true,
+      "sell_price": 14,
+      "hunger": 7,
+      "hp": 2,
+      "can_cookpot": true,
+      "cook_tags": {
+        "veggie": 1.0
+      },
+      "desc": "可食用，恢复 7 点饱食和 2 点生命。可作蔬菜入锅。"
+    },
+    {
+      "id": "strawberry_seed",
+      "name": "草莓种子",
+      "category": "seed",
+      "max_stack": 99,
+      "sellable": true,
+      "sell_price": 21,
+      "crop_id": "strawberry",
+      "desc": "贴地抽出细长走茎，白花结成带小点的红色果实。"
+    },
+    {
+      "id": "strawberry",
+      "name": "草莓",
+      "category": "food",
+      "max_stack": 30,
+      "sellable": true,
+      "sell_price": 18,
+      "hunger": 11,
+      "hp": 3,
+      "can_cookpot": true,
+      "cook_tags": {
+        "fruit": 1.0
+      },
+      "desc": "可食用，恢复 11 点饱食和 3 点生命。可作水果入锅。"
+    },
+    {
+      "id": "cranberry_seed",
+      "name": "蔓越莓种子",
+      "category": "seed",
+      "max_stack": 99,
+      "sellable": true,
+      "sell_price": 22,
+      "crop_id": "cranberry",
+      "desc": "枝条贴着地面伸展，积雪里也会结成一串红珠。"
+    },
+    {
+      "id": "cranberry",
+      "name": "蔓越莓",
+      "category": "food",
+      "max_stack": 30,
+      "sellable": true,
+      "sell_price": 19,
+      "hunger": 10,
+      "hp": 4,
+      "can_cookpot": true,
+      "cook_tags": {
+        "fruit": 1.0
+      },
+      "desc": "可食用，恢复 10 点饱食和 4 点生命。可作水果入锅。"
+    },
+    {
+      "id": "bell_pepper_seed",
+      "name": "甜椒种子",
+      "category": "seed",
+      "max_stack": 99,
+      "sellable": true,
+      "sell_price": 19,
+      "crop_id": "bell_pepper",
+      "desc": "直立的枝干托住厚实的橙黄色果实，摘果后可再生。"
+    },
+    {
+      "id": "bell_pepper",
+      "name": "甜椒",
+      "category": "food",
+      "max_stack": 30,
+      "sellable": true,
+      "sell_price": 28,
+      "hunger": 15,
+      "hp": 3,
+      "can_cookpot": true,
+      "cook_tags": {
+        "veggie": 1.0
+      },
+      "desc": "可食用，恢复 15 点饱食和 3 点生命。可作蔬菜入锅。"
+    },
+    {
+      "id": "melon_seed",
+      "name": "夏瓜种子",
+      "category": "seed",
+      "max_stack": 99,
+      "sellable": true,
+      "sell_price": 16,
+      "crop_id": "summer_melon",
+      "desc": "瓜藤贴地盘绕，深浅条纹清楚时整株收获。"
+    },
+    {
+      "id": "pumpkin_seed",
+      "name": "南瓜种子",
+      "category": "seed",
+      "max_stack": 99,
+      "sellable": true,
+      "sell_price": 20,
+      "crop_id": "pumpkin",
+      "desc": "瓜皮从青绿变成橙黄，收下饱满的大南瓜。"
+    },
+    {
+      "id": "zucchini_seed",
+      "name": "西葫芦种子",
+      "category": "seed",
+      "max_stack": 99,
+      "sellable": true,
+      "sell_price": 17,
+      "crop_id": "zucchini",
+      "desc": "大叶间开出喇叭花，剪下嫩瓜后仍能继续结果。"
+    },
+    {
+      "id": "zucchini",
+      "name": "西葫芦",
+      "category": "food",
+      "max_stack": 30,
+      "sellable": true,
+      "sell_price": 25,
+      "hunger": 14,
+      "hp": 1,
+      "can_cookpot": true,
+      "cook_tags": {
+        "veggie": 1.0
+      },
+      "desc": "可食用，恢复 14 点饱食和 1 点生命。可作蔬菜入锅。"
+    },
+    {
+      "id": "wax_gourd_seed",
+      "name": "冬瓜种子",
+      "category": "seed",
+      "max_stack": 99,
+      "sellable": true,
+      "sell_price": 22,
+      "crop_id": "wax_gourd",
+      "desc": "喜暖的瓜藤结出青皮长瓜，果皮蒙上白霜时成熟。"
+    },
+    {
+      "id": "wax_gourd",
+      "name": "冬瓜",
+      "category": "food",
+      "max_stack": 30,
+      "sellable": true,
+      "sell_price": 88,
+      "hunger": 24,
+      "hp": 4,
+      "can_cookpot": true,
+      "cook_tags": {
+        "veggie": 1.0
+      },
+      "desc": "可食用，恢复 24 点饱食和 4 点生命。可作蔬菜入锅。"
+    },
+    {
+      "id": "sunflower_seed",
+      "name": "向日葵种子",
+      "category": "seed",
+      "max_stack": 99,
+      "sellable": true,
+      "sell_price": 15,
+      "crop_id": "sunflower",
+      "desc": "花盘转金后先留在田间，能为周围的果菜引来蜜蜂。"
+    },
+    {
+      "id": "sunflower",
+      "name": "向日葵",
+      "category": "material",
+      "max_stack": 30,
+      "sellable": true,
+      "sell_price": 49,
+      "desc": "可出售。盛开时留在田间，能给周围的瓜果、豆荚等增产。"
+    },
+    {
+      "id": "tulip_seed",
+      "name": "郁金香种子",
+      "category": "seed",
+      "max_stack": 99,
+      "sellable": true,
+      "sell_price": 11,
+      "crop_id": "tulip",
+      "desc": "杯形花朵盛开时适合留田引蜂，也可以摘下出售。"
+    },
+    {
+      "id": "tulip",
+      "name": "郁金香",
+      "category": "material",
+      "max_stack": 30,
+      "sellable": true,
+      "sell_price": 52,
+      "desc": "可出售。盛开时留在田间，能给周围的瓜果、豆荚等增产。"
+    },
+    {
+      "id": "snow_lotus_seed",
+      "name": "雪莲种子",
+      "category": "seed",
+      "max_stack": 99,
+      "sellable": true,
+      "sell_price": 24,
+      "crop_id": "snow_lotus",
+      "desc": "雪地里长出冰蓝花瓣，适合与冬季果菜搭配种植。"
+    },
+    {
+      "id": "snow_lotus",
+      "name": "雪莲",
+      "category": "material",
+      "max_stack": 30,
+      "sellable": true,
+      "sell_price": 137,
+      "desc": "可出售。盛开时留在田间，能给周围的瓜果、豆荚等增产。"
+    },
+    {
+      "id": "lavender_seed",
+      "name": "薰衣草种子",
+      "category": "seed",
+      "max_stack": 99,
+      "sellable": true,
+      "sell_price": 18,
+      "crop_id": "lavender",
+      "desc": "剪下紫色花穗后仍会再开，下一次盛花时又能引蜂。"
+    },
+    {
+      "id": "lavender",
+      "name": "薰衣草",
+      "category": "material",
+      "max_stack": 30,
+      "sellable": true,
+      "sell_price": 20,
+      "desc": "可出售。盛开时留在田间，能给周围的瓜果、豆荚等增产。"
+    },
+    {
+      "id": "chrysanthemum_seed",
+      "name": "秋菊种子",
+      "category": "seed",
+      "max_stack": 99,
+      "sellable": true,
+      "sell_price": 12,
+      "crop_id": "chrysanthemum",
+      "desc": "深秋依旧盛放的重瓣黄花，适合种在瓜田边。"
+    },
+    {
+      "id": "chrysanthemum",
+      "name": "秋菊",
+      "category": "material",
+      "max_stack": 30,
+      "sellable": true,
+      "sell_price": 41,
+      "desc": "可出售。盛开时留在田间，能给周围的瓜果、豆荚等增产。"
+    },
     {
       "id": "radish",
       "name": "生萝卜",
@@ -284,7 +1312,9 @@
       "hp": 0,
       "roast_to": "cooked_radish",
       "can_cookpot": true,
-      "cook_tags": { "veggie": 1.0 },
+      "cook_tags": {
+        "veggie": 1.0
+      },
       "desc": "清脆萝卜（+12饱食），可篝火烤熟或投入烹饪锅。"
     },
     {
@@ -297,7 +1327,9 @@
       "hunger": 24,
       "hp": 6,
       "can_cookpot": true,
-      "cook_tags": { "veggie": 1.0 },
+      "cook_tags": {
+        "veggie": 1.0
+      },
       "desc": "香甜软糯的烤萝卜（+24饱食，+6生命）。"
     },
     {
@@ -311,7 +1343,9 @@
       "hp": 0,
       "roast_to": "toasted_wheat",
       "can_cookpot": true,
-      "cook_tags": { "grain": 1.0 },
+      "cook_tags": {
+        "grain": 1.0
+      },
       "desc": "饱满的麦穗（+10饱食），可烤成麦饼或在烹饪锅熬粥。"
     },
     {
@@ -324,7 +1358,9 @@
       "hunger": 22,
       "hp": 5,
       "can_cookpot": true,
-      "cook_tags": { "grain": 1.0 },
+      "cook_tags": {
+        "grain": 1.0
+      },
       "desc": "篝火烘烤的麦饼（+22饱食，+5生命）。"
     },
     {
@@ -338,7 +1374,9 @@
       "hp": 0,
       "roast_to": "cooked_berry",
       "can_cookpot": true,
-      "cook_tags": { "fruit": 1.0 },
+      "cook_tags": {
+        "fruit": 1.0
+      },
       "desc": "酸甜多汁的浆果（+8饱食），适合熬制果酱或配菜。"
     },
     {
@@ -351,7 +1389,9 @@
       "hunger": 16,
       "hp": 5,
       "can_cookpot": true,
-      "cook_tags": { "fruit": 1.0 },
+      "cook_tags": {
+        "fruit": 1.0
+      },
       "desc": "温热果香（+16饱食，+5生命）。"
     },
     {
@@ -366,7 +1406,9 @@
       "buff": "cool",
       "buff_duration": 120.0,
       "can_cookpot": true,
-      "cook_tags": { "fruit": 1.5 },
+      "cook_tags": {
+        "fruit": 1.5
+      },
       "desc": "清爽甘甜的夏瓜（+28饱食，+10生命，并附带 120 秒夏日消暑效果）。"
     },
     {
@@ -380,7 +1422,10 @@
       "hp": -2,
       "roast_to": "cooked_mushroom",
       "can_cookpot": true,
-      "cook_tags": { "mushroom": 1.0, "veggie": 0.5 },
+      "cook_tags": {
+        "mushroom": 1.0,
+        "veggie": 0.5
+      },
       "desc": "密林生蘑菇（+6饱食，-2生命），适合烤熟或下锅炖汤。"
     },
     {
@@ -393,7 +1438,10 @@
       "hunger": 18,
       "hp": 8,
       "can_cookpot": true,
-      "cook_tags": { "mushroom": 1.0, "veggie": 0.5 },
+      "cook_tags": {
+        "mushroom": 1.0,
+        "veggie": 0.5
+      },
       "desc": "焦香烤蘑菇（+18饱食，+8生命）。"
     },
     {
@@ -407,7 +1455,9 @@
       "hp": 6,
       "roast_to": "cooked_cabbage",
       "can_cookpot": true,
-      "cook_tags": { "veggie": 1.0 },
+      "cook_tags": {
+        "veggie": 1.0
+      },
       "desc": "经霜更清甜的白菜（+18饱食，+6生命），冬季宝贵食材。"
     },
     {
@@ -420,7 +1470,9 @@
       "hunger": 32,
       "hp": 12,
       "can_cookpot": true,
-      "cook_tags": { "veggie": 1.0 },
+      "cook_tags": {
+        "veggie": 1.0
+      },
       "desc": "热气腾腾的烤白菜（+32饱食，+12生命）。"
     },
     {
@@ -434,7 +1486,10 @@
       "hp": 0,
       "roast_to": "cooked_pumpkin",
       "can_cookpot": true,
-      "cook_tags": { "pumpkin": 1.0, "veggie": 1.0 },
+      "cook_tags": {
+        "pumpkin": 1.0,
+        "veggie": 1.0
+      },
       "desc": "丰收大南瓜（+25饱食），炖汤或出货价值极高。"
     },
     {
@@ -447,7 +1502,10 @@
       "hunger": 55,
       "hp": 20,
       "can_cookpot": true,
-      "cook_tags": { "pumpkin": 1.0, "veggie": 1.0 },
+      "cook_tags": {
+        "pumpkin": 1.0,
+        "veggie": 1.0
+      },
       "desc": "金黄绵密的烤南瓜（+55饱食，+20生命）。"
     },
     {
@@ -461,7 +1519,9 @@
       "hp": -5,
       "roast_to": "cooked_meat",
       "can_cookpot": true,
-      "cook_tags": { "meat": 1.0 },
+      "cook_tags": {
+        "meat": 1.0
+      },
       "desc": "新鲜生肉，生吃伤胃（-5生命），适合篝火烤制或入烹饪锅炖肉。"
     },
     {
@@ -474,7 +1534,9 @@
       "hunger": 42,
       "hp": 18,
       "can_cookpot": true,
-      "cook_tags": { "meat": 1.0 },
+      "cook_tags": {
+        "meat": 1.0
+      },
       "desc": "滋滋冒油的烤肉排（+42饱食，+18生命）。"
     },
     {
@@ -597,7 +1659,7 @@
       "power": 25,
       "combat_damage": 10,
       "durability": 45,
-      "hunger_cost": 1.5,
+      "hunger_cost": 0.9,
       "desc": "【不可出售】初级伐木斧，按住左键可连续砍树。"
     },
     {
@@ -612,7 +1674,7 @@
       "power": 35,
       "combat_damage": 13,
       "durability": 75,
-      "hunger_cost": 1.4,
+      "hunger_cost": 0.8,
       "desc": "【不可出售】黄铜锻造伐木斧，3 下砍倒大树。"
     },
     {
@@ -627,7 +1689,7 @@
       "power": 50,
       "combat_damage": 16,
       "durability": 115,
-      "hunger_cost": 1.3,
+      "hunger_cost": 0.8,
       "desc": "【不可出售】锋利铁斧，2 下砍倒大树。"
     },
     {
@@ -642,7 +1704,7 @@
       "power": 75,
       "combat_damage": 22,
       "durability": 165,
-      "hunger_cost": 1.1,
+      "hunger_cost": 0.7,
       "desc": "【不可出售】华贵精金斧，极高伐木效率与耐久。"
     },
     {
@@ -657,7 +1719,7 @@
       "power": 120,
       "combat_damage": 30,
       "durability": 300,
-      "hunger_cost": 0.8,
+      "hunger_cost": 0.5,
       "desc": "【不可出售】1 斧瞬砍整棵大树，顶级伐木神器！"
     },
     {
@@ -672,7 +1734,7 @@
       "power": 25,
       "combat_damage": 10,
       "durability": 45,
-      "hunger_cost": 2.0,
+      "hunger_cost": 1.2,
       "desc": "【不可出售】初级采矿镐，可开采岩石、铜矿与铁矿。"
     },
     {
@@ -687,7 +1749,7 @@
       "power": 38,
       "combat_damage": 13,
       "durability": 80,
-      "hunger_cost": 1.8,
+      "hunger_cost": 1.1,
       "desc": "【不可出售】进阶铜镐，可开采【金矿脉】！"
     },
     {
@@ -702,7 +1764,7 @@
       "power": 55,
       "combat_damage": 16,
       "durability": 120,
-      "hunger_cost": 1.6,
+      "hunger_cost": 1.0,
       "desc": "【不可出售】坚固铁镐，可开采【钻石原石矿脉】！"
     },
     {
@@ -717,7 +1779,7 @@
       "power": 85,
       "combat_damage": 22,
       "durability": 175,
-      "hunger_cost": 1.3,
+      "hunger_cost": 0.8,
       "desc": "【不可出售】高阶金镐，快速击碎各类高硬度矿石。"
     },
     {
@@ -732,7 +1794,7 @@
       "power": 160,
       "combat_damage": 30,
       "durability": 320,
-      "hunger_cost": 1.0,
+      "hunger_cost": 0.6,
       "desc": "【不可出售】1 镐瞬碎包括钻石矿在内的任何岩石矿脉！"
     },
     {
@@ -740,14 +1802,17 @@
       "name": "石锄",
       "category": "tool",
       "tool_type": "hoe",
-      "charge_area": [1, 1],
+      "charge_area": [
+        1,
+        1
+      ],
       "max_stack": 1,
       "sellable": false,
       "sell_price": 0,
       "power": 1,
       "combat_damage": 8,
       "durability": 50,
-      "hunger_cost": 1.5,
+      "hunger_cost": 0.9,
       "desc": "【不可出售】左键开垦草地，也能挖取成熟的地下作物。"
     },
     {
@@ -755,14 +1820,17 @@
       "name": "铜锄",
       "category": "tool",
       "tool_type": "hoe",
-      "charge_area": [3, 1],
+      "charge_area": [
+        3,
+        1
+      ],
       "max_stack": 1,
       "sellable": false,
       "sell_price": 0,
       "power": 1,
       "combat_damage": 10,
       "durability": 85,
-      "hunger_cost": 1.3,
+      "hunger_cost": 0.8,
       "desc": "【不可出售】按住左键蓄力可一次开垦前方 1×3 直线耕地，也能整片挖取成熟的地下作物。"
     },
     {
@@ -770,14 +1838,17 @@
       "name": "铁锄",
       "category": "tool",
       "tool_type": "hoe",
-      "charge_area": [3, 2],
+      "charge_area": [
+        3,
+        2
+      ],
       "max_stack": 1,
       "sellable": false,
       "sell_price": 0,
       "power": 1,
       "combat_damage": 12,
       "durability": 130,
-      "hunger_cost": 1.2,
+      "hunger_cost": 0.7,
       "desc": "【不可出售】按住左键蓄力可一次开垦前方 2×3（6格）耕地，也能整片挖取成熟的地下作物。"
     },
     {
@@ -785,14 +1856,17 @@
       "name": "金锄",
       "category": "tool",
       "tool_type": "hoe",
-      "charge_area": [3, 3],
+      "charge_area": [
+        3,
+        3
+      ],
       "max_stack": 1,
       "sellable": false,
       "sell_price": 0,
       "power": 1,
       "combat_damage": 15,
       "durability": 180,
-      "hunger_cost": 1.0,
+      "hunger_cost": 0.6,
       "desc": "【不可出售】按住左键蓄力可一次开垦 3×3（9格）耕地，也能整片挖取成熟的地下作物。"
     },
     {
@@ -800,14 +1874,17 @@
       "name": "钻石神锄",
       "category": "tool",
       "tool_type": "hoe",
-      "charge_area": [5, 5],
+      "charge_area": [
+        5,
+        5
+      ],
       "max_stack": 1,
       "sellable": false,
       "sell_price": 0,
       "power": 1,
       "combat_damage": 20,
       "durability": 320,
-      "hunger_cost": 0.8,
+      "hunger_cost": 0.5,
       "desc": "【不可出售】按住左键蓄力可一次开垦 5×5（25格）大片农田，也能整片挖取成熟的地下作物。"
     },
     {
@@ -815,12 +1892,15 @@
       "name": "木水壶",
       "category": "tool",
       "tool_type": "watering_can",
-      "charge_area": [1, 1],
+      "charge_area": [
+        1,
+        1
+      ],
       "max_stack": 1,
       "sellable": false,
       "sell_price": 0,
       "max_water": 12,
-      "hunger_cost": 1.0,
+      "hunger_cost": 0.6,
       "desc": "【不可出售】容量 12 格水，靠近水边左键装水。"
     },
     {
@@ -828,12 +1908,15 @@
       "name": "铜水壶",
       "category": "tool",
       "tool_type": "watering_can",
-      "charge_area": [3, 1],
+      "charge_area": [
+        3,
+        1
+      ],
       "max_stack": 1,
       "sellable": false,
       "sell_price": 0,
       "max_water": 24,
-      "hunger_cost": 0.9,
+      "hunger_cost": 0.5,
       "desc": "【不可出售】容量 24 格水，按住左键蓄力可一次浇灌前方 1×3 格耕地！"
     },
     {
@@ -841,12 +1924,15 @@
       "name": "金水壶",
       "category": "tool",
       "tool_type": "watering_can",
-      "charge_area": [3, 3],
+      "charge_area": [
+        3,
+        3
+      ],
       "max_stack": 1,
       "sellable": false,
       "sell_price": 0,
       "max_water": 45,
-      "hunger_cost": 0.8,
+      "hunger_cost": 0.5,
       "desc": "【不可出售】容量 45 格水，按住左键蓄力可一次浇灌 3×3（9格）耕地！"
     },
     {
@@ -854,12 +1940,15 @@
       "name": "钻石水壶",
       "category": "tool",
       "tool_type": "watering_can",
-      "charge_area": [5, 5],
+      "charge_area": [
+        5,
+        5
+      ],
       "max_stack": 1,
       "sellable": false,
       "sell_price": 0,
       "max_water": 90,
-      "hunger_cost": 0.6,
+      "hunger_cost": 0.4,
       "desc": "【不可出售】容量 90 格水，按住左键蓄力可一次浇灌 5×5（25格）农田！"
     },
     {
@@ -872,7 +1961,7 @@
       "sell_price": 0,
       "combat_damage": 20,
       "durability": 55,
-      "hunger_cost": 1.5,
+      "hunger_cost": 0.9,
       "desc": "【不可出售】轻便长矛，按住左键连续挥刺（20伤害）。"
     },
     {
@@ -885,7 +1974,7 @@
       "sell_price": 0,
       "combat_damage": 38,
       "durability": 130,
-      "hunger_cost": 1.5,
+      "hunger_cost": 0.9,
       "desc": "【不可出售】精锻铁剑（38伤害）。"
     },
     {
@@ -898,7 +1987,7 @@
       "sell_price": 0,
       "combat_damage": 54,
       "durability": 180,
-      "hunger_cost": 1.4,
+      "hunger_cost": 0.8,
       "desc": "【不可出售】黄金锻造利刃（54伤害）。"
     },
     {
@@ -911,7 +2000,7 @@
       "sell_price": 0,
       "combat_damage": 80,
       "durability": 320,
-      "hunger_cost": 1.2,
+      "hunger_cost": 0.7,
       "desc": "【不可出售】终极近战神兵（80伤害），横扫荒野！"
     },
     {
@@ -924,7 +2013,7 @@
       "sell_price": 0,
       "combat_damage": 24,
       "durability": 75,
-      "hunger_cost": 1.0,
+      "hunger_cost": 0.6,
       "desc": "【不可出售】远程猎弓（24伤害），需背包有【羽箭】。"
     },
     {
@@ -937,7 +2026,7 @@
       "sell_price": 0,
       "combat_damage": 42,
       "durability": 140,
-      "hunger_cost": 1.0,
+      "hunger_cost": 0.6,
       "desc": "【不可出售】高威力复合铁弓（42伤害），需消耗【羽箭】。"
     },
     {
@@ -1126,7 +2215,7 @@
       "sell_price": 0,
       "defense": 2,
       "warmth": 16,
-      "speed_bonus": 0.10,
+      "speed_bonus": 0.1,
       "visual_color": "#388e3c",
       "desc": "【披风·不可出售】防御+2，保暖+16，移速+10%。"
     },
@@ -1180,7 +2269,7 @@
       "sell_price": 0,
       "defense": 3,
       "hunger_save": 0.35,
-      "speed_bonus": 0.10,
+      "speed_bonus": 0.1,
       "glow_radius": 5.5,
       "visual_color": "#84ffff",
       "desc": "【戒指·不可出售】防御+3，饱食减耗35%，移速+10%，并散发 5.5 格璀璨随身光芒！"
@@ -1190,7 +2279,10 @@
       "name": "篝火",
       "category": "structure",
       "structure_id": "campfire",
-      "size": [1, 1],
+      "size": [
+        1,
+        1
+      ],
       "blocks": true,
       "max_stack": 10,
       "sellable": false,
@@ -1202,7 +2294,10 @@
       "name": "石制熔炉",
       "category": "structure",
       "structure_id": "stone_furnace",
-      "size": [1, 1],
+      "size": [
+        1,
+        1
+      ],
       "blocks": true,
       "max_stack": 10,
       "sellable": false,
@@ -1210,11 +2305,29 @@
       "desc": "【不可出售】靠近按 E 打开冶炼界面：添木头或木炭将铜/铁/金矿石与原钻烧炼成锭！"
     },
     {
+      "id": "repair_bench",
+      "name": "铁砧修补台",
+      "category": "structure",
+      "structure_id": "repair_bench",
+      "size": [
+        1,
+        1
+      ],
+      "blocks": true,
+      "max_stack": 10,
+      "sellable": false,
+      "sell_price": 0,
+      "desc": "【不可出售】靠近按 E 打开修补界面：用少量石材或金属锭将残血/破损的工具与武器修满耐久（室内外皆可放置）。"
+    },
+    {
       "id": "workbench",
       "name": "木工工作台",
       "category": "structure",
       "structure_id": "workbench",
-      "size": [2, 1],
+      "size": [
+        2,
+        1
+      ],
       "blocks": true,
       "max_stack": 10,
       "sellable": false,
@@ -1226,7 +2339,10 @@
       "name": "四格烹饪锅",
       "category": "structure",
       "structure_id": "cookpot",
-      "size": [1, 1],
+      "size": [
+        1,
+        1
+      ],
       "blocks": true,
       "max_stack": 10,
       "sellable": false,
@@ -1239,7 +2355,10 @@
       "category": "structure",
       "structure_id": "sprinkler_t1",
       "sprinkler_size": 3,
-      "size": [1, 1],
+      "size": [
+        1,
+        1
+      ],
       "blocks": true,
       "max_stack": 20,
       "sellable": false,
@@ -1252,7 +2371,10 @@
       "category": "structure",
       "structure_id": "sprinkler_t2",
       "sprinkler_size": 4,
-      "size": [1, 1],
+      "size": [
+        1,
+        1
+      ],
       "blocks": true,
       "max_stack": 20,
       "sellable": false,
@@ -1265,7 +2387,10 @@
       "category": "structure",
       "structure_id": "sprinkler_t3",
       "sprinkler_size": 5,
-      "size": [1, 1],
+      "size": [
+        1,
+        1
+      ],
       "blocks": true,
       "max_stack": 20,
       "sellable": false,
@@ -1277,7 +2402,10 @@
       "name": "温馨农舍木屋",
       "category": "structure",
       "structure_id": "farmhouse",
-      "size": [3, 3],
+      "size": [
+        3,
+        3
+      ],
       "blocks": true,
       "max_stack": 5,
       "sellable": false,
@@ -1289,7 +2417,10 @@
       "name": "储物木箱",
       "category": "structure",
       "structure_id": "chest",
-      "size": [1, 1],
+      "size": [
+        1,
+        1
+      ],
       "blocks": true,
       "max_stack": 10,
       "sellable": false,
@@ -1301,7 +2432,10 @@
       "name": "简易帐篷",
       "category": "structure",
       "structure_id": "tent",
-      "size": [2, 2],
+      "size": [
+        2,
+        2
+      ],
       "blocks": true,
       "max_stack": 10,
       "sellable": false,
@@ -1313,7 +2447,10 @@
       "name": "木栅栏",
       "category": "structure",
       "structure_id": "wood_fence",
-      "size": [1, 1],
+      "size": [
+        1,
+        1
+      ],
       "blocks": true,
       "max_stack": 50,
       "sellable": false,
@@ -1325,7 +2462,10 @@
       "name": "木质地板",
       "category": "structure",
       "structure_id": "wood_floor",
-      "size": [1, 1],
+      "size": [
+        1,
+        1
+      ],
       "blocks": false,
       "is_floor_tile": true,
       "max_stack": 50,
@@ -1338,92 +2478,1088 @@
       "name": "出货箱",
       "category": "structure",
       "structure_id": "shipping_bin",
-      "size": [1, 1],
+      "size": [
+        1,
+        1
+      ],
       "blocks": true,
       "max_stack": 10,
       "sellable": false,
       "sell_price": 0,
       "desc": "【不可出售】放入可售作物与料理，次日清晨自动结算为金币。"
     },
-    {"id": "compost_bin", "name": "堆肥箱", "category": "structure", "structure_id": "compost_bin", "size": [1, 1], "blocks": true, "max_stack": 10, "sellable": false, "desc": "投入干草、野花、蘑菇或作物发酵成肥。可用动物粪便加快发酵。"},
-    {"id": "grain_mill", "name": "手摇石磨", "category": "structure", "structure_id": "grain_mill", "size": [1, 1], "blocks": true, "max_stack": 10, "sellable": false, "desc": "将谷物磨粉，研碎辣椒，或用花生和向日葵榨油。"},
-    {"id": "pickle_crock", "name": "腌菜缸", "category": "structure", "structure_id": "pickle_crock", "size": [1, 1], "blocks": true, "max_stack": 10, "sellable": false, "desc": "用食盐腌制蔬菜。食盐可在货摊物资页购买。"},
-    {"id": "kneading_board", "name": "揉面案板", "category": "structure", "structure_id": "kneading_board", "size": [1, 1], "blocks": true, "max_stack": 10, "sellable": false, "desc": "用面粉和米粉揉面、擀面条，清水由案板配备。"},
-    {"id": "fryer", "name": "油炸锅", "category": "structure", "structure_id": "fryer", "size": [1, 1], "blocks": true, "max_stack": 10, "sellable": false, "desc": "使用食用油炸制薯条、茄盒和鱼排。"},
-    {"id": "bakery", "name": "砖砌烤炉", "category": "structure", "structure_id": "bakery", "size": [1, 1], "blocks": true, "max_stack": 10, "sellable": false, "desc": "烤制面包、玉米饼和甜点，也能烘烤根茎。"},
-    {"id": "sickle", "name": "石镰刀", "category": "tool", "tool_type": "sickle", "max_stack": 1, "sellable": false, "durability": 85, "hunger_cost": 0.9, "desc": "左键收割成熟谷物和留茬叶菜，不会破坏未成熟作物。"},
-    {"id": "compost", "name": "堆肥", "category": "material", "max_stack": 99, "sellable": true, "sell_price": 8, "fertility_bonus": 25, "desc": "堆肥箱发酵获得。选中后对耕地左键施肥，地力 +25，最高 100。"},
-    {"id": "manure", "name": "动物粪便", "category": "material", "max_stack": 99, "sellable": true, "sell_price": 4, "fertility_bonus": 15, "desc": "野兔和野猪会留下粪便。选中后对耕地左键施肥，地力 +15，最高 100。"},
-    {"id": "bone_meal", "name": "怪物骨粉", "category": "material", "max_stack": 99, "sellable": true, "sell_price": 14, "fertility_bonus": 35, "desc": "击败史莱姆和野猪获得。选中后对耕地左键施肥，地力 +35，最高 100。"},
-    {"id": "salt", "name": "食盐", "category": "material", "max_stack": 50, "sellable": true, "sell_price": 1, "can_cookpot": true, "cook_tags": {"seasoning": 1}, "desc": "货摊的物资页有售。用于腌菜，也能给汤调味。"},
-    {"id": "flour", "name": "面粉", "category": "material", "max_stack": 50, "sellable": true, "sell_price": 21, "can_cookpot": true, "cook_tags": {"grain": 1}, "desc": "用小麦或大麦研磨，可在揉面案板制作面团。"},
-    {"id": "rice_flour", "name": "米粉", "category": "material", "max_stack": 50, "sellable": true, "sell_price": 24, "can_cookpot": true, "cook_tags": {"grain": 1}, "desc": "用稻米研磨，可揉成米团。"},
-    {"id": "cornmeal", "name": "玉米粉", "category": "material", "max_stack": 50, "sellable": true, "sell_price": 27, "can_cookpot": true, "cook_tags": {"grain": 1}, "desc": "玉米研磨而成，适合熬粥和烤饼。"},
-    {"id": "sorghum_meal", "name": "高粱粉", "category": "material", "max_stack": 50, "sellable": true, "sell_price": 24, "can_cookpot": true, "cook_tags": {"grain": 1}, "desc": "高粱研磨而成，可熬粥或做杂粮面团。"},
-    {"id": "chili_powder", "name": "辣椒粉", "category": "material", "max_stack": 50, "sellable": true, "sell_price": 14, "can_cookpot": true, "cook_tags": {"seasoning": 1}, "desc": "用辣椒在石磨研磨，可做辣味汤底。"},
-    {"id": "cooking_oil", "name": "食用油", "category": "material", "max_stack": 50, "sellable": true, "sell_price": 16, "can_cookpot": true, "cook_tags": {"seasoning": 1}, "desc": "把花生或向日葵放进石磨榨油，也可在货摊购买。"},
-    {"id": "dough", "name": "面团", "category": "material", "max_stack": 50, "sellable": true, "sell_price": 26, "can_cookpot": true, "cook_tags": {"grain": 1}, "desc": "用面粉在揉面案板制作，可擀面条、烤面包或包饺子。"},
-    {"id": "noodles", "name": "鲜面条", "category": "material", "max_stack": 50, "sellable": true, "sell_price": 32, "can_cookpot": true, "cook_tags": {"grain": 1}, "desc": "在案板上擀制面团，适合煮汤面。"},
-    {"id": "rice_dough", "name": "米团", "category": "material", "max_stack": 50, "sellable": true, "sell_price": 32, "can_cookpot": true, "cook_tags": {"grain": 1}, "desc": "在案板上揉制米粉，可做汤圆或米糕。"},
-    {"id": "pumpkin_dough", "name": "南瓜面团", "category": "material", "max_stack": 50, "sellable": true, "sell_price": 74, "can_cookpot": true, "cook_tags": {"grain": 1}, "desc": "在案板混合面粉和南瓜，可烤南瓜派或煮甜汤。"},
-    {"id": "pickle", "name": "酸黄瓜", "category": "food", "max_stack": 30, "sellable": true, "sell_price": 36, "hunger": 26, "hp": 5, "can_cookpot": true, "cook_tags": {"veggie": 1.0}, "desc": "腌菜缸制成。恢复 26 饱食、5 生命，可直接食用或入锅。"},
-    {"id": "kimchi", "name": "辣白菜", "category": "food", "max_stack": 30, "sellable": true, "sell_price": 39, "hunger": 32, "hp": 6, "can_cookpot": true, "cook_tags": {"veggie": 1.0}, "desc": "腌菜缸制成。恢复 32 饱食、6 生命，可直接食用或入锅。"},
-    {"id": "pickled_radish", "name": "甜脆萝卜", "category": "food", "max_stack": 30, "sellable": true, "sell_price": 47, "hunger": 28, "hp": 5, "can_cookpot": true, "cook_tags": {"veggie": 1.0}, "desc": "腌菜缸制成。恢复 28 饱食、5 生命，可直接食用或入锅。"},
-    {"id": "pickled_garlic", "name": "糖醋蒜", "category": "food", "max_stack": 30, "sellable": true, "sell_price": 45, "hunger": 24, "hp": 8, "can_cookpot": true, "cook_tags": {"veggie": 1.0}, "desc": "腌菜缸制成。恢复 24 饱食、8 生命，可直接食用或入锅。"},
-    {"id": "pickled_beet", "name": "酸甜菜根", "category": "food", "max_stack": 30, "sellable": true, "sell_price": 56, "hunger": 32, "hp": 10, "can_cookpot": true, "cook_tags": {"veggie": 1.0}, "desc": "腌菜缸制成。恢复 32 饱食、10 生命，可直接食用或入锅。"},
-    {"id": "pickled_pepper", "name": "腌甜椒", "category": "food", "max_stack": 30, "sellable": true, "sell_price": 38, "hunger": 24, "hp": 6, "can_cookpot": true, "cook_tags": {"veggie": 1.0}, "desc": "腌菜缸制成。恢复 24 饱食、6 生命，可直接食用或入锅。"},
-    {"id": "fries", "name": "黄金薯条", "category": "food", "max_stack": 30, "sellable": true, "sell_price": 51, "hunger": 42, "hp": 8, "can_cookpot": true, "cook_tags": {"veggie": 1.0}, "desc": "油炸锅制成。恢复 42 饱食、8 生命，可直接食用或入锅。"},
-    {"id": "fried_eggplant", "name": "香酥茄盒", "category": "food", "max_stack": 30, "sellable": true, "sell_price": 88, "hunger": 62, "hp": 16, "can_cookpot": true, "cook_tags": {"veggie": 1.0}, "desc": "油炸锅制成。恢复 62 饱食、16 生命，可直接食用或入锅。"},
-    {"id": "fish_cutlet", "name": "炸鱼排", "category": "food", "max_stack": 30, "sellable": true, "sell_price": 68, "hunger": 60, "hp": 15, "can_cookpot": true, "cook_tags": {"meat": 1.0}, "desc": "油炸锅制成。恢复 60 饱食、15 生命，可直接食用或入锅。"},
-    {"id": "onion_rings", "name": "洋葱圈", "category": "food", "max_stack": 30, "sellable": true, "sell_price": 95, "hunger": 52, "hp": 9, "can_cookpot": true, "cook_tags": {"veggie": 1.0}, "desc": "油炸锅制成。恢复 52 饱食、9 生命，可直接食用或入锅。"},
-    {"id": "fried_dough", "name": "香酥油条", "category": "food", "max_stack": 30, "sellable": true, "sell_price": 54, "hunger": 40, "hp": 6, "can_cookpot": true, "cook_tags": {"grain": 1.0}, "desc": "油炸锅制成。恢复 40 饱食、6 生命，可直接食用或入锅。"},
-    {"id": "taro_chips", "name": "脆芋片", "category": "food", "max_stack": 30, "sellable": true, "sell_price": 72, "hunger": 46, "hp": 10, "can_cookpot": true, "cook_tags": {"veggie": 1.0}, "desc": "油炸锅制成。恢复 46 饱食、10 生命，可直接食用或入锅。"},
-    {"id": "bread", "name": "麦香面包", "category": "food", "max_stack": 30, "sellable": true, "sell_price": 39, "hunger": 46, "hp": 8, "can_cookpot": true, "cook_tags": {"grain": 1.0}, "desc": "砖砌烤炉制成。恢复 46 饱食、8 生命，可直接食用或入锅。"},
-    {"id": "pumpkin_pie", "name": "南瓜派", "category": "food", "max_stack": 30, "sellable": true, "sell_price": 99, "hunger": 71, "hp": 20, "can_cookpot": true, "cook_tags": {"grain": 1.0}, "desc": "砖砌烤炉制成。恢复 71 饱食、20 生命，可直接食用或入锅。"},
-    {"id": "cornbread", "name": "玉米饼", "category": "food", "max_stack": 30, "sellable": true, "sell_price": 68, "hunger": 53, "hp": 12, "can_cookpot": true, "cook_tags": {"grain": 1.0}, "desc": "砖砌烤炉制成。恢复 53 饱食、12 生命，可直接食用或入锅。"},
-    {"id": "roast_yam", "name": "烤红薯", "category": "food", "max_stack": 30, "sellable": true, "sell_price": 49, "hunger": 42, "hp": 12, "can_cookpot": true, "cook_tags": {"veggie": 1.0}, "desc": "砖砌烤炉制成。恢复 42 饱食、12 生命，可直接食用或入锅。"},
-    {"id": "berry_tart", "name": "浆果挞", "category": "food", "max_stack": 30, "sellable": true, "sell_price": 65, "hunger": 51, "hp": 16, "can_cookpot": true, "cook_tags": {"fruit": 1.0}, "desc": "砖砌烤炉制成。恢复 51 饱食、16 生命，可直接食用或入锅。"},
-    {"id": "rice_cake", "name": "年糕", "category": "food", "max_stack": 30, "sellable": true, "sell_price": 44, "hunger": 43, "hp": 9, "can_cookpot": true, "cook_tags": {"grain": 1.0}, "desc": "砖砌烤炉制成。恢复 43 饱食、9 生命，可直接食用或入锅。"},
-    {"id": "roasted_peanuts", "name": "烤花生", "category": "food", "max_stack": 30, "sellable": true, "sell_price": 31, "hunger": 26, "hp": 5, "can_cookpot": true, "cook_tags": {"grain": 1.0}, "desc": "砖砌烤炉制成。恢复 26 饱食、5 生命，可直接食用或入锅。"},
-    {"id": "tomato_noodles", "name": "番茄汤面", "category": "food", "max_stack": 20, "sellable": true, "sell_price": 78, "hunger": 70, "hp": 22, "buff": "warm", "buff_duration": 180.0, "desc": "四格烹饪锅料理。恢复 70 饱食、22 生命，暖身 180 秒。"},
-    {"id": "beef_noodles", "name": "田野肉酱面", "category": "food", "max_stack": 20, "sellable": true, "sell_price": 119, "hunger": 84, "hp": 28, "buff": "hunger_save", "buff_duration": 180.0, "desc": "四格烹饪锅料理。恢复 84 饱食、28 生命，节饥 180 秒。"},
-    {"id": "pickle_noodles", "name": "酸菜鱼汤面", "category": "food", "max_stack": 20, "sellable": true, "sell_price": 108, "hunger": 74, "hp": 29, "buff": "warm", "buff_duration": 180.0, "desc": "四格烹饪锅料理。恢复 74 饱食、29 生命，暖身 180 秒。"},
-    {"id": "sesame_noodles", "name": "花生凉面", "category": "food", "max_stack": 20, "sellable": true, "sell_price": 102, "hunger": 70, "hp": 20, "buff": "cool", "buff_duration": 180.0, "desc": "四格烹饪锅料理。恢复 70 饱食、20 生命，消暑 180 秒。"},
-    {"id": "dumpling", "name": "韭菜水饺", "category": "food", "max_stack": 20, "sellable": true, "sell_price": 92, "hunger": 82, "hp": 25, "buff": "hunger_save", "buff_duration": 180.0, "desc": "四格烹饪锅料理。恢复 82 饱食、25 生命，节饥 180 秒。"},
-    {"id": "mushroom_bun", "name": "菌菇菜包", "category": "food", "max_stack": 20, "sellable": true, "sell_price": 89, "hunger": 72, "hp": 21, "buff": "warm", "buff_duration": 180.0, "desc": "四格烹饪锅料理。恢复 72 饱食、21 生命，暖身 180 秒。"},
-    {"id": "tangyuan", "name": "花生汤圆", "category": "food", "max_stack": 20, "sellable": true, "sell_price": 93, "hunger": 75, "hp": 26, "buff": "warm", "buff_duration": 180.0, "desc": "四格烹饪锅料理。恢复 75 饱食、26 生命，暖身 180 秒。"},
-    {"id": "taro_balls", "name": "芋圆甜汤", "category": "food", "max_stack": 20, "sellable": true, "sell_price": 112, "hunger": 78, "hp": 30, "buff": "cool", "buff_duration": 180.0, "desc": "四格烹饪锅料理。恢复 78 饱食、30 生命，消暑 180 秒。"},
-    {"id": "pumpkin_balls", "name": "南瓜面疙瘩", "category": "food", "max_stack": 20, "sellable": true, "sell_price": 140, "hunger": 84, "hp": 29, "buff": "warm", "buff_duration": 180.0, "desc": "四格烹饪锅料理。恢复 84 饱食、29 生命，暖身 180 秒。"},
-    {"id": "spicy_rice_cake", "name": "辣炒年糕", "category": "food", "max_stack": 20, "sellable": true, "sell_price": 111, "hunger": 79, "hp": 25, "buff": "warm", "buff_duration": 180.0, "desc": "四格烹饪锅料理。恢复 79 饱食、25 生命，暖身 180 秒。"},
-    {"id": "fish_rice", "name": "香酥鱼排饭", "category": "food", "max_stack": 20, "sellable": true, "sell_price": 138, "hunger": 88, "hp": 28, "buff": "hunger_save", "buff_duration": 180.0, "desc": "四格烹饪锅料理。恢复 88 饱食、28 生命，节饥 180 秒。"},
-    {"id": "omelet_rice", "name": "田园蔬菜烩饭", "category": "food", "max_stack": 20, "sellable": true, "sell_price": 122, "hunger": 78, "hp": 22, "buff": "hunger_save", "buff_duration": 180.0, "desc": "四格烹饪锅料理。恢复 78 饱食、22 生命，节饥 180 秒。"},
-    {"id": "coming_home", "name": "番茄土豆炖肉", "category": "food", "max_stack": 20, "sellable": true, "sell_price": 105, "hunger": 88, "hp": 30, "buff": "warm", "buff_duration": 180.0, "desc": "四格烹饪锅料理。恢复 88 饱食、30 生命，暖身 180 秒。"},
-    {"id": "pepper_stew", "name": "双椒炖茄子", "category": "food", "max_stack": 20, "sellable": true, "sell_price": 111, "hunger": 79, "hp": 25, "buff": "warm", "buff_duration": 180.0, "desc": "四格烹饪锅料理。恢复 79 饱食、25 生命，暖身 180 秒。"},
-    {"id": "pickle_soup", "name": "酸萝卜鱼汤", "category": "food", "max_stack": 20, "sellable": true, "sell_price": 114, "hunger": 77, "hp": 33, "buff": "warm", "buff_duration": 180.0, "desc": "四格烹饪锅料理。恢复 77 饱食、33 生命，暖身 180 秒。"},
-    {"id": "pumpkin_porridge", "name": "南瓜玉米糊", "category": "food", "max_stack": 20, "sellable": true, "sell_price": 169, "hunger": 72, "hp": 26, "buff": "warm", "buff_duration": 180.0, "desc": "四格烹饪锅料理。恢复 72 饱食、26 生命，暖身 180 秒。"},
-    {"id": "sorghum_congee", "name": "杂粮暖粥", "category": "food", "max_stack": 20, "sellable": true, "sell_price": 107, "hunger": 68, "hp": 21, "buff": "warm", "buff_duration": 180.0, "desc": "四格烹饪锅料理。恢复 68 饱食、21 生命，暖身 180 秒。"},
-    {"id": "spinach_porridge", "name": "菠菜米粥", "category": "food", "max_stack": 20, "sellable": true, "sell_price": 92, "hunger": 62, "hp": 19, "buff": "warm", "buff_duration": 180.0, "desc": "四格烹饪锅料理。恢复 62 饱食、19 生命，暖身 180 秒。"},
-    {"id": "chowder", "name": "玉米土豆浓汤", "category": "food", "max_stack": 20, "sellable": true, "sell_price": 117, "hunger": 80, "hp": 26, "buff": "warm", "buff_duration": 180.0, "desc": "四格烹饪锅料理。恢复 80 饱食、26 生命，暖身 180 秒。"},
-    {"id": "winter_soup", "name": "冬瓜肉丸汤", "category": "food", "max_stack": 20, "sellable": true, "sell_price": 164, "hunger": 90, "hp": 35, "buff": "hunger_save", "buff_duration": 180.0, "desc": "四格烹饪锅料理。恢复 90 饱食、35 生命，节饥 180 秒。"},
-    {"id": "radish_broth", "name": "萝卜清汤", "category": "food", "max_stack": 20, "sellable": true, "sell_price": 86, "hunger": 51, "hp": 21, "buff": "warm", "buff_duration": 180.0, "desc": "四格烹饪锅料理。恢复 51 饱食、21 生命，暖身 180 秒。"},
-    {"id": "cabbage_roll", "name": "翡翠白菜卷", "category": "food", "max_stack": 20, "sellable": true, "sell_price": 110, "hunger": 81, "hp": 27, "buff": "hunger_save", "buff_duration": 180.0, "desc": "四格烹饪锅料理。恢复 81 饱食、27 生命，节饥 180 秒。"},
-    {"id": "bean_stew", "name": "双豆焖肉", "category": "food", "max_stack": 20, "sellable": true, "sell_price": 105, "hunger": 83, "hp": 24, "buff": "hunger_save", "buff_duration": 180.0, "desc": "四格烹饪锅料理。恢复 83 饱食、24 生命，节饥 180 秒。"},
-    {"id": "green_soup", "name": "青翠蔬菜汤", "category": "food", "max_stack": 20, "sellable": true, "sell_price": 132, "hunger": 68, "hp": 30, "buff": "warm", "buff_duration": 180.0, "desc": "四格烹饪锅料理。恢复 68 饱食、30 生命，暖身 180 秒。"},
-    {"id": "cauliflower_soup", "name": "蒜香花椰浓汤", "category": "food", "max_stack": 20, "sellable": true, "sell_price": 196, "hunger": 77, "hp": 30, "buff": "warm", "buff_duration": 180.0, "desc": "四格烹饪锅料理。恢复 77 饱食、30 生命，暖身 180 秒。"},
-    {"id": "saute", "name": "脆炒三鲜", "category": "food", "max_stack": 20, "sellable": true, "sell_price": 105, "hunger": 68, "hp": 21, "buff": "hunger_save", "buff_duration": 180.0, "desc": "四格烹饪锅料理。恢复 68 饱食、21 生命，节饥 180 秒。"},
-    {"id": "beet_salad", "name": "红宝石沙拉", "category": "food", "max_stack": 20, "sellable": true, "sell_price": 154, "hunger": 63, "hp": 29, "buff": "cool", "buff_duration": 180.0, "desc": "四格烹饪锅料理。恢复 63 饱食、29 生命，消暑 180 秒。"},
-    {"id": "cucumber_salad", "name": "凉拌黄瓜", "category": "food", "max_stack": 20, "sellable": true, "sell_price": 89, "hunger": 44, "hp": 16, "buff": "cool", "buff_duration": 180.0, "desc": "四格烹饪锅料理。恢复 44 饱食、16 生命，消暑 180 秒。"},
-    {"id": "spring_salad", "name": "春日沙拉", "category": "food", "max_stack": 20, "sellable": true, "sell_price": 126, "hunger": 55, "hp": 23, "buff": "cool", "buff_duration": 180.0, "desc": "四格烹饪锅料理。恢复 55 饱食、23 生命，消暑 180 秒。"},
-    {"id": "peanut_soup", "name": "花生芋头羹", "category": "food", "max_stack": 20, "sellable": true, "sell_price": 110, "hunger": 76, "hp": 26, "buff": "warm", "buff_duration": 180.0, "desc": "四格烹饪锅料理。恢复 76 饱食、26 生命，暖身 180 秒。"},
-    {"id": "summer_ice", "name": "夏瓜冰饮", "category": "food", "max_stack": 20, "sellable": true, "sell_price": 129, "hunger": 50, "hp": 30, "buff": "cool", "buff_duration": 180.0, "desc": "四格烹饪锅料理。恢复 50 饱食、30 生命，消暑 180 秒。"},
-    {"id": "berry_pudding", "name": "三莓米布丁", "category": "food", "max_stack": 20, "sellable": true, "sell_price": 118, "hunger": 66, "hp": 34, "buff": "cool", "buff_duration": 180.0, "desc": "四格烹饪锅料理。恢复 66 饱食、34 生命，消暑 180 秒。"},
-    {"id": "fruit_punch", "name": "林间果茶", "category": "food", "max_stack": 20, "sellable": true, "sell_price": 93, "hunger": 48, "hp": 25, "buff": "cool", "buff_duration": 180.0, "desc": "四格烹饪锅料理。恢复 48 饱食、25 生命，消暑 180 秒。"},
-    {"id": "pepper_fish", "name": "香辣烤鱼煲", "category": "food", "max_stack": 20, "sellable": true, "sell_price": 101, "hunger": 76, "hp": 32, "buff": "warm", "buff_duration": 180.0, "desc": "四格烹饪锅料理。恢复 76 饱食、32 生命，暖身 180 秒。"},
-    {"id": "sandwich", "name": "脆蔬三明治", "category": "food", "max_stack": 20, "sellable": true, "sell_price": 153, "hunger": 81, "hp": 26, "buff": "hunger_save", "buff_duration": 180.0, "desc": "四格烹饪锅料理。恢复 81 饱食、26 生命，节饥 180 秒。"},
-    {"id": "snack_plate", "name": "农庄炸物拼盘", "category": "food", "max_stack": 20, "sellable": true, "sell_price": 274, "hunger": 95, "hp": 34, "buff": "hunger_save", "buff_duration": 180.0, "desc": "四格烹饪锅料理。恢复 95 饱食、34 生命，节饥 180 秒。"},
-    {"id": "crispy_bowl", "name": "酥茄盖饭", "category": "food", "max_stack": 20, "sellable": true, "sell_price": 169, "hunger": 86, "hp": 27, "buff": "hunger_save", "buff_duration": 180.0, "desc": "四格烹饪锅料理。恢复 86 饱食、27 生命，节饥 180 秒。"},
-    {"id": "taro_salad", "name": "芋片田园沙拉", "category": "food", "max_stack": 20, "sellable": true, "sell_price": 154, "hunger": 72, "hp": 21, "buff": "cool", "buff_duration": 180.0, "desc": "四格烹饪锅料理。恢复 72 饱食、21 生命，消暑 180 秒。"},
-    {"id": "breakfast", "name": "玉米粥配油条", "category": "food", "max_stack": 20, "sellable": true, "sell_price": 111, "hunger": 73, "hp": 23, "buff": "hunger_save", "buff_duration": 180.0, "desc": "四格烹饪锅料理。恢复 73 饱食、23 生命，节饥 180 秒。"},
-    {"id": "harvest_bowl", "name": "丰收蔬菜煲", "category": "food", "max_stack": 20, "sellable": true, "sell_price": 168, "hunger": 90, "hp": 30, "buff": "warm", "buff_duration": 180.0, "desc": "四格烹饪锅料理。恢复 90 饱食、30 生命，暖身 180 秒。"}
+    {
+      "id": "compost_bin",
+      "name": "堆肥箱",
+      "category": "structure",
+      "structure_id": "compost_bin",
+      "size": [
+        1,
+        1
+      ],
+      "blocks": true,
+      "max_stack": 10,
+      "sellable": false,
+      "desc": "投入干草、野花、蘑菇或作物发酵成肥。可用动物粪便加快发酵。"
+    },
+    {
+      "id": "grain_mill",
+      "name": "手摇石磨",
+      "category": "structure",
+      "structure_id": "grain_mill",
+      "size": [
+        1,
+        1
+      ],
+      "blocks": true,
+      "max_stack": 10,
+      "sellable": false,
+      "desc": "将谷物磨粉，研碎辣椒，或用花生和向日葵榨油。"
+    },
+    {
+      "id": "pickle_crock",
+      "name": "腌菜缸",
+      "category": "structure",
+      "structure_id": "pickle_crock",
+      "size": [
+        1,
+        1
+      ],
+      "blocks": true,
+      "max_stack": 10,
+      "sellable": false,
+      "desc": "用食盐腌制蔬菜。食盐可在货摊物资页购买。"
+    },
+    {
+      "id": "kneading_board",
+      "name": "揉面案板",
+      "category": "structure",
+      "structure_id": "kneading_board",
+      "size": [
+        1,
+        1
+      ],
+      "blocks": true,
+      "max_stack": 10,
+      "sellable": false,
+      "desc": "用面粉和米粉揉面、擀面条，清水由案板配备。"
+    },
+    {
+      "id": "fryer",
+      "name": "油炸锅",
+      "category": "structure",
+      "structure_id": "fryer",
+      "size": [
+        1,
+        1
+      ],
+      "blocks": true,
+      "max_stack": 10,
+      "sellable": false,
+      "desc": "使用食用油炸制薯条、茄盒和鱼排。"
+    },
+    {
+      "id": "bakery",
+      "name": "砖砌烤炉",
+      "category": "structure",
+      "structure_id": "bakery",
+      "size": [
+        1,
+        1
+      ],
+      "blocks": true,
+      "max_stack": 10,
+      "sellable": false,
+      "desc": "烤制面包、玉米饼和甜点，也能烘烤根茎。"
+    },
+    {
+      "id": "sickle",
+      "name": "石镰刀",
+      "category": "tool",
+      "tool_type": "sickle",
+      "max_stack": 1,
+      "sellable": false,
+      "durability": 85,
+      "hunger_cost": 0.5,
+      "desc": "左键收割成熟谷物和留茬叶菜，不会破坏未成熟作物。"
+    },
+    {
+      "id": "compost",
+      "name": "堆肥",
+      "category": "material",
+      "max_stack": 99,
+      "sellable": true,
+      "sell_price": 8,
+      "fertility_bonus": 25,
+      "desc": "堆肥箱发酵获得。选中后对耕地左键施肥，地力 +25，最高 100。"
+    },
+    {
+      "id": "manure",
+      "name": "动物粪便",
+      "category": "material",
+      "max_stack": 99,
+      "sellable": true,
+      "sell_price": 4,
+      "fertility_bonus": 15,
+      "desc": "野兔和野猪会留下粪便。选中后对耕地左键施肥，地力 +15，最高 100。"
+    },
+    {
+      "id": "bone_meal",
+      "name": "怪物骨粉",
+      "category": "material",
+      "max_stack": 99,
+      "sellable": true,
+      "sell_price": 14,
+      "fertility_bonus": 35,
+      "desc": "击败史莱姆和野猪获得。选中后对耕地左键施肥，地力 +35，最高 100。"
+    },
+    {
+      "id": "salt",
+      "name": "食盐",
+      "category": "material",
+      "max_stack": 50,
+      "sellable": true,
+      "sell_price": 1,
+      "can_cookpot": true,
+      "cook_tags": {
+        "seasoning": 1
+      },
+      "desc": "货摊的物资页有售。用于腌菜，也能给汤调味。"
+    },
+    {
+      "id": "flour",
+      "name": "面粉",
+      "category": "material",
+      "max_stack": 50,
+      "sellable": true,
+      "sell_price": 21,
+      "can_cookpot": true,
+      "cook_tags": {
+        "grain": 1
+      },
+      "desc": "用小麦或大麦研磨，可在揉面案板制作面团。"
+    },
+    {
+      "id": "rice_flour",
+      "name": "米粉",
+      "category": "material",
+      "max_stack": 50,
+      "sellable": true,
+      "sell_price": 24,
+      "can_cookpot": true,
+      "cook_tags": {
+        "grain": 1
+      },
+      "desc": "用稻米研磨，可揉成米团。"
+    },
+    {
+      "id": "cornmeal",
+      "name": "玉米粉",
+      "category": "material",
+      "max_stack": 50,
+      "sellable": true,
+      "sell_price": 27,
+      "can_cookpot": true,
+      "cook_tags": {
+        "grain": 1
+      },
+      "desc": "玉米研磨而成，适合熬粥和烤饼。"
+    },
+    {
+      "id": "sorghum_meal",
+      "name": "高粱粉",
+      "category": "material",
+      "max_stack": 50,
+      "sellable": true,
+      "sell_price": 24,
+      "can_cookpot": true,
+      "cook_tags": {
+        "grain": 1
+      },
+      "desc": "高粱研磨而成，可熬粥或做杂粮面团。"
+    },
+    {
+      "id": "chili_powder",
+      "name": "辣椒粉",
+      "category": "material",
+      "max_stack": 50,
+      "sellable": true,
+      "sell_price": 14,
+      "can_cookpot": true,
+      "cook_tags": {
+        "seasoning": 1
+      },
+      "desc": "用辣椒在石磨研磨，可做辣味汤底。"
+    },
+    {
+      "id": "cooking_oil",
+      "name": "食用油",
+      "category": "material",
+      "max_stack": 50,
+      "sellable": true,
+      "sell_price": 16,
+      "can_cookpot": true,
+      "cook_tags": {
+        "seasoning": 1
+      },
+      "desc": "把花生或向日葵放进石磨榨油，也可在货摊购买。"
+    },
+    {
+      "id": "dough",
+      "name": "面团",
+      "category": "material",
+      "max_stack": 50,
+      "sellable": true,
+      "sell_price": 26,
+      "can_cookpot": true,
+      "cook_tags": {
+        "grain": 1
+      },
+      "desc": "用面粉在揉面案板制作，可擀面条、烤面包或包饺子。"
+    },
+    {
+      "id": "noodles",
+      "name": "鲜面条",
+      "category": "material",
+      "max_stack": 50,
+      "sellable": true,
+      "sell_price": 32,
+      "can_cookpot": true,
+      "cook_tags": {
+        "grain": 1
+      },
+      "desc": "在案板上擀制面团，适合煮汤面。"
+    },
+    {
+      "id": "rice_dough",
+      "name": "米团",
+      "category": "material",
+      "max_stack": 50,
+      "sellable": true,
+      "sell_price": 32,
+      "can_cookpot": true,
+      "cook_tags": {
+        "grain": 1
+      },
+      "desc": "在案板上揉制米粉，可做汤圆或米糕。"
+    },
+    {
+      "id": "pumpkin_dough",
+      "name": "南瓜面团",
+      "category": "material",
+      "max_stack": 50,
+      "sellable": true,
+      "sell_price": 74,
+      "can_cookpot": true,
+      "cook_tags": {
+        "grain": 1
+      },
+      "desc": "在案板混合面粉和南瓜，可烤南瓜派或煮甜汤。"
+    },
+    {
+      "id": "pickle",
+      "name": "酸黄瓜",
+      "category": "food",
+      "max_stack": 30,
+      "sellable": true,
+      "sell_price": 36,
+      "hunger": 26,
+      "hp": 5,
+      "can_cookpot": true,
+      "cook_tags": {
+        "veggie": 1.0
+      },
+      "desc": "腌菜缸制成。恢复 26 饱食、5 生命，可直接食用或入锅。"
+    },
+    {
+      "id": "kimchi",
+      "name": "辣白菜",
+      "category": "food",
+      "max_stack": 30,
+      "sellable": true,
+      "sell_price": 39,
+      "hunger": 32,
+      "hp": 6,
+      "can_cookpot": true,
+      "cook_tags": {
+        "veggie": 1.0
+      },
+      "desc": "腌菜缸制成。恢复 32 饱食、6 生命，可直接食用或入锅。"
+    },
+    {
+      "id": "pickled_radish",
+      "name": "甜脆萝卜",
+      "category": "food",
+      "max_stack": 30,
+      "sellable": true,
+      "sell_price": 47,
+      "hunger": 28,
+      "hp": 5,
+      "can_cookpot": true,
+      "cook_tags": {
+        "veggie": 1.0
+      },
+      "desc": "腌菜缸制成。恢复 28 饱食、5 生命，可直接食用或入锅。"
+    },
+    {
+      "id": "pickled_garlic",
+      "name": "糖醋蒜",
+      "category": "food",
+      "max_stack": 30,
+      "sellable": true,
+      "sell_price": 45,
+      "hunger": 24,
+      "hp": 8,
+      "can_cookpot": true,
+      "cook_tags": {
+        "veggie": 1.0
+      },
+      "desc": "腌菜缸制成。恢复 24 饱食、8 生命，可直接食用或入锅。"
+    },
+    {
+      "id": "pickled_beet",
+      "name": "酸甜菜根",
+      "category": "food",
+      "max_stack": 30,
+      "sellable": true,
+      "sell_price": 56,
+      "hunger": 32,
+      "hp": 10,
+      "can_cookpot": true,
+      "cook_tags": {
+        "veggie": 1.0
+      },
+      "desc": "腌菜缸制成。恢复 32 饱食、10 生命，可直接食用或入锅。"
+    },
+    {
+      "id": "pickled_pepper",
+      "name": "腌甜椒",
+      "category": "food",
+      "max_stack": 30,
+      "sellable": true,
+      "sell_price": 38,
+      "hunger": 24,
+      "hp": 6,
+      "can_cookpot": true,
+      "cook_tags": {
+        "veggie": 1.0
+      },
+      "desc": "腌菜缸制成。恢复 24 饱食、6 生命，可直接食用或入锅。"
+    },
+    {
+      "id": "fries",
+      "name": "黄金薯条",
+      "category": "food",
+      "max_stack": 30,
+      "sellable": true,
+      "sell_price": 51,
+      "hunger": 42,
+      "hp": 8,
+      "can_cookpot": true,
+      "cook_tags": {
+        "veggie": 1.0
+      },
+      "desc": "油炸锅制成。恢复 42 饱食、8 生命，可直接食用或入锅。"
+    },
+    {
+      "id": "fried_eggplant",
+      "name": "香酥茄盒",
+      "category": "food",
+      "max_stack": 30,
+      "sellable": true,
+      "sell_price": 88,
+      "hunger": 62,
+      "hp": 16,
+      "can_cookpot": true,
+      "cook_tags": {
+        "veggie": 1.0
+      },
+      "desc": "油炸锅制成。恢复 62 饱食、16 生命，可直接食用或入锅。"
+    },
+    {
+      "id": "fish_cutlet",
+      "name": "炸鱼排",
+      "category": "food",
+      "max_stack": 30,
+      "sellable": true,
+      "sell_price": 68,
+      "hunger": 60,
+      "hp": 15,
+      "can_cookpot": true,
+      "cook_tags": {
+        "meat": 1.0
+      },
+      "desc": "油炸锅制成。恢复 60 饱食、15 生命，可直接食用或入锅。"
+    },
+    {
+      "id": "onion_rings",
+      "name": "洋葱圈",
+      "category": "food",
+      "max_stack": 30,
+      "sellable": true,
+      "sell_price": 95,
+      "hunger": 52,
+      "hp": 9,
+      "can_cookpot": true,
+      "cook_tags": {
+        "veggie": 1.0
+      },
+      "desc": "油炸锅制成。恢复 52 饱食、9 生命，可直接食用或入锅。"
+    },
+    {
+      "id": "fried_dough",
+      "name": "香酥油条",
+      "category": "food",
+      "max_stack": 30,
+      "sellable": true,
+      "sell_price": 54,
+      "hunger": 40,
+      "hp": 6,
+      "can_cookpot": true,
+      "cook_tags": {
+        "grain": 1.0
+      },
+      "desc": "油炸锅制成。恢复 40 饱食、6 生命，可直接食用或入锅。"
+    },
+    {
+      "id": "taro_chips",
+      "name": "脆芋片",
+      "category": "food",
+      "max_stack": 30,
+      "sellable": true,
+      "sell_price": 72,
+      "hunger": 46,
+      "hp": 10,
+      "can_cookpot": true,
+      "cook_tags": {
+        "veggie": 1.0
+      },
+      "desc": "油炸锅制成。恢复 46 饱食、10 生命，可直接食用或入锅。"
+    },
+    {
+      "id": "bread",
+      "name": "麦香面包",
+      "category": "food",
+      "max_stack": 30,
+      "sellable": true,
+      "sell_price": 39,
+      "hunger": 46,
+      "hp": 8,
+      "can_cookpot": true,
+      "cook_tags": {
+        "grain": 1.0
+      },
+      "desc": "砖砌烤炉制成。恢复 46 饱食、8 生命，可直接食用或入锅。"
+    },
+    {
+      "id": "pumpkin_pie",
+      "name": "南瓜派",
+      "category": "food",
+      "max_stack": 30,
+      "sellable": true,
+      "sell_price": 99,
+      "hunger": 71,
+      "hp": 20,
+      "can_cookpot": true,
+      "cook_tags": {
+        "grain": 1.0
+      },
+      "desc": "砖砌烤炉制成。恢复 71 饱食、20 生命，可直接食用或入锅。"
+    },
+    {
+      "id": "cornbread",
+      "name": "玉米饼",
+      "category": "food",
+      "max_stack": 30,
+      "sellable": true,
+      "sell_price": 68,
+      "hunger": 53,
+      "hp": 12,
+      "can_cookpot": true,
+      "cook_tags": {
+        "grain": 1.0
+      },
+      "desc": "砖砌烤炉制成。恢复 53 饱食、12 生命，可直接食用或入锅。"
+    },
+    {
+      "id": "roast_yam",
+      "name": "烤红薯",
+      "category": "food",
+      "max_stack": 30,
+      "sellable": true,
+      "sell_price": 49,
+      "hunger": 42,
+      "hp": 12,
+      "can_cookpot": true,
+      "cook_tags": {
+        "veggie": 1.0
+      },
+      "desc": "砖砌烤炉制成。恢复 42 饱食、12 生命，可直接食用或入锅。"
+    },
+    {
+      "id": "berry_tart",
+      "name": "浆果挞",
+      "category": "food",
+      "max_stack": 30,
+      "sellable": true,
+      "sell_price": 65,
+      "hunger": 51,
+      "hp": 16,
+      "can_cookpot": true,
+      "cook_tags": {
+        "fruit": 1.0
+      },
+      "desc": "砖砌烤炉制成。恢复 51 饱食、16 生命，可直接食用或入锅。"
+    },
+    {
+      "id": "rice_cake",
+      "name": "年糕",
+      "category": "food",
+      "max_stack": 30,
+      "sellable": true,
+      "sell_price": 44,
+      "hunger": 43,
+      "hp": 9,
+      "can_cookpot": true,
+      "cook_tags": {
+        "grain": 1.0
+      },
+      "desc": "砖砌烤炉制成。恢复 43 饱食、9 生命，可直接食用或入锅。"
+    },
+    {
+      "id": "roasted_peanuts",
+      "name": "烤花生",
+      "category": "food",
+      "max_stack": 30,
+      "sellable": true,
+      "sell_price": 31,
+      "hunger": 26,
+      "hp": 5,
+      "can_cookpot": true,
+      "cook_tags": {
+        "grain": 1.0
+      },
+      "desc": "砖砌烤炉制成。恢复 26 饱食、5 生命，可直接食用或入锅。"
+    },
+    {
+      "id": "tomato_noodles",
+      "name": "番茄汤面",
+      "category": "food",
+      "max_stack": 20,
+      "sellable": true,
+      "sell_price": 78,
+      "hunger": 70,
+      "hp": 22,
+      "buff": "warm",
+      "buff_duration": 180.0,
+      "desc": "四格烹饪锅料理。恢复 70 饱食、22 生命，暖身 180 秒。"
+    },
+    {
+      "id": "beef_noodles",
+      "name": "田野肉酱面",
+      "category": "food",
+      "max_stack": 20,
+      "sellable": true,
+      "sell_price": 119,
+      "hunger": 84,
+      "hp": 28,
+      "buff": "hunger_save",
+      "buff_duration": 180.0,
+      "desc": "四格烹饪锅料理。恢复 84 饱食、28 生命，节饥 180 秒。"
+    },
+    {
+      "id": "pickle_noodles",
+      "name": "酸菜鱼汤面",
+      "category": "food",
+      "max_stack": 20,
+      "sellable": true,
+      "sell_price": 108,
+      "hunger": 74,
+      "hp": 29,
+      "buff": "warm",
+      "buff_duration": 180.0,
+      "desc": "四格烹饪锅料理。恢复 74 饱食、29 生命，暖身 180 秒。"
+    },
+    {
+      "id": "sesame_noodles",
+      "name": "花生凉面",
+      "category": "food",
+      "max_stack": 20,
+      "sellable": true,
+      "sell_price": 102,
+      "hunger": 70,
+      "hp": 20,
+      "buff": "cool",
+      "buff_duration": 180.0,
+      "desc": "四格烹饪锅料理。恢复 70 饱食、20 生命，消暑 180 秒。"
+    },
+    {
+      "id": "dumpling",
+      "name": "韭菜水饺",
+      "category": "food",
+      "max_stack": 20,
+      "sellable": true,
+      "sell_price": 92,
+      "hunger": 82,
+      "hp": 25,
+      "buff": "hunger_save",
+      "buff_duration": 180.0,
+      "desc": "四格烹饪锅料理。恢复 82 饱食、25 生命，节饥 180 秒。"
+    },
+    {
+      "id": "mushroom_bun",
+      "name": "菌菇菜包",
+      "category": "food",
+      "max_stack": 20,
+      "sellable": true,
+      "sell_price": 89,
+      "hunger": 72,
+      "hp": 21,
+      "buff": "warm",
+      "buff_duration": 180.0,
+      "desc": "四格烹饪锅料理。恢复 72 饱食、21 生命，暖身 180 秒。"
+    },
+    {
+      "id": "tangyuan",
+      "name": "花生汤圆",
+      "category": "food",
+      "max_stack": 20,
+      "sellable": true,
+      "sell_price": 93,
+      "hunger": 75,
+      "hp": 26,
+      "buff": "warm",
+      "buff_duration": 180.0,
+      "desc": "四格烹饪锅料理。恢复 75 饱食、26 生命，暖身 180 秒。"
+    },
+    {
+      "id": "taro_balls",
+      "name": "芋圆甜汤",
+      "category": "food",
+      "max_stack": 20,
+      "sellable": true,
+      "sell_price": 112,
+      "hunger": 78,
+      "hp": 30,
+      "buff": "cool",
+      "buff_duration": 180.0,
+      "desc": "四格烹饪锅料理。恢复 78 饱食、30 生命，消暑 180 秒。"
+    },
+    {
+      "id": "pumpkin_balls",
+      "name": "南瓜面疙瘩",
+      "category": "food",
+      "max_stack": 20,
+      "sellable": true,
+      "sell_price": 140,
+      "hunger": 84,
+      "hp": 29,
+      "buff": "warm",
+      "buff_duration": 180.0,
+      "desc": "四格烹饪锅料理。恢复 84 饱食、29 生命，暖身 180 秒。"
+    },
+    {
+      "id": "spicy_rice_cake",
+      "name": "辣炒年糕",
+      "category": "food",
+      "max_stack": 20,
+      "sellable": true,
+      "sell_price": 111,
+      "hunger": 79,
+      "hp": 25,
+      "buff": "warm",
+      "buff_duration": 180.0,
+      "desc": "四格烹饪锅料理。恢复 79 饱食、25 生命，暖身 180 秒。"
+    },
+    {
+      "id": "fish_rice",
+      "name": "香酥鱼排饭",
+      "category": "food",
+      "max_stack": 20,
+      "sellable": true,
+      "sell_price": 138,
+      "hunger": 88,
+      "hp": 28,
+      "buff": "hunger_save",
+      "buff_duration": 180.0,
+      "desc": "四格烹饪锅料理。恢复 88 饱食、28 生命，节饥 180 秒。"
+    },
+    {
+      "id": "omelet_rice",
+      "name": "田园蔬菜烩饭",
+      "category": "food",
+      "max_stack": 20,
+      "sellable": true,
+      "sell_price": 122,
+      "hunger": 78,
+      "hp": 22,
+      "buff": "hunger_save",
+      "buff_duration": 180.0,
+      "desc": "四格烹饪锅料理。恢复 78 饱食、22 生命，节饥 180 秒。"
+    },
+    {
+      "id": "coming_home",
+      "name": "番茄土豆炖肉",
+      "category": "food",
+      "max_stack": 20,
+      "sellable": true,
+      "sell_price": 105,
+      "hunger": 88,
+      "hp": 30,
+      "buff": "warm",
+      "buff_duration": 180.0,
+      "desc": "四格烹饪锅料理。恢复 88 饱食、30 生命，暖身 180 秒。"
+    },
+    {
+      "id": "pepper_stew",
+      "name": "双椒炖茄子",
+      "category": "food",
+      "max_stack": 20,
+      "sellable": true,
+      "sell_price": 111,
+      "hunger": 79,
+      "hp": 25,
+      "buff": "warm",
+      "buff_duration": 180.0,
+      "desc": "四格烹饪锅料理。恢复 79 饱食、25 生命，暖身 180 秒。"
+    },
+    {
+      "id": "pickle_soup",
+      "name": "酸萝卜鱼汤",
+      "category": "food",
+      "max_stack": 20,
+      "sellable": true,
+      "sell_price": 114,
+      "hunger": 77,
+      "hp": 33,
+      "buff": "warm",
+      "buff_duration": 180.0,
+      "desc": "四格烹饪锅料理。恢复 77 饱食、33 生命，暖身 180 秒。"
+    },
+    {
+      "id": "pumpkin_porridge",
+      "name": "南瓜玉米糊",
+      "category": "food",
+      "max_stack": 20,
+      "sellable": true,
+      "sell_price": 169,
+      "hunger": 72,
+      "hp": 26,
+      "buff": "warm",
+      "buff_duration": 180.0,
+      "desc": "四格烹饪锅料理。恢复 72 饱食、26 生命，暖身 180 秒。"
+    },
+    {
+      "id": "sorghum_congee",
+      "name": "杂粮暖粥",
+      "category": "food",
+      "max_stack": 20,
+      "sellable": true,
+      "sell_price": 107,
+      "hunger": 68,
+      "hp": 21,
+      "buff": "warm",
+      "buff_duration": 180.0,
+      "desc": "四格烹饪锅料理。恢复 68 饱食、21 生命，暖身 180 秒。"
+    },
+    {
+      "id": "spinach_porridge",
+      "name": "菠菜米粥",
+      "category": "food",
+      "max_stack": 20,
+      "sellable": true,
+      "sell_price": 92,
+      "hunger": 62,
+      "hp": 19,
+      "buff": "warm",
+      "buff_duration": 180.0,
+      "desc": "四格烹饪锅料理。恢复 62 饱食、19 生命，暖身 180 秒。"
+    },
+    {
+      "id": "chowder",
+      "name": "玉米土豆浓汤",
+      "category": "food",
+      "max_stack": 20,
+      "sellable": true,
+      "sell_price": 117,
+      "hunger": 80,
+      "hp": 26,
+      "buff": "warm",
+      "buff_duration": 180.0,
+      "desc": "四格烹饪锅料理。恢复 80 饱食、26 生命，暖身 180 秒。"
+    },
+    {
+      "id": "winter_soup",
+      "name": "冬瓜肉丸汤",
+      "category": "food",
+      "max_stack": 20,
+      "sellable": true,
+      "sell_price": 164,
+      "hunger": 90,
+      "hp": 35,
+      "buff": "hunger_save",
+      "buff_duration": 180.0,
+      "desc": "四格烹饪锅料理。恢复 90 饱食、35 生命，节饥 180 秒。"
+    },
+    {
+      "id": "radish_broth",
+      "name": "萝卜清汤",
+      "category": "food",
+      "max_stack": 20,
+      "sellable": true,
+      "sell_price": 86,
+      "hunger": 51,
+      "hp": 21,
+      "buff": "warm",
+      "buff_duration": 180.0,
+      "desc": "四格烹饪锅料理。恢复 51 饱食、21 生命，暖身 180 秒。"
+    },
+    {
+      "id": "cabbage_roll",
+      "name": "翡翠白菜卷",
+      "category": "food",
+      "max_stack": 20,
+      "sellable": true,
+      "sell_price": 110,
+      "hunger": 81,
+      "hp": 27,
+      "buff": "hunger_save",
+      "buff_duration": 180.0,
+      "desc": "四格烹饪锅料理。恢复 81 饱食、27 生命，节饥 180 秒。"
+    },
+    {
+      "id": "bean_stew",
+      "name": "双豆焖肉",
+      "category": "food",
+      "max_stack": 20,
+      "sellable": true,
+      "sell_price": 105,
+      "hunger": 83,
+      "hp": 24,
+      "buff": "hunger_save",
+      "buff_duration": 180.0,
+      "desc": "四格烹饪锅料理。恢复 83 饱食、24 生命，节饥 180 秒。"
+    },
+    {
+      "id": "green_soup",
+      "name": "青翠蔬菜汤",
+      "category": "food",
+      "max_stack": 20,
+      "sellable": true,
+      "sell_price": 132,
+      "hunger": 68,
+      "hp": 30,
+      "buff": "warm",
+      "buff_duration": 180.0,
+      "desc": "四格烹饪锅料理。恢复 68 饱食、30 生命，暖身 180 秒。"
+    },
+    {
+      "id": "cauliflower_soup",
+      "name": "蒜香花椰浓汤",
+      "category": "food",
+      "max_stack": 20,
+      "sellable": true,
+      "sell_price": 196,
+      "hunger": 77,
+      "hp": 30,
+      "buff": "warm",
+      "buff_duration": 180.0,
+      "desc": "四格烹饪锅料理。恢复 77 饱食、30 生命，暖身 180 秒。"
+    },
+    {
+      "id": "saute",
+      "name": "脆炒三鲜",
+      "category": "food",
+      "max_stack": 20,
+      "sellable": true,
+      "sell_price": 105,
+      "hunger": 68,
+      "hp": 21,
+      "buff": "hunger_save",
+      "buff_duration": 180.0,
+      "desc": "四格烹饪锅料理。恢复 68 饱食、21 生命，节饥 180 秒。"
+    },
+    {
+      "id": "beet_salad",
+      "name": "红宝石沙拉",
+      "category": "food",
+      "max_stack": 20,
+      "sellable": true,
+      "sell_price": 154,
+      "hunger": 63,
+      "hp": 29,
+      "buff": "cool",
+      "buff_duration": 180.0,
+      "desc": "四格烹饪锅料理。恢复 63 饱食、29 生命，消暑 180 秒。"
+    },
+    {
+      "id": "cucumber_salad",
+      "name": "凉拌黄瓜",
+      "category": "food",
+      "max_stack": 20,
+      "sellable": true,
+      "sell_price": 89,
+      "hunger": 44,
+      "hp": 16,
+      "buff": "cool",
+      "buff_duration": 180.0,
+      "desc": "四格烹饪锅料理。恢复 44 饱食、16 生命，消暑 180 秒。"
+    },
+    {
+      "id": "spring_salad",
+      "name": "春日沙拉",
+      "category": "food",
+      "max_stack": 20,
+      "sellable": true,
+      "sell_price": 126,
+      "hunger": 55,
+      "hp": 23,
+      "buff": "cool",
+      "buff_duration": 180.0,
+      "desc": "四格烹饪锅料理。恢复 55 饱食、23 生命，消暑 180 秒。"
+    },
+    {
+      "id": "peanut_soup",
+      "name": "花生芋头羹",
+      "category": "food",
+      "max_stack": 20,
+      "sellable": true,
+      "sell_price": 110,
+      "hunger": 76,
+      "hp": 26,
+      "buff": "warm",
+      "buff_duration": 180.0,
+      "desc": "四格烹饪锅料理。恢复 76 饱食、26 生命，暖身 180 秒。"
+    },
+    {
+      "id": "summer_ice",
+      "name": "夏瓜冰饮",
+      "category": "food",
+      "max_stack": 20,
+      "sellable": true,
+      "sell_price": 129,
+      "hunger": 50,
+      "hp": 30,
+      "buff": "cool",
+      "buff_duration": 180.0,
+      "desc": "四格烹饪锅料理。恢复 50 饱食、30 生命，消暑 180 秒。"
+    },
+    {
+      "id": "berry_pudding",
+      "name": "三莓米布丁",
+      "category": "food",
+      "max_stack": 20,
+      "sellable": true,
+      "sell_price": 118,
+      "hunger": 66,
+      "hp": 34,
+      "buff": "cool",
+      "buff_duration": 180.0,
+      "desc": "四格烹饪锅料理。恢复 66 饱食、34 生命，消暑 180 秒。"
+    },
+    {
+      "id": "fruit_punch",
+      "name": "林间果茶",
+      "category": "food",
+      "max_stack": 20,
+      "sellable": true,
+      "sell_price": 93,
+      "hunger": 48,
+      "hp": 25,
+      "buff": "cool",
+      "buff_duration": 180.0,
+      "desc": "四格烹饪锅料理。恢复 48 饱食、25 生命，消暑 180 秒。"
+    },
+    {
+      "id": "pepper_fish",
+      "name": "香辣烤鱼煲",
+      "category": "food",
+      "max_stack": 20,
+      "sellable": true,
+      "sell_price": 101,
+      "hunger": 76,
+      "hp": 32,
+      "buff": "warm",
+      "buff_duration": 180.0,
+      "desc": "四格烹饪锅料理。恢复 76 饱食、32 生命，暖身 180 秒。"
+    },
+    {
+      "id": "sandwich",
+      "name": "脆蔬三明治",
+      "category": "food",
+      "max_stack": 20,
+      "sellable": true,
+      "sell_price": 153,
+      "hunger": 81,
+      "hp": 26,
+      "buff": "hunger_save",
+      "buff_duration": 180.0,
+      "desc": "四格烹饪锅料理。恢复 81 饱食、26 生命，节饥 180 秒。"
+    },
+    {
+      "id": "snack_plate",
+      "name": "农庄炸物拼盘",
+      "category": "food",
+      "max_stack": 20,
+      "sellable": true,
+      "sell_price": 274,
+      "hunger": 95,
+      "hp": 34,
+      "buff": "hunger_save",
+      "buff_duration": 180.0,
+      "desc": "四格烹饪锅料理。恢复 95 饱食、34 生命，节饥 180 秒。"
+    },
+    {
+      "id": "crispy_bowl",
+      "name": "酥茄盖饭",
+      "category": "food",
+      "max_stack": 20,
+      "sellable": true,
+      "sell_price": 169,
+      "hunger": 86,
+      "hp": 27,
+      "buff": "hunger_save",
+      "buff_duration": 180.0,
+      "desc": "四格烹饪锅料理。恢复 86 饱食、27 生命，节饥 180 秒。"
+    },
+    {
+      "id": "taro_salad",
+      "name": "芋片田园沙拉",
+      "category": "food",
+      "max_stack": 20,
+      "sellable": true,
+      "sell_price": 154,
+      "hunger": 72,
+      "hp": 21,
+      "buff": "cool",
+      "buff_duration": 180.0,
+      "desc": "四格烹饪锅料理。恢复 72 饱食、21 生命，消暑 180 秒。"
+    },
+    {
+      "id": "breakfast",
+      "name": "玉米粥配油条",
+      "category": "food",
+      "max_stack": 20,
+      "sellable": true,
+      "sell_price": 111,
+      "hunger": 73,
+      "hp": 23,
+      "buff": "hunger_save",
+      "buff_duration": 180.0,
+      "desc": "四格烹饪锅料理。恢复 73 饱食、23 生命，节饥 180 秒。"
+    },
+    {
+      "id": "harvest_bowl",
+      "name": "丰收蔬菜煲",
+      "category": "food",
+      "max_stack": 20,
+      "sellable": true,
+      "sell_price": 168,
+      "hunger": 90,
+      "hp": 30,
+      "buff": "warm",
+      "buff_duration": 180.0,
+      "desc": "四格烹饪锅料理。恢复 90 饱食、30 生命，暖身 180 秒。"
+    }
   ]
 }

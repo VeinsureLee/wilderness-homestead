@@ -22,6 +22,8 @@ var _equip_slot_panels: Dictionary = {} # slot_name -> PanelContainer
 var _inv_slot_panels: Array[PanelContainer] = []
 
 var _grid: GridContainer
+var _trash_panel: PanelContainer
+var _pending_trash_idx: int = -1
 var _detail_label: Label
 var _station_label: Label
 var _recipe_list: VBoxContainer
@@ -99,7 +101,7 @@ func _build_ui() -> void:
 	var header := HBoxContainer.new()
 	outer_vbox.add_child(header)
 	var title := Label.new()
-	title.text = "行囊、穿戴纸娃娃与制作工坊（按住左键拖拽移动或穿戴 / 右键穿戴或拆分 / Shift+左键快捷转移）"
+	title.text = "行囊、纸娃娃与制作工坊（拖拽移位/穿戴/拖入垃圾桶销毁 · 右键空位一键整理 · 室外 Q 丢弃 / H 吃药 / J 干粮）"
 	title.add_theme_font_size_override("font_size", 15)
 	title.add_theme_color_override("font_color", Color("#ffe082"))
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -250,11 +252,11 @@ func _build_ui() -> void:
 	detail_vbox.add_child(_detail_label)
 
 	var btn_row := HBoxContainer.new()
-	btn_row.add_theme_constant_override("separation", 8)
+	btn_row.add_theme_constant_override("separation", 6)
 	detail_vbox.add_child(btn_row)
 
 	var equip_btn := Button.new()
-	equip_btn.text = "穿戴选中防具/饰品"
+	equip_btn.text = "穿戴防具"
 	equip_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	UIHelper.style_button(equip_btn)
 	equip_btn.pressed.connect(func():
@@ -265,11 +267,32 @@ func _build_ui() -> void:
 	btn_row.add_child(equip_btn)
 
 	var drop_btn := Button.new()
-	drop_btn.text = "丢弃选中项到地面"
+	drop_btn.text = "丢到地面"
 	drop_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	UIHelper.style_button(drop_btn)
 	drop_btn.pressed.connect(_on_drop_selected)
 	btn_row.add_child(drop_btn)
+
+	_trash_panel = PanelContainer.new()
+	_trash_panel.custom_minimum_size = Vector2(138, 34)
+	var trash_st := UIHelper.make_panel_style(Color(0.32, 0.11, 0.12, 0.95), Color("#ef5350"), 5)
+	trash_st.set_content_margin_all(5)
+	_trash_panel.add_theme_stylebox_override("panel", trash_st)
+	_trash_panel.tooltip_text = "把物品拖到这里直接销毁，或选中物品后点击销毁（特殊工具/装备需二次确认）"
+	_trash_panel.gui_input.connect(func(ev: InputEvent):
+		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+			if _selected_inv_index >= 0:
+				_try_trash_inv_slot(_selected_inv_index)
+	)
+	var trash_lbl := Label.new()
+	trash_lbl.text = "垃圾桶 · 销毁"
+	trash_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	trash_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	trash_lbl.add_theme_font_size_override("font_size", 12)
+	trash_lbl.add_theme_color_override("font_color", Color("#ffcdd2"))
+	trash_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_trash_panel.add_child(trash_lbl)
+	btn_row.add_child(_trash_panel)
 
 	# === 右栏：多站点分类制作 ===
 	var right_vbox := VBoxContainer.new()
@@ -364,9 +387,12 @@ func refresh() -> void:
 		c.queue_free()
 	_inv_slot_panels.clear()
 
+	var slot_px := 43 if GameManager.inventory.size() > 40 else (46 if GameManager.inventory.size() > 32 else 48)
+	_grid.add_theme_constant_override("h_separation", 4)
+	_grid.add_theme_constant_override("v_separation", 4)
 	for i in range(GameManager.inventory.size()):
 		var slot_p := PanelContainer.new()
-		slot_p.custom_minimum_size = Vector2(50, 50)
+		slot_p.custom_minimum_size = Vector2(slot_px, slot_px)
 		var badge := str(i + 1) if i < 8 else ""
 		UIHelper.populate_slot_visual(slot_p, GameManager.inventory[i], badge, i == _selected_inv_index)
 		var idx := i
@@ -377,7 +403,7 @@ func refresh() -> void:
 	if _selected_inv_index >= 0 and _selected_inv_index < GameManager.inventory.size() and GameManager.inventory[_selected_inv_index] != null:
 		_detail_label.text = UIHelper.format_item_tooltip(GameManager.inventory[_selected_inv_index])
 	else:
-		_detail_label.text = "提示：按住物品可直接拖拽交换或拖入左侧穿戴槽；右键点击防具可直接穿戴，右键点击材料可对半拆分。"
+		_detail_label.text = "提示：拖拽可移位/穿戴/拖入垃圾桶销毁；右键空位直接整理背包，右键防具穿戴，右键材料对半拆分。"
 
 	var stations := {"hand": true, "workbench": false, "campfire": false}
 	if GameManager.player_node != null and GameManager.player_node.has_method("get_nearby_stations"):
@@ -415,14 +441,16 @@ func _on_inv_slot_input(ev: InputEvent, idx: int) -> void:
 			_start_drag("inv", idx, "", String(slot["id"]))
 		refresh()
 	elif ev.button_index == MOUSE_BUTTON_RIGHT:
-		if slot != null:
-			var idef := ItemDB.get_item(String(slot["id"]))
-			if String(idef.get("category", "")) == "equipment":
-				GameManager.equip_from_inventory(idx)
-				_selected_inv_index = -1
-				return
-			GameManager.split_slot_half(GameManager.inventory, idx)
-			SfxManager.play("ui_click")
+		if slot == null:
+			GameManager.sort_and_merge_inventory()
+			return
+		var idef := ItemDB.get_item(String(slot["id"]))
+		if String(idef.get("category", "")) == "equipment":
+			GameManager.equip_from_inventory(idx)
+			_selected_inv_index = -1
+			return
+		GameManager.split_slot_half(GameManager.inventory, idx)
+		SfxManager.play("ui_click")
 
 func _on_equip_slot_input(ev: InputEvent, slot_key: String) -> void:
 	if not (ev is InputEventMouseButton and ev.pressed):
@@ -455,6 +483,12 @@ func _finish_drag(release_pos: Vector2) -> void:
 	var src_inv := _drag_from_inv
 	var src_eq := _drag_from_equip
 	_cancel_drag()
+
+	# 0. 检查是否松开在垃圾桶上
+	if _trash_panel != null and is_instance_valid(_trash_panel) and _trash_panel.get_global_rect().has_point(release_pos):
+		if src_type == "inv" and src_inv >= 0:
+			_try_trash_inv_slot(src_inv)
+		return
 
 	# 1. 检查是否松开在某个穿戴槽上
 	for sname in _equip_slot_panels.keys():
@@ -503,6 +537,24 @@ func _quick_move_hotbar_bag(idx: int) -> void:
 			SfxManager.play("ui_click")
 			return
 
+func _try_trash_inv_slot(idx: int) -> void:
+	if idx < 0 or idx >= GameManager.inventory.size():
+		return
+	var slot = GameManager.inventory[idx]
+	if slot == null:
+		return
+	var iid := String(slot["id"])
+	if not ItemDB.is_sellable(iid) and _pending_trash_idx != idx:
+		_pending_trash_idx = idx
+		_selected_inv_index = idx
+		SfxManager.play("error")
+		EventBus.toast_requested.emit("【%s】属于特殊工具/装备，再点一次或再拖一次垃圾桶确认销毁！" % ItemDB.get_item_name(iid), Color("#ffb74d"))
+		return
+	_pending_trash_idx = -1
+	GameManager.destroy_inventory_slot(idx)
+	if _selected_inv_index == idx:
+		_selected_inv_index = -1
+
 func _on_drop_selected() -> void:
 	if _selected_inv_index < 0 or _selected_inv_index >= GameManager.inventory.size():
 		return
@@ -511,7 +563,7 @@ func _on_drop_selected() -> void:
 		return
 	if GameManager.world_node != null and GameManager.player_node != null:
 		var drop_pos: Vector2 = GameManager.player_node.global_position + GameManager.player_node.facing * 26.0
-		GameManager.world_node.spawn_dropped_item(drop_pos, String(slot["id"]), int(slot["count"]), false)
+		GameManager.world_node.spawn_player_dropped_slot(drop_pos, slot, int(slot["count"]), GameManager.player_node.facing)
 		GameManager.inventory[_selected_inv_index] = null
 		_selected_inv_index = -1
 		SfxManager.play("ui_click")

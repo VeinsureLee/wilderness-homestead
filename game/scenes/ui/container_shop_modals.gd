@@ -6,7 +6,7 @@ extends Control
 ## 3. 四格烹饪锅、堆肥和加工设施，配方根据已放入的材料动态筛选。
 ## 4. 家园自助货摊（购买四季种子/箭矢/扩容包 + 即时出售可售物资）
 
-var mode: String = "none" # "none" | "chest" | "shipping" | "shop" | "cookpot" | "furnace"
+var mode: String = "none" # "none" | "chest" | "shipping" | "shop" | "cookpot" | "furnace" | "repair"
 signal seed_info_requested(crop_id: String, season: String)
 
 var _active_struct_data: Dictionary = {}
@@ -18,6 +18,8 @@ var _drag_src_idx: int = -1
 var _drag_ghost: TextureRect
 var _left_slot_panels: Array[PanelContainer] = []
 var _right_slot_panels: Array[PanelContainer] = []
+var _chest_trash_panel: PanelContainer = null
+var _pending_trash_sig: String = ""
 
 var _kitchen := preload("res://scenes/ui/kitchen_panel.gd").new()
 var _frame: PanelContainer
@@ -110,6 +112,13 @@ func open_furnace(furnace_data: Dictionary) -> void:
 	_active_struct_data = furnace_data
 	if not _active_struct_data.has("fuel"):
 		_active_struct_data["fuel"] = 0.0
+	visible = true
+	GameManager.ui_modal_open = true
+	refresh()
+
+func open_repair() -> void:
+	mode = "repair"
+	_active_struct_data = {}
 	visible = true
 	GameManager.ui_modal_open = true
 	refresh()
@@ -208,6 +217,7 @@ func refresh() -> void:
 	_frame.custom_minimum_size = Vector2(1050,602) if mode=="cookpot" else Vector2(960,560)
 	_left_slot_panels.clear()
 	_right_slot_panels.clear()
+	_chest_trash_panel = null
 	for c in _left_box.get_children():
 		c.queue_free()
 	for c in _right_box.get_children():
@@ -220,6 +230,8 @@ func refresh() -> void:
 			_kitchen.build(_active_struct_data,_title_label,_sub_label,_left_box,_right_box)
 		"furnace":
 			_build_furnace_view()
+		"repair":
+			_build_repair_view()
 		"shop":
 			_build_shop_view()
 
@@ -256,14 +268,15 @@ func _build_container_view() -> void:
 
 	var inv_grid := GridContainer.new()
 	inv_grid.columns = 8
-	inv_grid.add_theme_constant_override("h_separation", 5)
-	inv_grid.add_theme_constant_override("v_separation", 5)
+	inv_grid.add_theme_constant_override("h_separation", 4)
+	inv_grid.add_theme_constant_override("v_separation", 4)
 	_left_box.add_child(inv_grid)
 
 	GameManager.ensure_inventory_size()
+	var slot_px := 44 if GameManager.inventory.size() > 32 else 48
 	for i in range(GameManager.inventory.size()):
 		var p := PanelContainer.new()
-		p.custom_minimum_size = Vector2(50, 50)
+		p.custom_minimum_size = Vector2(slot_px, slot_px)
 		UIHelper.populate_slot_visual(p, GameManager.inventory[i], str(i + 1) if i < 8 else "", false, is_ship)
 		var idx := i
 		p.gui_input.connect(func(ev: InputEvent):
@@ -272,7 +285,10 @@ func _build_container_view() -> void:
 					if GameManager.inventory[idx] != null:
 						_start_drag(GameManager.inventory, idx, String(GameManager.inventory[idx]["id"]))
 				elif ev.button_index == MOUSE_BUTTON_RIGHT:
-					_transfer_single(GameManager.inventory, idx, target_arr, is_ship)
+					if GameManager.inventory[idx] == null:
+						GameManager.sort_and_merge_inventory()
+					else:
+						_transfer_single(GameManager.inventory, idx, target_arr, is_ship)
 		)
 		inv_grid.add_child(p)
 		_left_slot_panels.append(p)
@@ -307,7 +323,7 @@ func _build_container_view() -> void:
 
 	for j in range(target_arr.size()):
 		var cp := PanelContainer.new()
-		cp.custom_minimum_size = Vector2(56, 56)
+		cp.custom_minimum_size = Vector2(54, 54)
 		UIHelper.populate_slot_visual(cp, target_arr[j])
 		var cidx := j
 		cp.gui_input.connect(func(ev: InputEvent):
@@ -316,10 +332,28 @@ func _build_container_view() -> void:
 					if target_arr[cidx] != null:
 						_start_drag(target_arr, cidx, String(target_arr[cidx]["id"]))
 				elif ev.button_index == MOUSE_BUTTON_RIGHT:
-					_transfer_single(target_arr, cidx, GameManager.inventory, false)
+					if target_arr[cidx] == null and not is_ship:
+						GameManager.sort_container_array(target_arr)
+					else:
+						_transfer_single(target_arr, cidx, GameManager.inventory, false)
 		)
 		box_grid.add_child(cp)
 		_right_slot_panels.append(cp)
+
+	if not is_ship:
+		_chest_trash_panel = PanelContainer.new()
+		_chest_trash_panel.custom_minimum_size = Vector2(240, 38)
+		var tst := UIHelper.make_panel_style(Color(0.28, 0.11, 0.12, 0.92), Color("#ef5350"), 5)
+		tst.set_content_margin_all(6)
+		_chest_trash_panel.add_theme_stylebox_override("panel", tst)
+		var tlbl := Label.new()
+		tlbl.text = "垃圾桶：拖拽杂物至此销毁（特殊物品需拖两次确认）"
+		tlbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		tlbl.add_theme_font_size_override("font_size", 12)
+		tlbl.add_theme_color_override("font_color", Color("#ffcdd2"))
+		tlbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_chest_trash_panel.add_child(tlbl)
+		_right_box.add_child(_chest_trash_panel)
 
 func _start_drag(arr: Array, idx: int, item_id: String) -> void:
 	_dragging = true
@@ -344,6 +378,25 @@ func _finish_container_drag(release_pos: Vector2) -> void:
 
 	var is_ship := (mode == "shipping")
 	var target_arr: Array = GameManager.shipping_bin if is_ship else _active_struct_data["inventory"]
+
+	if _chest_trash_panel != null and is_instance_valid(_chest_trash_panel) and _chest_trash_panel.get_global_rect().has_point(release_pos):
+		var tslot = src_arr[src_idx]
+		if tslot != null:
+			var tid := String(tslot["id"])
+			var sig := "%s:%d:%s" % [str(src_arr.hash()), src_idx, tid]
+			if not ItemDB.is_sellable(tid) and _pending_trash_sig != sig:
+				_pending_trash_sig = sig
+				SfxManager.play("error")
+				EventBus.toast_requested.emit("【%s】属于特殊装备/工具，再拖一次到垃圾桶确认销毁！" % ItemDB.get_item_name(tid), Color("#ffb74d"))
+				return
+			_pending_trash_sig = ""
+			var tname := ItemDB.get_item_name(tid)
+			var tcnt := int(tslot.get("count", 1))
+			src_arr[src_idx] = null
+			SfxManager.play("ui_click")
+			EventBus.inventory_changed.emit()
+			EventBus.toast_requested.emit("已销毁 %s ×%d" % [tname, tcnt], Color("#ef9a9a"))
+		return
 
 	for i in range(_left_slot_panels.size()):
 		if _left_slot_panels[i].get_global_rect().has_point(release_pos):
@@ -450,14 +503,15 @@ func _build_furnace_view() -> void:
 
 	var inv_grid := GridContainer.new()
 	inv_grid.columns = 8
-	inv_grid.add_theme_constant_override("h_separation", 5)
-	inv_grid.add_theme_constant_override("v_separation", 5)
+	inv_grid.add_theme_constant_override("h_separation", 4)
+	inv_grid.add_theme_constant_override("v_separation", 4)
 	_left_box.add_child(inv_grid)
 
 	GameManager.ensure_inventory_size()
+	var f_slot_px := 44 if GameManager.inventory.size() > 32 else 48
 	for i in range(GameManager.inventory.size()):
 		var p := PanelContainer.new()
-		p.custom_minimum_size = Vector2(50, 50)
+		p.custom_minimum_size = Vector2(f_slot_px, f_slot_px)
 		var slot = GameManager.inventory[i]
 		UIHelper.populate_slot_visual(p, slot, str(i + 1) if i < 8 else "")
 		var idx := i
@@ -620,6 +674,109 @@ func _sync_furnace_world_visual() -> void:
 		for ivk in GameManager.world_node._interior_views.keys():
 			if is_instance_valid(GameManager.world_node._interior_views[ivk]):
 				GameManager.world_node._interior_views[ivk].refresh()
+
+# ==================== 2.8 铁砧修补台（低成本修复残血/破损工具与武器） ====================
+
+func _build_repair_view() -> void:
+	_title_label.text = "铁砧修补台 — 修复残血与破损的工具、武器、鱼竿"
+	_sub_label.text = "耐久归零的工具不会消失，在这里用少量对应石材或金属锭即可一键修满耐久！"
+
+	var l_lbl := Label.new()
+	l_lbl.text = "我的背包（亮色为待修补的工具/武器）："
+	l_lbl.add_theme_color_override("font_color", Color("#ffe082"))
+	_left_box.add_child(l_lbl)
+
+	var inv_grid := GridContainer.new()
+	inv_grid.columns = 8
+	inv_grid.add_theme_constant_override("h_separation", 4)
+	inv_grid.add_theme_constant_override("v_separation", 4)
+	_left_box.add_child(inv_grid)
+
+	GameManager.ensure_inventory_size()
+	var slot_px := 44 if GameManager.inventory.size() > 32 else 48
+	var repairable_indices: Array[int] = []
+	for i in range(GameManager.inventory.size()):
+		var slot = GameManager.inventory[i]
+		var need_fix := false
+		if slot != null and slot.has("durability"):
+			var max_d := int(ItemDB.get_item(String(slot["id"])).get("durability", 0))
+			need_fix = max_d > 0 and int(slot["durability"]) < max_d
+			if need_fix:
+				repairable_indices.append(i)
+		var p := PanelContainer.new()
+		p.custom_minimum_size = Vector2(slot_px, slot_px)
+		UIHelper.populate_slot_visual(p, slot, str(i + 1) if i < 8 else "", false, slot != null and not need_fix)
+		if need_fix:
+			var idx := i
+			p.gui_input.connect(func(ev: InputEvent):
+				if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+					GameManager.repair_inventory_slot(idx)
+			)
+		inv_grid.add_child(p)
+
+	var r_head := HBoxContainer.new()
+	_right_box.add_child(r_head)
+	var r_lbl := Label.new()
+	r_lbl.text = "待修补装备列表（共 %d 件）：" % repairable_indices.size()
+	r_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	r_lbl.add_theme_color_override("font_color", Color("#fff59d"))
+	r_head.add_child(r_lbl)
+
+	var fix_all_btn := Button.new()
+	fix_all_btn.text = "全部一键修补"
+	fix_all_btn.disabled = repairable_indices.is_empty()
+	UIHelper.style_button(fix_all_btn, Color("#32674e"), Color("#4d8762"))
+	fix_all_btn.pressed.connect(func():
+		var fixed := 0
+		for idx in repairable_indices:
+			if GameManager.repair_inventory_slot(idx):
+				fixed += 1
+		if fixed == 0:
+			EventBus.toast_requested.emit("背包内修补材料不足。", Color("#ffb74d"))
+	)
+	r_head.add_child(fix_all_btn)
+
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_right_box.add_child(scroll)
+
+	var list := VBoxContainer.new()
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list.add_theme_constant_override("separation", 8)
+	scroll.add_child(list)
+
+	if repairable_indices.is_empty():
+		var empty_lbl := Label.new()
+		empty_lbl.text = "当前背包里所有工具和武器都是满耐久状态，无需修补。"
+		empty_lbl.add_theme_color_override("font_color", Color("#a5d6a7"))
+		empty_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		list.add_child(empty_lbl)
+		return
+
+	for idx in repairable_indices:
+		var slot: Dictionary = GameManager.inventory[idx]
+		var iid := String(slot["id"])
+		var def := ItemDB.get_item(iid)
+		var cur_d := int(slot["durability"])
+		var max_d := int(def.get("durability", 45))
+		var cost := GameManager.get_repair_cost(slot)
+		var can_fix := GameManager.has_ingredients(cost)
+		var parts: Array[String] = []
+		for ing_id in cost.keys():
+			parts.append("%s %d/%d" % [ItemDB.get_item_name(String(ing_id)), GameManager.count_item(String(ing_id)), int(cost[ing_id])])
+		var status_tag := "【已破损】" if cur_d <= 0 else ""
+		var title_t := "%s%s  (%d / %d)" % [status_tag, def.get("name", iid), cur_d, max_d]
+		var desc_t := "修满所需材料：%s" % " + ".join(parts)
+		var ridx := idx
+		var card := _make_shop_row(
+			ArtDB.get_item_icon(iid),
+			title_t,
+			desc_t,
+			"修满耐久" if can_fix else "材料不足",
+			can_fix,
+			func(): GameManager.repair_inventory_slot(ridx)
+		)
+		list.add_child(card)
 
 # ==================== 3. 家园自助货摊 ====================
 
@@ -785,9 +942,10 @@ func _build_shop_view() -> void:
 	_right_box.add_child(sell_grid)
 
 	GameManager.ensure_inventory_size()
+	var s_slot_px := 44 if GameManager.inventory.size() > 32 else 48
 	for i in range(GameManager.inventory.size()):
 		var p := PanelContainer.new()
-		p.custom_minimum_size = Vector2(49, 49)
+		p.custom_minimum_size = Vector2(s_slot_px, s_slot_px)
 		var slot = GameManager.inventory[i]
 		UIHelper.populate_slot_visual(p, slot, "", false, true)
 		var idx := i

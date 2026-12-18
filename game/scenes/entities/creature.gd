@@ -138,11 +138,12 @@ func wild_step(dt: float) -> void:
 			elif farm.riding!="":
 				farm.injure(farm.herd[farm.riding],attack_damage)
 			else:
-				world.player.take_damage(attack_damage,aim*(245 if creature_id=="wild_goat" else 100))
-				if creature_id in ["bee","spider"]:
-					farm.poison = 3.0
-				if creature_id=="bat":
-					hp = mini(max_hp,hp+6)
+				var kb_mult := 1.8 if creature_id=="wild_goat" else 1.0
+				if world.player.take_damage(attack_damage,aim*kb_mult):
+					if creature_id in ["bee","spider"]:
+						farm.poison = 3.0
+					if creature_id=="bat":
+						hp = mini(max_hp,hp+6)
 			_attack_cd = cfg.interval
 		if state=="rush" and _state_timer<dt:
 			_attack_cd = cfg.interval
