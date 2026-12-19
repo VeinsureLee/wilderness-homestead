@@ -23,8 +23,9 @@
   - [动物与牧场手册.md](./docs/动物与牧场手册.md)：28 种动物驯养、牧场自动化与骑乘指南
   - [四季种植手册.md](./docs/四季种植手册.md)：48 种作物日历、地力与采收指南
   - [美食食谱.md](./docs/美食食谱.md)：加工设备与全料理配方速查
-- [`tools/`](./tools/)：像素美术图集生成辅助脚本（Python）
+- [`tools/`](./tools/)：像素美术图集生成与网页中文字体子集化辅助脚本（Python）
 - [`.github/workflows/build.yml`](./.github/workflows/build.yml)：GitHub Actions 云端自动回归测试与 Windows 64 位免安装版打包工作流
+- [`.github/workflows/web.yml`](./.github/workflows/web.yml)：GitHub Actions 单线程 Web (WebGL 2 / WASM) 自动导出与 GitHub Pages 在线游玩部署工作流
 
 ## 本地开发运行
 
@@ -38,3 +39,12 @@
 1. 推送到 `main`、提交 Pull Request，或在 **Actions → Windows x64 Build** 手动运行工作流。流水线运行 6 套无头回归测试，随后导出 Windows x64 免安装包，并在 Windows 运行器上解压和验证启动。
 2. 构建成功后，从该次运行的 **Artifacts** 下载 `Homestead-0.1.0-Windows-x64`。解开 GitHub 下载的外层压缩包，再解压里面的 `Homestead-0.1.0-Windows-x64.zip`，双击 `Homestead/Homestead.exe` 即可游玩。包名随 `game/project.godot` 中的版本号更新。
 3. 正式发版时推送与工程版本一致的标签，例如 `v0.1.0`。全部检查通过后，工作流会将同一个免安装 ZIP 上传到 **Releases**。
+
+## 网页游玩（GitHub Pages 纯静态免服务器部署）
+
+本仓库提供单线程 Web 导出与 **GitHub Pages** 自动部署流水线（无需后端服务器与自定义 COOP/COEP 响应头）：
+
+1. 在仓库 **Settings → Pages → Build and deployment → Source** 选择 **`GitHub Actions`**。
+2. 推送到 `main`，或在 **Actions → Web Build & Pages** 手动运行工作流，流水线会自动提取游戏内用到的中文字符子集生成轻量字体、导出 WebGL 2 / WASM 包并发布到 GitHub Pages（Pull Request 阶段仅执行构建与校验，不触发部署；若暂不启用 Pages，可在仓库 Variables 中设置 `DISABLE_WEB_PAGES=true`）。
+3. **浏览器本地存档与跨端互通**：网页版自动将 3 个存档槽与偏好设置保存在当前浏览器本地（IndexedDB），并在标题界面与暂停菜单提供 **「导出 / 导入 JSON 存档」**（导入时复用 `SaveSchema` 校验并自动保留历史备份，可与 Windows 桌面版存档完全互通）。全屏游玩时可按 **`P`** 键或点击右上角「菜单」打开暂停面板。
+4. 如需在本地测试 Web 导出，可先运行 `python3 tools/build_web_font.py`（依赖 `fonttools` 与本地中文字体）生成 `game/assets/fonts/web_cjk.{otf,ttf}`，再使用 Godot 4.8 中的 `Web` 导出预设导出至 `dist/web/`。
