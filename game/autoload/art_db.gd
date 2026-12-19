@@ -392,6 +392,23 @@ func _generate_item_icons() -> void:
 	for id in ItemDB.items.keys():
 		_item_textures[id] = _build_item_icon(String(id))
 
+func _outline_icon(img: Image, out_col: Color = Color("#33202d")) -> void:
+	var w := img.get_width()
+	var h := img.get_height()
+	var todo: Array[Vector2i] = []
+	for y in range(h):
+		for x in range(w):
+			if img.get_pixel(x, y).a > 0.05:
+				continue
+			for off in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				var nx: int = x + off.x
+				var ny: int = y + off.y
+				if nx >= 0 and ny >= 0 and nx < w and ny < h and img.get_pixel(nx, ny).a > 0.85:
+					todo.append(Vector2i(x, y))
+					break
+	for pt in todo:
+		img.set_pixel(pt.x, pt.y, out_col)
+
 func _build_item_icon(id: String) -> Texture2D:
 	var img := Image.create(24, 24, false, Image.FORMAT_RGBA8)
 	var idef := ItemDB.get_item(id)
@@ -433,37 +450,93 @@ func _build_item_icon(id: String) -> Texture2D:
 
 	match id:
 		"wood":
-			_fill_rect(img, 4, 8, 16, 8, Color("#8d5a2b"))
-			_fill_rect(img, 5, 9, 14, 3, Color("#a9713b"))
-			_draw_circle(img, 19, 12, 3.8, Color("#d7b180"))
+			# 双层带树皮纹与年轮切面的圆木堆
+			_fill_rect(img, 4, 11, 13, 8, Color("#7d4f28"))
+			_fill_rect(img, 5, 11, 11, 3, Color("#a9713b"))
+			_fill_rect(img, 6, 16, 8, 1, Color("#5c381a"))
+			_fill_rect(img, 7, 13, 6, 1, Color("#6e4320"))
+			_draw_circle(img, 17, 15, 3.8, Color("#e8c897"))
+			_draw_circle(img, 17, 15, 2.0, Color("#c99d66"))
+			_fill_rect(img, 17, 15, 1, 1, Color("#7d4f28"))
+			_fill_rect(img, 6, 6, 11, 6, Color("#8d5a2b"))
+			_fill_rect(img, 7, 7, 9, 2, Color("#c28952"))
+			_draw_circle(img, 17, 9, 3.0, Color("#f0d4a8"))
+			_draw_circle(img, 17, 9, 1.3, Color("#ba8c56"))
 		"stone":
-			_draw_circle(img, 12, 13, 7, Color("#787e87"))
-			_draw_circle(img, 10, 11, 4.5, Color("#a3aab5"))
-		"iron_ore", "copper_ore", "gold_ore", "raw_diamond":
-			_draw_circle(img, 12, 13, 7, Color("#626870"))
-			var vcol := Color("#e07a43")
-			if id == "copper_ore": vcol = Color("#4db6ac")
-			elif id == "gold_ore": vcol = Color("#ffd54f")
-			elif id == "raw_diamond": vcol = Color("#00e5ff")
-			_fill_rect(img, 8, 9, 4, 3, vcol)
-			_fill_rect(img, 13, 13, 5, 4, vcol.lightened(0.2))
+			# 带棱角的层叠灰白山石块
+			_fill_rect(img, 6, 8, 11, 10, Color("#757d87"))
+			_fill_rect(img, 4, 12, 16, 7, Color("#636a73"))
+			_fill_rect(img, 7, 7, 9, 4, Color("#a9b2bd"))
+			_fill_rect(img, 5, 11, 8, 4, Color("#949da8"))
+			_fill_rect(img, 8, 8, 4, 2, Color("#d4dbe3"))
+			_fill_rect(img, 13, 14, 5, 3, Color("#4c5259"))
+		"copper_ore":
+			# 橙褐色铜矿石带青绿铜锈结晶
+			_fill_rect(img, 5, 9, 14, 10, Color("#705c52"))
+			_fill_rect(img, 7, 6, 10, 5, Color("#877064"))
+			_fill_rect(img, 6, 11, 5, 4, Color("#e07c3e"))
+			_fill_rect(img, 7, 11, 2, 2, Color("#ffba80"))
+			_fill_rect(img, 13, 8, 4, 4, Color("#3cb8a6"))
+			_fill_rect(img, 14, 8, 2, 2, Color("#a6fff0"))
+			_fill_rect(img, 12, 14, 5, 4, Color("#c96532"))
+		"iron_ore":
+			# 深青灰铁矿石嵌亮银金属脉纹
+			_fill_rect(img, 5, 8, 14, 11, Color("#4e5663"))
+			_fill_rect(img, 7, 6, 10, 3, Color("#6a7382"))
+			_fill_rect(img, 7, 9, 3, 6, Color("#b8c7d9"))
+			_fill_rect(img, 12, 11, 5, 3, Color("#d9e6f2"))
+			_fill_rect(img, 13, 11, 2, 1, Color("#ffffff"))
+			_fill_rect(img, 9, 14, 4, 3, Color("#8f6250"))
+		"gold_ore":
+			# 深黑玄武岩夹璀璨金矿块
+			_fill_rect(img, 5, 9, 14, 10, Color("#4a4842"))
+			_fill_rect(img, 8, 6, 9, 4, Color("#615e57"))
+			_fill_rect(img, 7, 10, 4, 4, Color("#ffca28"))
+			_fill_rect(img, 8, 10, 2, 2, Color("#fff59d"))
+			_fill_rect(img, 13, 8, 3, 3, Color("#ffd54f"))
+			_fill_rect(img, 12, 14, 5, 4, Color("#f5a623"))
+			_fill_rect(img, 13, 14, 2, 1, Color("#fff9c4"))
+		"raw_diamond":
+			# 晶簇状天青色钻石原石
+			_fill_rect(img, 6, 12, 12, 7, Color("#465066"))
+			_fill_rect(img, 8, 14, 8, 4, Color("#2f3747"))
+			_fill_rect(img, 10, 4, 4, 10, Color("#00e5ff"))
+			_fill_rect(img, 11, 5, 2, 5, Color("#b8ffff"))
+			_fill_rect(img, 6, 8, 4, 6, Color("#26c6da"))
+			_fill_rect(img, 7, 9, 1, 3, Color("#e0f7fa"))
+			_fill_rect(img, 14, 7, 4, 7, Color("#00b8d4"))
+			_fill_rect(img, 15, 8, 1, 3, Color("#a7ffeb"))
 		"charcoal":
-			_draw_circle(img, 12, 14, 6.5, Color("#263238"))
-			_fill_rect(img, 9, 10, 6, 4, Color("#37474f"))
-			_fill_rect(img, 11, 15, 4, 2, Color("#ff7043"))
+			# 裂纹透着余烬暖光的木炭块
+			_fill_rect(img, 5, 10, 14, 9, Color("#282c34"))
+			_fill_rect(img, 7, 7, 10, 5, Color("#3a404a"))
+			_fill_rect(img, 8, 8, 4, 2, Color("#565f6e"))
+			_fill_rect(img, 9, 13, 6, 2, Color("#ff6d00"))
+			_fill_rect(img, 11, 14, 2, 1, Color("#ffee58"))
+			_fill_rect(img, 14, 11, 2, 2, Color("#e65100"))
 		"copper_ingot", "iron_ingot", "gold_ingot":
 			var icol := Color("#d87a38")
 			if id == "iron_ingot": icol = Color("#cfd8dc")
 			elif id == "gold_ingot": icol = Color("#ffd54f")
-			_fill_rect(img, 4, 11, 16, 7, icol.darkened(0.18))
-			_fill_rect(img, 6, 8, 12, 6, icol)
-			_fill_rect(img, 7, 9, 10, 2, icol.lightened(0.28))
+			_fill_rect(img, 3, 12, 18, 6, icol.darkened(0.28))
+			_fill_rect(img, 4, 10, 16, 4, icol.darkened(0.10))
+			_fill_rect(img, 6, 7, 12, 5, icol.lightened(0.08))
+			_fill_rect(img, 7, 8, 10, 2, icol.lightened(0.36))
+			_fill_rect(img, 9, 10, 6, 1, icol.darkened(0.35))
+			_fill_rect(img, 5, 12, 2, 4, icol.lightened(0.18))
 		"diamond":
+			# 璀璨八面切工宝石
 			for dy in range(5, 19):
-				var hw := 7 - absi(dy - 10)
+				var hw := (dy - 3) * 2 if dy <= 9 else (18 - dy)
+				hw = clampi(hw, 0, 8)
 				if hw > 0:
-					_fill_rect(img, 12 - hw, dy, hw * 2, 1, Color("#00e5ff") if dy > 10 else Color("#84ffff"))
-			_fill_rect(img, 10, 8, 4, 2, Color("#ffffff"))
+					var dcol := Color("#00e5ff") if dy > 9 else Color("#84ffff")
+					if dy >= 14: dcol = Color("#00b8d4")
+					_fill_rect(img, 12 - hw, dy, hw * 2, 1, dcol)
+			_fill_rect(img, 9, 7, 6, 3, Color("#e0ffff"))
+			_fill_rect(img, 10, 8, 2, 2, Color("#ffffff"))
+			_fill_rect(img, 17, 4, 1, 3, Color("#ffffff"))
+			_fill_rect(img, 16, 5, 3, 1, Color("#ffffff"))
 		"fiber":
 			for x in [7, 10, 13, 16]:
 				_fill_rect(img, x, 5, 2, 14, Color("#9ccc65"))
@@ -473,16 +546,28 @@ func _build_item_icon(id: String) -> Texture2D:
 			_draw_circle(img, 12, 9, 5, Color("#ff80ab"))
 			_draw_circle(img, 12, 9, 2.2, Color("#ffee58"))
 		"rope":
-			_draw_circle(img, 12, 12, 7.5, Color("#c89f5d"))
-			_draw_circle(img, 12, 12, 3.8, Color(0, 0, 0, 0))
+			# 双圈麻绳卷与绳尾
+			_draw_circle(img, 12, 12, 7.2, Color("#b58948"))
+			_draw_circle(img, 12, 12, 3.6, Color(0, 0, 0, 0))
+			_fill_rect(img, 8, 6, 8, 2, Color("#e0bb79"))
+			_fill_rect(img, 6, 10, 2, 5, Color("#966c32"))
+			_fill_rect(img, 16, 10, 2, 5, Color("#d4ad6a"))
+			_fill_rect(img, 15, 16, 5, 2, Color("#c89f5d"))
+			_fill_rect(img, 18, 17, 2, 3, Color("#e0bb79"))
 		"slime_gel":
-			_draw_circle(img, 12, 13, 6.5, Color("#43d169"))
-			_draw_circle(img, 10, 11, 2.5, Color("#a8f5bc"))
+			# 半透明水润史莱姆凝胶滴
+			_draw_circle(img, 12, 14, 6.2, Color("#2eb85c"))
+			_draw_circle(img, 12, 11, 4.2, Color("#43d169"))
+			_fill_rect(img, 11, 6, 2, 4, Color("#5be07d"))
+			_draw_circle(img, 9, 12, 2.0, Color("#ccffd9"))
+			_fill_rect(img, 14, 15, 2, 2, Color("#a8f5bc"))
 		"arrow":
-			for i in range(14):
-				_fill_rect(img, 5 + i, 18 - i, 2, 2, Color("#bcaaa4"))
-			_fill_rect(img, 16, 4, 4, 4, Color("#cfd8dc"))
-			_fill_rect(img, 4, 17, 4, 3, Color("#ef5350"))
+			for i in range(13):
+				_fill_rect(img, 5 + i, 18 - i, 2, 2, Color("#c7a373"))
+			_fill_rect(img, 15, 5, 4, 4, Color("#b0bec5"))
+			_fill_rect(img, 17, 4, 3, 3, Color("#eceff1"))
+			_fill_rect(img, 4, 15, 3, 3, Color("#e53935"))
+			_fill_rect(img, 6, 17, 3, 3, Color("#ef5350"))
 		"wood_bow", "iron_bow":
 			var bc := Color("#8d5a2b") if id == "wood_bow" else Color("#b0bec5")
 			for i in range(14):
@@ -551,10 +636,14 @@ func _build_item_icon(id: String) -> Texture2D:
 			if id == "hunter_feast":
 				_draw_circle(img, 12, 9, 3.0, Color("#ffd54f"))
 		"herb_salve":
-			_fill_rect(img, 6, 7, 12, 13, Color("#81c784"))
-			_fill_rect(img, 8, 4, 8, 3, Color("#a1887f"))
-			_fill_rect(img, 11, 10, 2, 6, Color("#ffffff"))
-			_fill_rect(img, 9, 12, 6, 2, Color("#ffffff"))
+			# 软木塞翠绿草药膏玻璃瓶
+			_fill_rect(img, 9, 4, 6, 3, Color("#a87448"))
+			_fill_rect(img, 8, 7, 8, 2, Color("#d4ebe6"))
+			_fill_rect(img, 6, 9, 12, 11, Color("#56b868"))
+			_fill_rect(img, 7, 10, 3, 9, Color("#9ef0a6"))
+			_fill_rect(img, 14, 10, 3, 9, Color("#378a47"))
+			_fill_rect(img, 11, 11, 2, 6, Color("#ffffff"))
+			_fill_rect(img, 9, 13, 6, 2, Color("#ffffff"))
 		"stone_axe", "copper_axe", "iron_axe", "gold_axe", "diamond_axe":
 			var head_c := _tool_tier_color(id)
 			for i in range(13):
@@ -642,6 +731,7 @@ func _build_item_icon(id: String) -> Texture2D:
 			_fill_rect(img, 4, 15, 16, 1, Color("#7b4f25"))
 		_:
 			_draw_circle(img, 12, 12, 7, Color("#ba68c8"))
+	_outline_icon(img)
 	return ImageTexture.create_from_image(img)
 
 func _tool_tier_color(id: String) -> Color:
