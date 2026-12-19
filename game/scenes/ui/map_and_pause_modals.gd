@@ -4,9 +4,12 @@ extends Control
 
 signal request_return_to_title()
 signal request_load_slot(slot: int)
+signal request_replay_intro()
 
 var mode: String = "none" # "none" | "map" | "pause"
+var _pause_tab: String = "save" # "save" | "settings" | "controls"
 var _panel_holder: CenterContainer
+var dialog := preload("res://scenes/ui/slot_dialog.gd").new()
 var _just_saved_slot: int = -1
 
 func _ready() -> void:
@@ -21,6 +24,7 @@ func _ready() -> void:
 	_panel_holder = CenterContainer.new()
 	_panel_holder.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_panel_holder)
+	add_child(dialog)
 
 	EventBus.map_markers_changed.connect(func():
 		if visible and mode == "map":
@@ -35,6 +39,7 @@ func open_map() -> void:
 
 func open_pause() -> void:
 	mode = "pause"
+	_pause_tab = "save"
 	_just_saved_slot = -1
 	visible = true
 	GameManager.ui_modal_open = true
@@ -44,6 +49,7 @@ func open_pause() -> void:
 func close_modal() -> void:
 	if not visible:
 		return
+	dialog.dismiss()
 	visible = false
 	if mode == "pause" and GameManager.in_game:
 		TimeManager.paused = false
@@ -233,7 +239,7 @@ func _draw_full_map(canvas: Control) -> void:
 
 func _build_pause_panel() -> void:
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(540, 480)
+	panel.custom_minimum_size = Vector2(640, 520)
 	panel.add_theme_stylebox_override("panel", UIHelper.make_panel_style())
 	_panel_holder.add_child(panel)
 
@@ -241,22 +247,69 @@ func _build_pause_panel() -> void:
 	vbox.add_theme_constant_override("separation", 10)
 	panel.add_child(vbox)
 
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 8)
+	vbox.add_child(head)
+
 	var title := Label.new()
 	title.text = "游戏已暂停 — %s 第 %d/%d 天" % [TimeManager.get_season_cn(), TimeManager.get_season_day(), TimeManager.DAYS_PER_SEASON]
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title.add_theme_font_size_override("font_size", 18)
 	title.add_theme_color_override("font_color", Color("#ffe082"))
-	vbox.add_child(title)
+	head.add_child(title)
 
 	var resume_btn := Button.new()
 	resume_btn.text = "继续游戏 [Esc]"
-	UIHelper.style_button(resume_btn)
+	UIHelper.style_button(resume_btn, Color("#32674e"), Color("#4d8762"))
 	resume_btn.pressed.connect(func():
 		SfxManager.play("ui_click")
 		close_modal()
 	)
-	vbox.add_child(resume_btn)
+	head.add_child(resume_btn)
 
+	# 顶部三页签：存档与菜单 / 声音与画面 / 快捷键速查
+	var tab_row := HBoxContainer.new()
+	tab_row.add_theme_constant_override("separation", 6)
+	vbox.add_child(tab_row)
+
+	var tab_defs := [
+		["save", "存档与菜单"],
+		["settings", "声音与画面设置"],
+		["controls", "快捷键速查"]
+	]
+	for pair in tab_defs:
+		var tkey: String = pair[0]
+		var tname: String = pair[1]
+		var tb := Button.new()
+		tb.text = tname
+		tb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tb.focus_mode = Control.FOCUS_NONE
+		if _pause_tab == tkey:
+			UIHelper.style_button(tb, Color("#3a6650"), Color("#4f8769"))
+		else:
+			UIHelper.style_button(tb, Color("#3a2e25"), Color("#524133"))
+		tb.pressed.connect(func():
+			SfxManager.play("ui_click")
+			_pause_tab = tkey
+			_rebuild()
+		)
+		tab_row.add_child(tb)
+
+	var content := VBoxContainer.new()
+	content.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	content.add_theme_constant_override("separation", 9)
+	vbox.add_child(content)
+
+	if _pause_tab == "save":
+		_build_pause_save_tab(content)
+	elif _pause_tab == "settings":
+		var settings := preload("res://scenes/ui/settings_panel.gd").new()
+		settings.rebuild_requested.connect(_rebuild)
+		content.add_child(settings)
+	else:
+		_build_pause_controls_tab(content)
+
+func _build_pause_save_tab(vbox: VBoxContainer) -> void:
 	var slot_header := Label.new()
 	slot_header.text = "本地存档槽位（睡觉/次日清晨也会自动保存）："
 	slot_header.add_theme_font_size_override("font_size", 13)
@@ -274,9 +327,11 @@ func _build_pause_panel() -> void:
 		info.add_theme_font_size_override("font_size", 12)
 		if bool(sum.get("exists", false)):
 			var cur_tag := " (当前)" if s == GameManager.active_save_slot else ""
+			if sum.copy > 0:
+				cur_tag += " [备份]"
 			info.text = "槽位 %d%s：第 %d 天 | %d 金 | %s" % [s, cur_tag, int(sum["day"]), int(sum["gold"]), String(sum["saved_at"])]
 		else:
-			info.text = "槽位 %d：空存档槽" % s
+			info.text = "槽位 %d：%s" % [s, "文件损坏或无法读取" if sum.occupied else "空存档槽"]
 		row.add_child(info)
 
 		var slot_idx := s
@@ -287,23 +342,15 @@ func _build_pause_panel() -> void:
 			UIHelper.style_button(save_b, Color("#2e6b48"), Color("#3e885d"))
 		else:
 			UIHelper.style_button(save_b)
-		save_b.pressed.connect(func():
-			if SaveManager.save_game(slot_idx, false):
-				_just_saved_slot = slot_idx
-			SfxManager.play("craft")
-			_rebuild()
-		)
+		save_b.pressed.connect(_request_save.bind(slot_idx))
 		row.add_child(save_b)
 
 		var load_b := Button.new()
 		load_b.text = "读取"
 		load_b.disabled = not bool(sum.get("exists", false))
 		UIHelper.style_button(load_b)
-		load_b.pressed.connect(func():
-			SfxManager.play("ui_click")
-			close_modal()
-			request_load_slot.emit(slot_idx)
-		)
+		load_b.pressed.connect(dialog.confirm.bind(
+			"读取槽位 %d？" % slot_idx, "当前尚未保存的进度将丢失。", "确认读取", request_load_slot.emit.bind(slot_idx)))
 		row.add_child(load_b)
 
 	var opt_row := HBoxContainer.new()
@@ -312,10 +359,10 @@ func _build_pause_panel() -> void:
 
 	var mute_btn := Button.new()
 	mute_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	mute_btn.text = "音效/环境音：静音" if SfxManager.muted else "音效/环境音：开启"
+	mute_btn.text = "声音总开关：静音" if SfxManager.muted else "声音总开关：开启"
 	UIHelper.style_button(mute_btn)
 	mute_btn.pressed.connect(func():
-		SfxManager.muted = not SfxManager.muted
+		SfxManager.set_muted(not SfxManager.muted)
 		_rebuild()
 	)
 	opt_row.add_child(mute_btn)
@@ -344,20 +391,161 @@ func _build_pause_panel() -> void:
 	)
 	opt_row.add_child(next_day_btn)
 
-	var help_lbl := Label.new()
-	help_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	help_lbl.add_theme_font_size_override("font_size", 11)
-	help_lbl.add_theme_color_override("font_color", Color("#90a4ae"))
-	help_lbl.text = "WASD 移动 | Shift 疾跑 | 空格 闪避 | 左键 农耕/施肥/攻击 | 右键或 E 交互/采摘 | Tab 制作 | M 地图 | G 图鉴 | K 食谱"
-	vbox.add_child(help_lbl)
+	var spacer := Control.new()
+	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	vbox.add_child(spacer)
 
-	var quit_btn := Button.new()
-	quit_btn.text = "保存当前进度并返回标题界面"
-	UIHelper.style_button(quit_btn, Color(0.36, 0.18, 0.16), Color(0.48, 0.24, 0.20))
-	quit_btn.pressed.connect(func():
-		SaveManager.auto_save()
+	var bgm_hint := Label.new()
+	bgm_hint.add_theme_font_size_override("font_size", 12)
+	bgm_hint.add_theme_color_override("font_color", Color("#b2dfdb"))
+	bgm_hint.text = "当前轻音乐：%s（可在上方「声音与画面设置」单独调节音量或切换全屏）" % ("已静音" if SfxManager.muted else SfxManager.get_current_bgm_label())
+	vbox.add_child(bgm_hint)
+
+	var bottom_actions := HBoxContainer.new()
+	bottom_actions.add_theme_constant_override("separation", 8)
+	vbox.add_child(bottom_actions)
+
+	var replay_btn := Button.new()
+	replay_btn.text = "重温序章"
+	replay_btn.custom_minimum_size = Vector2(126, 0)
+	UIHelper.style_button(replay_btn, Color("#3a4d5c"), Color("#4f687a"))
+	replay_btn.pressed.connect(func():
 		SfxManager.play("ui_click")
 		close_modal()
-		request_return_to_title.emit()
+		request_replay_intro.emit()
 	)
-	vbox.add_child(quit_btn)
+	bottom_actions.add_child(replay_btn)
+
+	var quit_btn := Button.new()
+	quit_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	quit_btn.text = "保存当前进度并返回标题界面"
+	UIHelper.style_button(quit_btn, Color(0.36, 0.18, 0.16), Color(0.48, 0.24, 0.20))
+	quit_btn.pressed.connect(_save_and_leave)
+	bottom_actions.add_child(quit_btn)
+
+func _request_save(slot: int) -> void:
+	if SaveManager.has_save(slot):
+		dialog.confirm("覆盖槽位 %d？" % slot,
+			"将写入当前进度，并把此槽位设为后续自动保存位置。可读取的旧进度会保留在历史备份中。",
+			"确认保存", _save_to.bind(slot))
+	else:
+		_save_to(slot)
+
+func _save_to(slot: int) -> void:
+	if SaveManager.save_game(slot):
+		_just_saved_slot = slot
+		SfxManager.play("craft")
+	else:
+		_just_saved_slot = -1
+		dialog.alert(SaveManager.last_error + "请重试或选择其他槽位。")
+	_rebuild()
+
+func _save_and_leave() -> void:
+	if not SaveManager.auto_save():
+		dialog.alert(SaveManager.last_error + "仍在当前游戏中，请重试或另存到其他槽位。")
+		return
+	SfxManager.play("ui_click")
+	close_modal()
+	request_return_to_title.emit()
+
+func _build_pause_controls_tab(vbox: VBoxContainer) -> void:
+	var tip := Label.new()
+	tip.text = "常用键位分类速查（按 Esc 随时返回游戏）"
+	tip.add_theme_font_size_override("font_size", 13)
+	tip.add_theme_color_override("font_color", Color("#fff59d"))
+	vbox.add_child(tip)
+
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	vbox.add_child(scroll)
+
+	var cols := HBoxContainer.new()
+	cols.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cols.add_theme_constant_override("separation", 12)
+	scroll.add_child(cols)
+
+	var left_col := VBoxContainer.new()
+	left_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	left_col.add_theme_constant_override("separation", 8)
+	cols.add_child(left_col)
+
+	var right_col := VBoxContainer.new()
+	right_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right_col.add_theme_constant_override("separation", 8)
+	cols.add_child(right_col)
+
+	_add_shortcut_group(left_col, "移动、采集与战斗", [
+		["WASD", "移动角色"],
+		["Shift", "疾跑冲刺"],
+		["Space (空格)", "闪避翻滚（短暂无敌）"],
+		["鼠标左键", "挥砍/挖矿/耕作/拉弓/蓄力农具"],
+		["右键 / E", "互动/采摘/吃喝/一键领取成品"],
+		["C", "潜行慢走（悄悄接近野生动物）"]
+	])
+	_add_shortcut_group(left_col, "背包与快捷补给", [
+		["1~8 / 滚轮", "切换底部快捷栏"],
+		["Ctrl + 滚轮", "调整镜头远近"],
+		["H", "一键吃药回血（优先草药膏）"],
+		["J", "一键吃干粮回饱食"],
+		["Q / Shift+Q", "丢弃 1 个 / 整组（防立刻重拾）"],
+		["右键快捷栏", "一键整理并归并背包"],
+		["右键面板空格", "自动整理背包或木箱"]
+	])
+	_add_shortcut_group(right_col, "制作、商店与加工", [
+		["Tab / B", "打开背包、装备与制作工坊"],
+		["Ctrl + F / ☆", "工坊搜索 / 收藏配方"],
+		["Shift + 点制作", "批量制作 ×5（可堆叠物品）"],
+		["Shift + 点商品", "货摊批量购买 ×5"],
+		["Shift / 右键卖物", "货摊整组出售背包物品"],
+		["Shift + 点熔炉", "熔炉一次连投最多 5 份烧炼"],
+		["拖入垃圾桶", "直接销毁无用物品"]
+	])
+	_add_shortcut_group(right_col, "牧场、图鉴与系统", [
+		["F", "抚摸/喂食/驯化野生动物或掏蛋"],
+		["R / 长按 R", "短按上下坐骑 / 长按选坐骑并召唤"],
+		["Shift / T", "坐骑疾驰撞击 / 铁犁驮牛翻耕3格"],
+		["V", "动物牧场管理、驮包与商队面板"],
+		["G", "打开四季作物图鉴"],
+		["K / M", "打开美食食谱 / 世界探索大地图"],
+		["F6 / F7", "切换倍速 / 跳至次日"]
+	])
+
+func _add_shortcut_group(parent: VBoxContainer, group_title: String, entries: Array) -> void:
+	var card := PanelContainer.new()
+	var st := UIHelper.make_panel_style(Color(0.14, 0.12, 0.10, 0.88), Color(0.42, 0.35, 0.25), 6)
+	st.set_content_margin_all(8)
+	card.add_theme_stylebox_override("panel", st)
+	parent.add_child(card)
+
+	var cv := VBoxContainer.new()
+	cv.add_theme_constant_override("separation", 4)
+	card.add_child(cv)
+
+	var hdr := Label.new()
+	hdr.text = group_title
+	hdr.add_theme_font_size_override("font_size", 13)
+	hdr.add_theme_color_override("font_color", Color("#ffe082"))
+	cv.add_child(hdr)
+
+	for pair in entries:
+		var k_txt: String = pair[0]
+		var d_txt: String = pair[1]
+		var r := HBoxContainer.new()
+		r.add_theme_constant_override("separation", 6)
+		cv.add_child(r)
+
+		var kl := Label.new()
+		kl.text = k_txt
+		kl.custom_minimum_size.x = 112
+		kl.add_theme_font_size_override("font_size", 11)
+		kl.add_theme_color_override("font_color", Color("#80deea"))
+		r.add_child(kl)
+
+		var dl := Label.new()
+		dl.text = d_txt
+		dl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		dl.add_theme_font_size_override("font_size", 11)
+		dl.add_theme_color_override("font_color", Color("#eceff1"))
+		dl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		r.add_child(dl)

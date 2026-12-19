@@ -16,6 +16,8 @@ var bash_delay := 0.0
 var plow_delay := 0.0
 var riding := ""
 var bound := ""
+var summoning_uid := ""
+var _summon_timer := 0.0
 var flying := false
 var height := 0.0
 var poison := 0.0
@@ -44,6 +46,8 @@ func reset(world, state: Dictionary) -> void:
 	nests = state.get("nests",{}).duplicate(true)
 	bound = state.get("bound","")
 	riding = ""
+	summoning_uid = ""
+	_summon_timer = 0.0
 	flying = false
 	height = 0.0
 	timer = 0.0
@@ -522,31 +526,123 @@ func equip(a: Dictionary, gear: String) -> void:
 			store_good(a.home,a.gear)
 		a.gear = gear
 
+func cancel_summon() -> void:
+	summoning_uid = ""
+	_summon_timer = 0.0
+
+func available_mounts() -> Array[Dictionary]:
+	var list: Array[Dictionary] = []
+	for a in herd.values():
+		if ItemDB.animals[a.id].category == "mount":
+			list.append(a)
+	list.sort_custom(func(x: Dictionary, y: Dictionary):
+		var rx := 0 if x.uid == riding else (1 if x.uid == bound else 2)
+		var ry := 0 if y.uid == riding else (1 if y.uid == bound else 2)
+		if rx != ry:
+			return rx < ry
+		return int(x.uid.substr(1)) < int(y.uid.substr(1))
+	)
+	return list
+
+func _spawn_mount_view_at(a: Dictionary, at_pos: Vector2):
+	var view = preload("res://scenes/entities/domestic.gd").new()
+	views[a.uid] = view
+	w.ysort_root.add_child(view)
+	view.setup(self, a, w.safe_standing_position(at_pos))
+	view.target = at_pos
+	return view
+
+func _can_ride_mount(a: Dictionary, show_toast: bool = true) -> bool:
+	if a.state != "DOMESTICATED" or a.age < 3 or a.injury > 0 or not a.saddle:
+		if show_toast:
+			say("需要已成年、健康并装好鞍具的坐骑。")
+		return false
+	if a.id == "falcon" and a.energy < 15:
+		if show_toast:
+			say("巨隼需要休息或喂肉。")
+		return false
+	return true
+
 func mount(uid: String) -> bool:
-	if riding!="":
-		if flying and not w.is_circle_walkable(w.player.global_position,8.5):
-			return say("下方有障碍，飞到空地再按 R 降落。")
+	cancel_summon()
+	if riding != "":
+		if riding == uid:
+			if flying and not w.is_circle_walkable(w.player.global_position, 8.5):
+				return say("下方有障碍，飞到空地再按 R 降落。")
+			stop_ride()
+			return true
+		if flying and not w.is_circle_walkable(w.player.global_position, 8.5):
+			return say("下方有障碍，飞到空地再切换坐骑。")
 		stop_ride()
-		return true
 	if w.in_interior or not herd.has(uid):
-		return say("请在室外按 V 选择坐骑。")
+		return say("请在室外按 V 或长按 R 选择坐骑。")
 	var a: Dictionary = herd[uid]
-	if a.state!="DOMESTICATED" or a.age<3 or a.injury>0 or not a.saddle:
-		return say("需要已成年、健康并装好鞍具的坐骑。")
-	if a.id=="falcon" and a.energy<15:
-		return say("巨隼需要休息或喂肉。")
+	if not _can_ride_mount(a):
+		return false
 	bound = uid
 	riding = uid
-	flying = a.id=="falcon"
+	flying = a.id == "falcon"
 	remove_view(uid)
 	return true
 
+func summon_mount(uid: String) -> bool:
+	if w.in_interior or not herd.has(uid):
+		return say("请在室外按 V 或长按 R 选择坐骑。")
+	if riding != "":
+		if riding == uid:
+			if flying and not w.is_circle_walkable(w.player.global_position, 8.5):
+				return say("下方有障碍，飞到空地再按 R 降落。")
+			stop_ride()
+			return true
+		if flying and not w.is_circle_walkable(w.player.global_position, 8.5):
+			return say("下方有障碍，飞到空地再切换坐骑。")
+		stop_ride()
+	var a: Dictionary = herd[uid]
+	if not _can_ride_mount(a):
+		return false
+	bound = uid
+	summoning_uid = uid
+	_summon_timer = 1.65
+	if w.player != null:
+		w.player.motion.play("whistle", w.player.facing, 0.48)
+		SfxManager.play("whistle", 0.02, 4.0)
+		EventBus.floating_text_requested.emit(w.player.global_position + Vector2(0, -30), "哔—♪ 召唤%s" % ItemDB.animals[a.id].name, Color("#ffe082"))
+		var ppos: Vector2 = w.player.global_position
+		var view
+		if views.has(uid) and is_instance_valid(views[uid]):
+			view = views[uid]
+			if view.global_position.distance_to(ppos) > 220.0:
+				var approach_dir: Vector2 = (view.global_position - ppos).normalized()
+				view.global_position = ppos + approach_dir * 180.0
+		else:
+			var from_dir: Vector2 = (-w.player.facing).rotated(randf_range(-0.6, 0.6))
+			if from_dir.length_squared() < 0.01:
+				from_dir = Vector2.LEFT
+			var spawn_p: Vector2 = ppos + from_dir.normalized() * 145.0
+			view = _spawn_mount_view_at(a, spawn_p)
+			if a.id != "falcon":
+				view.global_position = spawn_p
+		if view.global_position.distance_to(ppos) <= 44.0:
+			# 已经就在身边，急促呼哨后立刻上骑
+			_summon_timer = 0.28
+	return true
+
 func stop_ride() -> void:
+	cancel_summon()
+	var old_uid := riding
 	riding = ""
 	flying = false
 	height = 0
-	w.player._camera.zoom = Vector2.ONE*1.75
-	w.player.z_index = 0
+	if w != null and w.player != null:
+		w.player.set_flight_height(0.0)
+		w.player.z_index = 0
+		if old_uid != "" and herd.has(old_uid) and not w.in_interior:
+			var a: Dictionary = herd[old_uid]
+			var drop_pos: Vector2 = w.safe_standing_position(w.player.global_position)
+			a.mode = "stay"
+			a.stay = [drop_pos.x, drop_pos.y]
+			remove_view(old_uid)
+			_spawn_mount_view_at(a, drop_pos)
 
 func mount_speed() -> float:
 	if riding=="":
@@ -597,13 +693,13 @@ func context_hint() -> String:
 		return ""
 	if riding!="":
 		if flying:
-			return "巡风巨隼   耐力 %d%%    [R] 在空地降落"%herd[riding].energy
+			return "巡风巨隼   耐力 %d%%    [R] 空地降落   [长按R] 换骑"%herd[riding].energy
 		var rid := ride_id()
 		if rid=="ox":
 			var plow_tip := "[按住T] 翻耕3格   " if herd[riding].gear=="plow" else ""
-			return "草原驮牛   "+plow_tip+"[Shift] 冲刺撞击   [R] 下骑   [V] 驮包"
+			return "草原驮牛   "+plow_tip+"[Shift] 冲刺撞击   [R] 下骑(留原地)   [长按R] 换骑   [V] 驮包"
 		if rid=="horse":
-			return "疾风骏马   [Shift] 疾驰   [R] 下骑   [V] 驮包"
+			return "疾风骏马   [Shift] 疾驰   [R] 下骑(留原地)   [长按R] 换骑   [V] 驮包"
 	for k in nests:
 		if close_to(k,2.5) and int(nests[k].day)<=TimeManager.day:
 			return "[F] 拾取鸟巢：%s"%ItemDB.get_item_name(nests[k].id)
@@ -702,11 +798,25 @@ func _process(delta: float) -> void:
 	if not GameManager.in_game or w==null or w.player==null or GameManager.ui_modal_open or TimeManager.paused:
 		return
 	if w.in_interior:
+		cancel_summon()
 		if riding!="":
 			stop_ride()
 		for uid in views.keys():
 			remove_view(uid)
 		return
+	if summoning_uid != "":
+		if not herd.has(summoning_uid) or not _can_ride_mount(herd[summoning_uid], false):
+			cancel_summon()
+		else:
+			_summon_timer -= delta
+			var sv = views.get(summoning_uid, null)
+			var arrived: bool = sv != null and is_instance_valid(sv) and sv.global_position.distance_to(w.player.global_position) <= 34.0
+			if _summon_timer <= 0.0 or (arrived and w.player.motion.action != "whistle"):
+				var suid := summoning_uid
+				cancel_summon()
+				if mount(suid):
+					w.spawn_hit_particles(w.player.global_position, Color("#ffe082"), 6)
+					SfxManager.play("equip", 0.06)
 	if poison>0:
 		var n := ceili(poison)
 		poison = maxf(0,poison-delta)
@@ -715,7 +825,7 @@ func _process(delta: float) -> void:
 	web = maxf(0,web-delta)
 	if flying:
 		height = move_toward(height,48,delta*95)
-		w.player._camera.zoom = Vector2.ONE*lerpf(1.75,1.24,height/48)
+		w.player.set_flight_height(height)
 		w.player.z_index = 15
 		var a: Dictionary = herd[riding]
 		a.energy = maxf(0,a.energy-delta*(1.6 if a.gear=="harness" else 2.0))
@@ -737,20 +847,23 @@ func _process(delta: float) -> void:
 			home = w.player.global_position
 		if a.mode=="stay":
 			home = Vector2(a.stay[0],a.stay[1])
-		if a.uid==riding or a.egg or home.distance_to(w.player.global_position)>800:
+		var view_far: bool = (not views.has(a.uid)) or (is_instance_valid(views[a.uid]) and views[a.uid].global_position.distance_to(w.player.global_position) > 700.0)
+		if a.uid==riding or a.egg or (home.distance_to(w.player.global_position)>880 and view_far):
 			remove_view(a.uid)
 			continue
 		if not views.has(a.uid):
 			var view = preload("res://scenes/entities/domestic.gd").new()
 			views[a.uid] = view
 			w.ysort_root.add_child(view)
-			var angle := int(a.uid.substr(1))*2.39996
-			var start := home+Vector2.RIGHT.rotated(angle)*53.0
+			var start := home
+			if a.mode != "stay":
+				var angle := int(a.uid.substr(1))*2.39996
+				start = home+Vector2.RIGHT.rotated(angle)*53.0
 			view.setup(self,a,w.safe_standing_position(start))
 		views[a.uid].target = home
 	if riding!="" and ride_id()=="ox":
 		var ox: Dictionary = herd[riding]
-		if bash_delay<=0 and w.player._sprinting:
+		if bash_delay<=0 and w.player.is_sprinting:
 			for mob in get_tree().get_nodes_in_group("creatures"):
 				if not mob.visible or mob.is_queued_for_deletion() or mob.creature_id not in ["wolf","oak_boar","rock_boar"]:
 					continue

@@ -49,14 +49,49 @@ func active_now() -> bool:
 	return cfg.period=="all" or (cfg.period=="night")==night
 
 func wild_step(dt: float) -> void:
-	visible = active_now()
-	if not visible:
-		return
 	var world = GameManager.world_node
 	var farm = world.ranch
 	var p: Vector2 = world.player.global_position
 	var dist := global_position.distance_to(p)
 	var origin := global_position.distance_to(home_pos)
+	var want_active := active_now()
+	if not want_active:
+		if not visible:
+			return
+		# 视野外直接隐藏；视野内若未交战则自然离去渐隐，避免在玩家面前凭空蒸发
+		if dist >= 500.0:
+			visible = false
+			modulate.a = 1.0
+			state = "idle"
+			return
+		if not _provoked and state not in ["chase", "windup", "rush"]:
+			state = "retire"
+			_hop_phase += dt * 7.5
+			var away_dir: Vector2 = (global_position - p).normalized() if dist > 4.0 else Vector2.RIGHT
+			var r_step := away_dir * (move_speed * 0.72 * dt)
+			if absf(r_step.x) > 0.05:
+				mirror = r_step.x < 0
+			if creature_id in ["bat", "bee"]:
+				global_position += r_step
+			else:
+				_move_with_grid(r_step)
+			modulate.a = maxf(0.0, modulate.a - dt * 0.48)
+			queue_redraw()
+			if modulate.a <= 0.02 or global_position.distance_to(p) >= 500.0:
+				visible = false
+				modulate.a = 1.0
+				state = "idle"
+			return
+	else:
+		if not visible:
+			visible = true
+			modulate.a = 0.05 if dist < 460.0 else 1.0
+			if state == "retire":
+				state = "wander"
+		elif modulate.a < 1.0:
+			modulate.a = minf(1.0, modulate.a + dt * 1.4)
+		if state == "retire":
+			state = "wander"
 	if dist>750 and origin<64:
 		return
 	_hop_phase += dt*7
@@ -78,7 +113,10 @@ func wild_step(dt: float) -> void:
 				burrow = 3
 		if burrow>=0:
 			burrow -= dt
+			modulate.a = clampf(burrow / 1.2, 0.15, 1.0)
 			if burrow<=0:
+				world.spawn_hit_particles(global_position, Color("#8d6e63"), 6)
+				EventBus.floating_text_requested.emit(global_position + Vector2(0, -14), "钻入地下", Color("#cfd8dc"))
 				queue_free()
 				return
 	var prey := ""
@@ -108,7 +146,16 @@ func wild_step(dt: float) -> void:
 	if origin>cfg.leash*32 or safe or (state=="return" and origin>28):
 		state = "return"
 		_provoked = false
-		step = global_position.direction_to(home_pos)
+		if safe and origin <= 28.0:
+			# 防止生成在安全区边缘时 home_pos 也在安全区内导致原地锁死
+			var center_w: Vector2 = world.tile_to_world_center(WorldGenerator.get_center_tile())
+			var out_dir: Vector2 = (global_position - center_w).normalized()
+			if out_dir.length_squared() < 0.01:
+				out_dir = Vector2.RIGHT
+			step = out_dir
+			home_pos = global_position + out_dir * 64.0
+		else:
+			step = global_position.direction_to(home_pos)
 	elif timid and (dist<cfg.alert*32*(0.42 if (Input.is_key_pressed(KEY_C) and farm.riding=="") else 1.0) or _provoked or burrow>=0):
 		state = "flee"
 		step = -aim
@@ -119,16 +166,21 @@ func wild_step(dt: float) -> void:
 			_state_timer = 0.36
 		if state=="rush" and _state_timer>0:
 			step = strike*3.8
-		elif state!="windup":
+		elif state=="windup":
+			if creature_id=="bat":
+				step = -strike * 0.28
+		else:
 			state = "chase"
 			step = aim
 			if creature_id=="wolf" and dist>68:
 				step = aim.rotated(0.45 if get_instance_id()%2 else -0.45)
+			elif creature_id=="bat" and dist>48:
+				step = aim.rotated(sin(_hop_phase * 0.65) * 0.24)
 			if _attack_cd<=0 and dist<115 and creature_id in ["wild_goat","oak_boar","bison","bat"]:
 				state = "windup"
 				_state_timer = 0.8 if creature_id=="bison" else 0.55
 				strike = aim
-				step = Vector2.ZERO
+				step = -strike * 0.28 if creature_id=="bat" else Vector2.ZERO
 			if creature_id=="spider" and dist>60 and dist<150 and _attack_cd<=0:
 				farm.web = 1.5
 				_attack_cd = 2.1
@@ -148,12 +200,25 @@ func wild_step(dt: float) -> void:
 		if state=="rush" and _state_timer<dt:
 			_attack_cd = cfg.interval
 	else:
-		if _state_timer<=0 or state not in ["wander","idle"]:
-			state = "wander" if randf()<0.55 else "idle"
-			_state_timer = randf_range(0.9,2.6)
-			_wander_dir = Vector2.RIGHT.rotated(randf()*TAU)
-		if state=="wander":
-			step = _wander_dir*0.34
+		if creature_id in ["bat", "bee"]:
+			# 飞行生物（幽影蝠、巨型林蜂）保持持续盘旋巡飞，不再长时间悬停发呆
+			state = "wander"
+			if _state_timer <= 0.0 or _wander_dir.length_squared() < 0.01:
+				_state_timer = randf_range(0.9, 1.9)
+				if origin > 4.5 * TILE_SIZE:
+					_wander_dir = global_position.direction_to(home_pos).rotated(randf_range(-0.6, 0.6))
+				else:
+					var base_dir := _wander_dir if _wander_dir.length_squared() > 0.01 else Vector2.RIGHT.rotated(randf() * TAU)
+					_wander_dir = base_dir.rotated(randf_range(-1.35, 1.35)).normalized()
+			var weave := _wander_dir.rotated(sin(_hop_phase * 0.55) * 0.35)
+			step = weave * (0.72 if creature_id == "bat" else 0.55)
+		else:
+			if _state_timer<=0 or state not in ["wander","idle"]:
+				state = "wander" if randf()<0.55 else "idle"
+				_state_timer = randf_range(0.9,2.6)
+				_wander_dir = Vector2.RIGHT.rotated(randf()*TAU)
+			if state=="wander":
+				step = _wander_dir*0.34
 	if absf(step.x)>0.05:
 		mirror = step.x<0
 	step *= move_speed*dt*(0.36 if hounded>0 or slow>0 else 1.0)
@@ -212,6 +277,10 @@ func setup(p_id: String, spawn_pos: Vector2) -> void:
 		move_speed = cfg.speed*TILE_SIZE
 		behavior = cfg.category
 		cub = p_id=="oak_boar" and randf()<0.5
+		_wander_dir = Vector2.RIGHT.rotated(randf() * TAU)
+		_state_timer = randf_range(0.4, 1.6)
+		if p_id in ["bat", "bee"]:
+			state = "wander"
 		visible = active_now()
 		return
 	match creature_id:

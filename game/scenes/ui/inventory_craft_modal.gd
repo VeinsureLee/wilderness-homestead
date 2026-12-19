@@ -3,7 +3,6 @@ extends Control
 ## 行囊、6部位穿戴纸娃娃、丝滑鼠标拖拽（Drag & Drop）、一键整理合并与多站点分类制作面板（Tab / B 打开）
 
 var _selected_inv_index: int = -1
-var _current_category: String = "all"
 var _preview_dir_idx: int = 0
 const PREVIEW_DIRS := ["down", "right", "up", "left"]
 
@@ -25,27 +24,28 @@ var _grid: GridContainer
 var _trash_panel: PanelContainer
 var _pending_trash_idx: int = -1
 var _detail_label: Label
-var _station_label: Label
-var _recipe_list: VBoxContainer
-var _cat_buttons: Dictionary = {}
+var catalog := preload("res://scenes/ui/craft_catalog.gd").new()
+var _refresh_pending := false
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	visible = false
 	_build_ui()
 
-	EventBus.inventory_changed.connect(func():
-		if visible:
-			refresh()
-	)
-	EventBus.equipment_changed.connect(func():
-		if visible:
-			refresh()
-	)
-	EventBus.nearby_stations_changed.connect(func(_st: Dictionary):
-		if visible:
-			refresh()
-	)
+	EventBus.inventory_changed.connect(_queue_refresh)
+	EventBus.equipment_changed.connect(_queue_refresh)
+	EventBus.nearby_stations_changed.connect(_queue_refresh.unbind(1))
+
+func _queue_refresh() -> void:
+	if not visible or _refresh_pending:
+		return
+	_refresh_pending = true
+	_flush_refresh.call_deferred()
+
+func _flush_refresh() -> void:
+	if visible and _refresh_pending:
+		refresh()
+	_refresh_pending = false
 
 func _process(delta: float) -> void:
 	if visible:
@@ -54,18 +54,19 @@ func _process(delta: float) -> void:
 		if floori(_preview_time * 10.0) != old_tick:
 			_paperdoll_canvas.queue_redraw()
 	if visible and _dragging and _drag_ghost != null:
-		_drag_ghost.global_position = get_viewport().get_mouse_position() - Vector2(18, 18)
+		_drag_ghost.position = get_local_mouse_position() - Vector2(18, 18)
 
 func _input(event: InputEvent) -> void:
 	if not visible or not _dragging:
 		return
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
-		_finish_drag(get_viewport().get_mouse_position())
+		_finish_drag(event.position)
 
 func open_modal(default_cat: String = "all") -> void:
 	_selected_inv_index = -1
 	_cancel_drag()
-	_current_category = default_cat
+	_pending_trash_idx = -1
+	catalog.open(default_cat)
 	visible = true
 	GameManager.ui_modal_open = true
 	refresh()
@@ -89,7 +90,7 @@ func _build_ui() -> void:
 	add_child(center)
 
 	var main_panel := PanelContainer.new()
-	main_panel.custom_minimum_size = Vector2(1140, 610)
+	main_panel.custom_minimum_size = Vector2(1160, 620)
 	main_panel.add_theme_stylebox_override("panel", UIHelper.make_panel_style())
 	center.add_child(main_panel)
 
@@ -101,7 +102,7 @@ func _build_ui() -> void:
 	var header := HBoxContainer.new()
 	outer_vbox.add_child(header)
 	var title := Label.new()
-	title.text = "行囊、纸娃娃与制作工坊（拖拽移位/穿戴/拖入垃圾桶销毁 · 右键空位一键整理 · 室外 Q 丢弃 / H 吃药 / J 干粮）"
+	title.text = "行囊与制作工坊     ·     拖拽移位与穿戴    /    右键空位整理    /    Ctrl + F 搜索配方"
 	title.add_theme_font_size_override("font_size", 15)
 	title.add_theme_color_override("font_color", Color("#ffe082"))
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -294,52 +295,7 @@ func _build_ui() -> void:
 	_trash_panel.add_child(trash_lbl)
 	btn_row.add_child(_trash_panel)
 
-	# === 右栏：多站点分类制作 ===
-	var right_vbox := VBoxContainer.new()
-	right_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	right_vbox.add_theme_constant_override("separation", 8)
-	body.add_child(right_vbox)
-
-	_station_label = Label.new()
-	_station_label.add_theme_font_size_override("font_size", 12)
-	right_vbox.add_child(_station_label)
-
-	var cat_row := HBoxContainer.new()
-	cat_row.add_theme_constant_override("separation", 3)
-	right_vbox.add_child(cat_row)
-
-	var cats := [
-		["all", "全部"],
-		["tool", "工具弓剑"],
-		["equip", "防具饰品"],
-		["structure", "建筑烹饪锅"],
-		["material", "材料箭矢"],
-		["supply", "补给"],
-		["roast", "烤制"]
-	]
-	for pair in cats:
-		var cid: String = pair[0]
-		var cname: String = pair[1]
-		var b := Button.new()
-		b.text = cname
-		b.add_theme_font_size_override("font_size", 12)
-		UIHelper.style_button(b)
-		b.pressed.connect(func():
-			SfxManager.play("ui_click")
-			_current_category = cid
-			refresh()
-		)
-		cat_row.add_child(b)
-		_cat_buttons[cid] = b
-
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	right_vbox.add_child(scroll)
-
-	_recipe_list = VBoxContainer.new()
-	_recipe_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_recipe_list.add_theme_constant_override("separation", 6)
-	scroll.add_child(_recipe_list)
+	body.add_child(catalog)
 
 	# 拖拽跟随浮标图标
 	_drag_ghost = TextureRect.new()
@@ -365,6 +321,7 @@ func _draw_paperdoll_preview() -> void:
 	_paperdoll_canvas.draw_rect(Rect2(Vector2.ZERO, sz), Color(0.45, 0.36, 0.24), false, 1.2)
 
 func refresh() -> void:
+	_refresh_pending = false
 	GameManager.ensure_inventory_size()
 	_refresh_style()
 
@@ -383,22 +340,24 @@ func refresh() -> void:
 		float(eq["glow_radius"])
 	]
 
-	for c in _grid.get_children():
-		c.queue_free()
-	_inv_slot_panels.clear()
-
-	var slot_px := 43 if GameManager.inventory.size() > 40 else (46 if GameManager.inventory.size() > 32 else 48)
+	var capacity := GameManager.inventory.size()
+	var slot_px := 43 if capacity > 40 else (46 if capacity > 32 else 48)
 	_grid.add_theme_constant_override("h_separation", 4)
 	_grid.add_theme_constant_override("v_separation", 4)
-	for i in range(GameManager.inventory.size()):
-		var slot_p := PanelContainer.new()
+	while _inv_slot_panels.size() > capacity:
+		var old: PanelContainer = _inv_slot_panels.pop_back()
+		_grid.remove_child(old)
+		old.queue_free()
+	while _inv_slot_panels.size() < capacity:
+		var panel := PanelContainer.new()
+		panel.gui_input.connect(_on_inv_slot_input.bind(_inv_slot_panels.size()))
+		_grid.add_child(panel)
+		_inv_slot_panels.append(panel)
+	for i in capacity:
+		var slot_p := _inv_slot_panels[i]
 		slot_p.custom_minimum_size = Vector2(slot_px, slot_px)
-		var badge := str(i + 1) if i < 8 else ""
+		var badge := str(i + 1) if i < GameManager.HOTBAR_SLOTS else ""
 		UIHelper.populate_slot_visual(slot_p, GameManager.inventory[i], badge, i == _selected_inv_index)
-		var idx := i
-		slot_p.gui_input.connect(func(ev: InputEvent): _on_inv_slot_input(ev, idx))
-		_grid.add_child(slot_p)
-		_inv_slot_panels.append(slot_p)
 
 	if _selected_inv_index >= 0 and _selected_inv_index < GameManager.inventory.size() and GameManager.inventory[_selected_inv_index] != null:
 		_detail_label.text = UIHelper.format_item_tooltip(GameManager.inventory[_selected_inv_index])
@@ -409,22 +368,7 @@ func refresh() -> void:
 	if GameManager.player_node != null and GameManager.player_node.has_method("get_nearby_stations"):
 		stations = GameManager.player_node.get_nearby_stations()
 
-	var wb_txt := "✓木工工作台" if stations.get("workbench", false) else "✗工作台(未靠近)"
-	var cf_txt := "✓燃烧篝火" if stations.get("campfire", false) else "✗篝火(未靠近)"
-	_station_label.text = "制作站：✓随身手搓 | %s | %s" % [wb_txt, cf_txt]
-
-	for cid in _cat_buttons.keys():
-		var btn: Button = _cat_buttons[cid]
-		btn.modulate = Color(1.0, 0.92, 0.55) if cid == _current_category else Color(0.82, 0.82, 0.82)
-
-	for c in _recipe_list.get_children():
-		c.queue_free()
-
-	for recipe in ItemDB.recipes:
-		var rcat := String(recipe.get("category", "material"))
-		if _current_category != "all" and rcat != _current_category:
-			continue
-		_recipe_list.add_child(_build_recipe_card(recipe, stations))
+	catalog.refresh(stations)
 
 # ==================== 鼠标拖拽（Drag & Drop）与点击交互 ====================
 
@@ -467,7 +411,7 @@ func _start_drag(from_type: String, inv_idx: int, equip_key: String, item_id: St
 	_drag_from_inv = inv_idx
 	_drag_from_equip = equip_key
 	_drag_ghost.texture = ArtDB.get_item_icon(item_id)
-	_drag_ghost.global_position = get_viewport().get_mouse_position() - Vector2(18, 18)
+	_drag_ghost.position = get_local_mouse_position() - Vector2(18, 18)
 	_drag_ghost.visible = true
 
 func _cancel_drag() -> void:
@@ -568,71 +512,3 @@ func _on_drop_selected() -> void:
 		_selected_inv_index = -1
 		SfxManager.play("ui_click")
 		EventBus.inventory_changed.emit()
-
-func _build_recipe_card(recipe: Dictionary, stations: Dictionary) -> PanelContainer:
-	var out_id := String(recipe["output"])
-	var out_cnt := int(recipe.get("count", 1))
-	var out_def := ItemDB.get_item(out_id)
-	var station := String(recipe.get("station", "hand"))
-	var station_ok := (station == "hand") or bool(stations.get(station, false))
-	var mat_ok := GameManager.has_ingredients(recipe.get("ingredients", {}))
-	var craftable := station_ok and mat_ok
-
-	var card := PanelContainer.new()
-	var bg := Color(0.18, 0.22, 0.16, 0.92) if craftable else Color(0.15, 0.14, 0.13, 0.85)
-	var bd := Color(0.52, 0.78, 0.45) if craftable else Color(0.35, 0.30, 0.26)
-	var st := UIHelper.make_panel_style(bg, bd, 6)
-	st.set_content_margin_all(7)
-	card.add_theme_stylebox_override("panel", st)
-	card.tooltip_text = String(out_def.get("desc", ""))
-
-	var hbox := HBoxContainer.new()
-	hbox.add_theme_constant_override("separation", 8)
-	card.add_child(hbox)
-
-	var icon := TextureRect.new()
-	icon.texture = ArtDB.get_item_icon(out_id)
-	icon.custom_minimum_size = Vector2(32, 32)
-	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	hbox.add_child(icon)
-
-	var mid_col := VBoxContainer.new()
-	mid_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	hbox.add_child(mid_col)
-
-	var station_cn := "手搓"
-	if station == "workbench":
-		station_cn = "工作台"
-	elif station == "campfire":
-		station_cn = "篝火"
-
-	var name_lbl := Label.new()
-	var cnt_str := (" ×%d" % out_cnt) if out_cnt > 1 else ""
-	name_lbl.text = "%s%s [%s]" % [out_def.get("name", out_id), cnt_str, station_cn]
-	name_lbl.add_theme_font_size_override("font_size", 13)
-	name_lbl.add_theme_color_override("font_color", Color("#fff8e1") if station_ok else Color("#9e9e9e"))
-	mid_col.add_child(name_lbl)
-
-	var ings: Dictionary = recipe.get("ingredients", {})
-	var parts: Array[String] = []
-	for ing_id in ings.keys():
-		var need := int(ings[ing_id])
-		var have := GameManager.count_item(String(ing_id))
-		parts.append("%s %d/%d" % [ItemDB.get_item_name(String(ing_id)), have, need])
-
-	var ing_lbl := Label.new()
-	ing_lbl.text = " + ".join(parts)
-	ing_lbl.add_theme_font_size_override("font_size", 11)
-	ing_lbl.add_theme_color_override("font_color", Color("#a5d6a7") if mat_ok else Color("#ef9a9a"))
-	mid_col.add_child(ing_lbl)
-
-	var btn := Button.new()
-	btn.text = "制作" if station_ok else "需%s" % station_cn
-	btn.disabled = not craftable
-	UIHelper.style_button(btn)
-	btn.pressed.connect(func():
-		GameManager.craft_recipe(recipe, stations)
-	)
-	hbox.add_child(btn)
-	return card

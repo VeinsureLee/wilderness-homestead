@@ -1,7 +1,8 @@
 class_name DroppedItem
 extends Node2D
-## 世界地面掉落物（带弹跳动画、磁吸拾取与存活时间）
+## 世界地面掉落物（随槽位保存所在空间、数量和物品属性）
 
+var indoor := false
 var item_id: String = "wood"
 var count: int = 1
 var quality: int = 0
@@ -30,7 +31,36 @@ func setup_player_drop(p_id: String, p_count: int, throw_dir: Vector2, meta: Dic
 	var dir := throw_dir.normalized() if throw_dir.length_squared() > 0.01 else Vector2.DOWN
 	_vel = dir * 95.0
 
+func set_location_active(inside: bool) -> void:
+	visible = indoor == inside
+	set_process(visible)
+
+static func snapshot_all(root: Node2D) -> Array:
+	var drops := []
+	for drop in root.get_children():
+		if drop is DroppedItem and not drop.is_queued_for_deletion():
+			drops.append({
+				"id": drop.item_id, "count": drop.count, "quality": drop.quality,
+				"meta": drop.custom_meta.duplicate(true), "indoor": drop.indoor,
+				"pos": [drop.position.x, drop.position.y],
+				"delay": maxf(0.0, drop.pickup_delay - drop._age), "leave": drop._must_leave_first
+			})
+	return drops
+
+static func restore(root: Node2D, entry: Dictionary) -> void:
+	var drop := DroppedItem.new()
+	root.add_child(drop)
+	drop.setup(entry.id, int(entry.count), false)
+	drop.position = Vector2(entry.pos[0], entry.pos[1])
+	drop.indoor = bool(entry.get("indoor", false))
+	drop.custom_meta = entry.get("meta", {}).duplicate(true)
+	drop.quality = clampi(int(entry.get("quality", 0)), 0, 3)
+	drop.pickup_delay = maxf(0.0, float(entry.get("delay", 0.0)))
+	drop._must_leave_first = bool(entry.get("leave", false))
+
 func _process(delta: float) -> void:
+	if not GameManager.in_game or GameManager.ui_modal_open or TimeManager.paused or is_queued_for_deletion():
+		return
 	_age += delta
 	if _vel.length_squared() > 1.0:
 		var next_pos := position + _vel * delta

@@ -209,7 +209,7 @@ func draw_animal(c: Dictionary, a: Dictionary) -> void:
 			for i in gear.size():
 				var fitted: bool = a.saddle if i==0 else a.gear==gear[i]
 				button("gear/"+gear[i],414+i*219,412,210,("已装 " if fitted else "装配 ")+ItemDB.get_item_name(gear[i]),not fitted and near,fitted)
-			_label(414,475,654,"耐力 %d%%     驮包 %d 格      先装鞍具，再按 R 上下骑。"%[a.energy,a.bag.size()],15,FADED)
+			_label(414,475,654,"耐力 %d%%     驮包 %d 格     短按 R 上下骑 · 长按 R 选坐骑 · V 驮包"%[a.energy,a.bag.size()],15,FADED)
 		elif a.id=="cat":
 			button("pet",415,370,166,"抚摸狸花猫",near)
 		else:

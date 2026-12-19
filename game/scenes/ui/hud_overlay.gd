@@ -61,14 +61,14 @@ func _process(delta: float) -> void:
 		return
 
 	if _hover_panel.visible:
-		var mp := get_viewport().get_mouse_position()
-		var vp := get_viewport_rect().size
+		var mp := get_local_mouse_position()
+		var vp := size
 		var pos := mp + Vector2(18, 16)
 		if pos.x + _hover_panel.size.x > vp.x - 12:
 			pos.x = mp.x - _hover_panel.size.x - 14
 		if pos.y + _hover_panel.size.y > vp.y - 12:
 			pos.y = mp.y - _hover_panel.size.y - 14
-		_hover_panel.position = pos
+		_hover_panel.position = pos.max(Vector2(4, 4))
 
 	_alert_pulse += delta
 	_update_status_alerts()
@@ -405,7 +405,7 @@ func _update_status_alerts() -> void:
 	var dark_flash := 0.0
 	if GameManager.player_node != null and GameManager.player_node.has_method("get_darkness_danger"):
 		dark_danger = GameManager.player_node.get_darkness_danger()
-		dark_flash = float(GameManager.player_node._dark_strike_flash)
+		dark_flash = float(GameManager.player_node.dark_strike_flash)
 
 	if dark_danger > 0.05 or dark_flash > 0.0:
 		_alert_banner.visible = true
@@ -457,7 +457,7 @@ func _draw_status_vignette() -> void:
 	var dark_flash := 0.0
 	if GameManager.player_node != null and GameManager.player_node.has_method("get_darkness_danger"):
 		dark_danger = GameManager.player_node.get_darkness_danger()
-		dark_flash = float(GameManager.player_node._dark_strike_flash)
+		dark_flash = float(GameManager.player_node.dark_strike_flash)
 	if dark_danger > 0.01 or dark_flash > 0.0:
 		var creep := clampf(dark_danger * 0.85 + dark_flash * 0.45, 0.0, 1.0)
 		var bands2 := 5

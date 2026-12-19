@@ -51,10 +51,10 @@ func _process(delta: float) -> void:
 		return
 	time_of_day += (delta * speed_multiplier) / DAY_DURATION
 	if time_of_day >= 1.0:
-		advance_to_next_morning(false)
+		var saved := advance_to_next_morning(false)
 		EventBus.transition_requested.emit("dawn", {
 			"title": "夜深拂晓 · %s 第 %d 天（%s）" % [get_season_cn(), get_season_day(), get_weather_cn()],
-			"sub": "✓ 进度已自动保存至 存档槽 %d" % GameManager.active_save_slot
+			"sub": SaveManager.result_text(saved), "save_failed": not saved
 		})
 		return
 	var cur_phase := get_phase()
@@ -189,7 +189,7 @@ func _roll_weather_for_season(season: String) -> String:
 			return "snowy" if r < 0.35 else "sunny"
 	return "sunny"
 
-func advance_to_next_morning(slept_in_tent: bool) -> void:
+func advance_to_next_morning(slept_in_tent: bool) -> bool:
 	day += 1
 	time_of_day = 0.04
 	_last_phase = "day"
@@ -201,4 +201,4 @@ func advance_to_next_morning(slept_in_tent: bool) -> void:
 	weather = _roll_weather_for_season(cur_season)
 	EventBus.weather_changed.emit(weather)
 	EventBus.time_updated.emit(day, time_of_day, _last_phase)
-	GameManager.settle_new_day(slept_in_tent, season_switched)
+	return GameManager.settle_new_day(slept_in_tent, season_switched)

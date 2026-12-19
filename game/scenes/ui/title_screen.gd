@@ -3,7 +3,10 @@ extends Control
 ## 标题与存档选择主菜单：支持自定义或随机世界种子、选择存档槽位新建世界、读取/删除已有存档
 
 signal start_new_game_requested(seed_val: int, save_slot: int)
-signal load_game_requested(save_slot: int)
+signal load_game_requested(save_slot: int, copy: int)
+signal replay_intro_requested()
+
+var dialog := preload("res://scenes/ui/slot_dialog.gd").new()
 
 var _seed_input: LineEdit
 var _slot_select: OptionButton
@@ -12,6 +15,7 @@ var _slots_box: VBoxContainer
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_build_ui()
+	add_child(dialog)
 
 func _build_ui() -> void:
 	var bg := TextureRect.new()
@@ -35,14 +39,14 @@ func _build_ui() -> void:
 	card.add_child(vbox)
 
 	var title := Label.new()
-	title.text = "荒 野 小 农 庄"
+	title.text = "裂 雾 群 岛 漂 流 录"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 30)
 	title.add_theme_color_override("font_color", Color("#ffe082"))
 	vbox.add_child(title)
 
 	var sub := Label.new()
-	sub.text = "春种秋收  ·  林间探险  ·  灯火归家"
+	sub.text = "奇幻海岛漂流  ·  四季农牧  ·  灯火远航"
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	sub.add_theme_font_size_override("font_size", 13)
 	sub.add_theme_color_override("font_color", Color("#a5d6a7"))
@@ -77,9 +81,6 @@ func _build_ui() -> void:
 	form_row.add_child(_seed_input)
 
 	_slot_select = OptionButton.new()
-	_slot_select.add_item("绑定 存档槽 1", 1)
-	_slot_select.add_item("绑定 存档槽 2", 2)
-	_slot_select.add_item("绑定 存档槽 3", 3)
 	form_row.add_child(_slot_select)
 
 	var start_btn := Button.new()
@@ -108,11 +109,26 @@ func _build_ui() -> void:
 	guide.text = "新手提示：开局先捡取身旁的【散落树枝】与【碎石】，按 Tab 手搓【石斧】【石锄】与【篝火】；家园西侧有淡水池塘可装水种田，东侧有自助货摊可买卖物资；夜晚来临前记得点亮篝火或手举火把！"
 	vbox.add_child(guide)
 
+	var bottom_row := HBoxContainer.new()
+	bottom_row.add_theme_constant_override("separation", 10)
+	vbox.add_child(bottom_row)
+
+	var intro_btn := Button.new()
+	intro_btn.text = "序章预览"
+	intro_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	UIHelper.style_button(intro_btn, Color("#3a4d5c"), Color("#4f687a"))
+	intro_btn.pressed.connect(func():
+		SfxManager.play("ui_click")
+		replay_intro_requested.emit()
+	)
+	bottom_row.add_child(intro_btn)
+
 	var quit_desktop := Button.new()
 	quit_desktop.text = "退出游戏"
+	quit_desktop.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	UIHelper.style_button(quit_desktop)
 	quit_desktop.pressed.connect(func(): get_tree().quit())
-	vbox.add_child(quit_desktop)
+	bottom_row.add_child(quit_desktop)
 
 	refresh_slots()
 
@@ -120,10 +136,15 @@ func refresh_slots() -> void:
 	if _slots_box == null:
 		return
 	for c in _slots_box.get_children():
+		_slots_box.remove_child(c)
 		c.queue_free()
-
+	_slot_select.clear()
+	var first_empty := -1
 	for s in range(1, SaveManager.MAX_SLOTS + 1):
 		var sum := SaveManager.get_slot_summary(s)
+		if not sum.occupied and first_empty < 0:
+			first_empty = s - 1
+		_slot_select.add_item("槽位 %d · %s" % [s, "已占用" if sum.occupied else "空"], s)
 		var row_p := PanelContainer.new()
 		var st := UIHelper.make_panel_style(Color("#40252a"), Color("#985338"), 6)
 		st.set_content_margin_all(8)
@@ -139,36 +160,48 @@ func refresh_slots() -> void:
 		lbl.add_theme_font_size_override("font_size", 13)
 		var exists := bool(sum.get("exists", false))
 		if exists:
-			lbl.text = "存档槽 %d  |  第 %d 天  |  金币：%d  |  种子：%d  (%s)" % [
-				s, int(sum["day"]), int(sum["gold"]), int(sum["seed"]), String(sum["saved_at"])
-			]
-			lbl.add_theme_color_override("font_color", Color("#e8f5e9"))
+			var recovery := " [备份 %d]" % sum.copy if sum.copy > 0 else ""
+			lbl.text = "槽位 %d%s   第 %d 天 · %d 金   %s" % [s, recovery, sum.day, sum.gold, sum.saved_at]
+			lbl.tooltip_text = "地图种子 %d" % sum.seed
+			lbl.add_theme_color_override("font_color", Color("#ffe082") if sum.copy > 0 else Color("#e8f5e9"))
 		else:
-			lbl.text = "存档槽 %d  |  （空槽位）" % s
-			lbl.add_theme_color_override("font_color", Color("#d9b788"))
+			lbl.text = "槽位 %d   %s" % [s, "文件损坏或无法读取" if sum.occupied else "空槽位"]
+			lbl.add_theme_color_override("font_color", Color("#ff9985") if sum.occupied else Color("#d9b788"))
 		hb.add_child(lbl)
 
 		var slot_idx := s
 		var load_btn := Button.new()
-		load_btn.text = "继续游玩"
+		load_btn.text = "读取备份" if sum.get("copy", 0) > 0 else "继续游玩"
 		load_btn.disabled = not exists
 		UIHelper.style_button(load_btn)
 		load_btn.pressed.connect(func():
 			SfxManager.play("ui_click")
-			load_game_requested.emit(slot_idx)
+			load_game_requested.emit(slot_idx, 0)
 		)
 		hb.add_child(load_btn)
 
+		var backups := Button.new()
+		backups.text = "历史"
+		backups.tooltip_text = "查看最近三份备份"
+		backups.disabled = not SaveManager.has_backups(slot_idx)
+		UIHelper.style_button(backups)
+		backups.pressed.connect(dialog.backups.bind(slot_idx, load_game_requested.emit))
+		hb.add_child(backups)
+
 		var del_btn := Button.new()
 		del_btn.text = "删除"
-		del_btn.disabled = not exists
+		del_btn.disabled = not sum.occupied
 		UIHelper.style_button(del_btn, Color(0.35, 0.18, 0.18), Color(0.48, 0.24, 0.24))
-		del_btn.pressed.connect(func():
-			SaveManager.delete_save(slot_idx)
-			SfxManager.play("ui_click")
-			refresh_slots()
-		)
+		del_btn.pressed.connect(dialog.confirm.bind(
+			"删除槽位 %d？" % slot_idx, "此槽位的进度和所有历史备份都会永久删除，无法撤销。",
+			"永久删除", _delete_slot.bind(slot_idx)))
 		hb.add_child(del_btn)
+	_slot_select.select(maxi(0, first_empty))
+
+func _delete_slot(slot: int) -> void:
+	if not SaveManager.delete_save(slot):
+		dialog.alert(SaveManager.last_error)
+	refresh_slots()
 
 func _on_start_new_pressed() -> void:
 	SfxManager.play("ui_click")
@@ -182,4 +215,9 @@ func _on_start_new_pressed() -> void:
 	else:
 		chosen_seed = absi(hash(raw_txt)) % 1000000
 	var chosen_slot := _slot_select.get_selected_id()
-	start_new_game_requested.emit(chosen_seed, chosen_slot)
+	if SaveManager.has_save(chosen_slot):
+		dialog.confirm("在槽位 %d 开始新游戏？" % chosen_slot,
+			"该槽位已有文件，新世界会覆盖原进度。可正常读取的旧进度会保留在历史备份中。",
+			"覆盖并开始", start_new_game_requested.emit.bind(chosen_seed, chosen_slot))
+	else:
+		start_new_game_requested.emit(chosen_seed, chosen_slot)

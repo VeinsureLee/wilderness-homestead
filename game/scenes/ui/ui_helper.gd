@@ -77,7 +77,13 @@ static func format_item_tooltip(slot_data: Variant) -> String:
 	return "\n".join(lines)
 
 static func populate_slot_visual(container: PanelContainer, slot_data: Variant, key_badge: String = "", selected: bool = false, dim_unsellable: bool = false) -> void:
+	# 物品字典经常原地改数量与耐久。缓存快照，避免每次重建未变化的图标和文字。
+	var state := [slot_data, key_badge, selected, dim_unsellable, container.custom_minimum_size]
+	if container.has_meta("slot_visual") and container.get_meta("slot_visual") == state:
+		return
+	container.set_meta("slot_visual", state.duplicate(true))
 	for c in container.get_children():
+		container.remove_child(c)
 		c.queue_free()
 
 	var unsellable := false

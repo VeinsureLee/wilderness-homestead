@@ -80,7 +80,6 @@ func _build_ui() -> void:
 	_sum_save = Label.new()
 	_sum_save.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_sum_save.add_theme_font_size_override("font_size", 14)
-	_sum_save.add_theme_color_override("font_color", Color("#81c784"))
 	_summary_box.add_child(_sum_save)
 
 	# 2. 入睡确认卡片
@@ -199,13 +198,17 @@ func _on_transition_requested(kind: String, payload: Dictionary) -> void:
 		_sum_headline.text = String(payload.get("title", ""))
 		_sum_detail.text = String(payload.get("detail", ""))
 		_sum_detail.visible = not _sum_detail.text.is_empty()
-		_sum_save.text = String(payload.get("sub", ""))
-		_sum_save.visible = not _sum_save.text.is_empty()
+		_set_save_status(String(payload.get("sub", "")), payload.get("save_failed", false))
 		_summary_box.visible = true
 		_summary_box.modulate.a = 1.0
 		_curtain.color = Color(0.04, 0.05, 0.09, 0.94)
 		visible = true
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+func _set_save_status(message: String, failed: bool) -> void:
+	_sum_save.text = message
+	_sum_save.add_theme_color_override("font_color", Color("#ff9c8c") if failed else Color("#81c784"))
+	_sum_save.visible = not message.is_empty()
 
 func _input(event: InputEvent) -> void:
 	if not _dialog_open:
@@ -232,7 +235,7 @@ func _process(delta: float) -> void:
 			_switched = true
 			if _pending_bed:
 				GameManager.modify_stats(20.0, 0.0)
-			TimeManager.advance_to_next_morning(true)
+			var saved := TimeManager.advance_to_next_morning(true)
 			_sum_headline.text = "✦  第 %d 年 · %s 第 %d 天  ·  %s  ✦" % [
 				TimeManager.get_year(), TimeManager.get_season_cn(), TimeManager.get_season_day(), TimeManager.get_weather_cn()
 			]
@@ -241,8 +244,7 @@ func _process(delta: float) -> void:
 			else:
 				_sum_detail.text = "体力与精神已恢复，新的一天开始了"
 			_sum_detail.visible = true
-			_sum_save.text = "✓ 游戏进度已自动保存至 存档槽 %d" % GameManager.active_save_slot
-			_sum_save.visible = true
+			_set_save_status(SaveManager.result_text(saved), not saved)
 			_summary_box.visible = true
 
 		var alpha := 1.0

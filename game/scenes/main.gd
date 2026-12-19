@@ -2,7 +2,7 @@ extends Node
 ## 根场景调度器：串联世界层、常驻 HUD、行囊纸娃娃制作、木箱/烹饪锅/商店、标点大地图、暂停菜单与标题界面
 
 var world: MainWorld
-var ui_layer: CanvasLayer
+var ui_layer := preload("res://scenes/ui/interface_layer.gd").new()
 var hud: HUDOverlay
 var inv_modal: InventoryCraftModal
 var container_shop_modal: ContainerShopModals
@@ -11,7 +11,14 @@ var title_screen: TitleScreen
 var pasture := preload("res://scenes/ui/pasture.gd").new()
 var cookbook := preload("res://scenes/ui/cookbook.gd").new()
 var almanac := preload("res://scenes/ui/crop_almanac.gd").new()
+var intro_cards := preload("res://scenes/ui/intro_cards.gd").new()
 var transition := preload("res://scenes/ui/transition_overlay.gd").new()
+var mount_picker := preload("res://scenes/ui/mount_picker.gd").new()
+
+const R_HOLD_THRESHOLD := 0.35
+var _r_down := false
+var _r_hold_time := 0.0
+var _r_long_fired := false
 
 func _ready() -> void:
 	world = MainWorld.new()
@@ -19,44 +26,46 @@ func _ready() -> void:
 	world.visible = false
 	add_child(world)
 
-	ui_layer = CanvasLayer.new()
-	ui_layer.layer = 10
 	add_child(ui_layer)
 
 	hud = HUDOverlay.new()
 	hud.visible = false
-	ui_layer.add_child(hud)
+	ui_layer.attach(hud, Vector2(940, 520))
 
 	inv_modal = InventoryCraftModal.new()
-	ui_layer.add_child(inv_modal)
+	ui_layer.attach(inv_modal, Vector2(1180, 653))
 
 	container_shop_modal = ContainerShopModals.new()
-	ui_layer.add_child(container_shop_modal)
+	ui_layer.attach(container_shop_modal, Vector2(1080, 628))
 
 	map_pause_modal = MapAndPauseModals.new()
 	map_pause_modal.request_return_to_title.connect(_return_to_title)
 	map_pause_modal.request_load_slot.connect(_on_load_game)
-	ui_layer.add_child(map_pause_modal)
+	map_pause_modal.request_replay_intro.connect(_on_replay_intro_in_game)
+	ui_layer.attach(map_pause_modal, Vector2(760, 584))
 
-	ui_layer.add_child(almanac)
+	ui_layer.attach(almanac, Vector2(1140, 656))
 	container_shop_modal.seed_info_requested.connect(almanac.open_modal)
 	almanac.closed.connect(container_shop_modal.resume_shop)
 
-	ui_layer.add_child(pasture)
+	ui_layer.attach(pasture, Vector2(1140, 656))
 	world.ranch.requested.connect(func(tab: String, key: String):
 		_close_all_modals()
 		pasture.open_modal(world.ranch,tab,key)
 	)
-	ui_layer.add_child(cookbook)
+	ui_layer.attach(cookbook, Vector2(1140, 656))
 	cookbook.closed.connect(container_shop_modal.resume_kitchen)
 	EventBus.open_recipe_requested.connect(_read_recipe)
 
 	title_screen = TitleScreen.new()
 	title_screen.start_new_game_requested.connect(_on_start_new_game)
 	title_screen.load_game_requested.connect(_on_load_game)
-	ui_layer.add_child(title_screen)
+	title_screen.replay_intro_requested.connect(_on_replay_intro_from_title)
+	ui_layer.attach(title_screen, Vector2(820, 592))
 
-	ui_layer.add_child(transition)
+	ui_layer.attach(intro_cards, Vector2(920, 660))
+	ui_layer.attach(transition, Vector2(750, 440))
+	ui_layer.attach(mount_picker, Vector2(560, 520))
 
 	EventBus.open_chest_requested.connect(func(cdata: Dictionary):
 		_close_all_modals()
@@ -87,17 +96,60 @@ func _ready() -> void:
 func _read_recipe(station: String, target: Dictionary) -> void:
 	var contents := []
 	if container_shop_modal.visible and container_shop_modal.mode=="cookpot":
-		if container_shop_modal._active_struct_data.id==station:
-			contents = KitchenRules.ids(container_shop_modal._active_struct_data.slots)
+		contents = container_shop_modal.recipe_contents(station)
 		container_shop_modal.hide()
 	else:
 		_close_all_modals()
 	cookbook.open_modal(station,target,contents)
 
+func _process(delta: float) -> void:
+	if not _r_down:
+		return
+	if not GameManager.in_game or TimeManager.paused or GameManager.ui_modal_open or _is_any_modal_open():
+		_reset_r_hold()
+		return
+	_r_hold_time += delta
+	if world != null and world.player != null:
+		world.player.r_hold_progress = clampf((_r_hold_time - 0.08) / (R_HOLD_THRESHOLD - 0.08), 0.0, 1.0)
+	if not _r_long_fired and _r_hold_time >= R_HOLD_THRESHOLD:
+		_r_long_fired = true
+		if world != null and world.player != null:
+			world.player.r_hold_progress = 0.0
+		if world != null and world.player.can_change_mount():
+			if world.in_interior:
+				world.ranch.say("请在室外长按 R 选择并召唤坐骑。")
+			else:
+				SfxManager.play("ui_click")
+				_close_all_modals()
+				mount_picker.open_modal(world.ranch)
+
+func _reset_r_hold() -> void:
+	_r_down = false
+	_r_hold_time = 0.0
+	_r_long_fired = false
+	if world != null and world.player != null:
+		world.player.r_hold_progress = 0.0
+
 func _unhandled_input(event: InputEvent) -> void:
-	if not GameManager.in_game:
+	if not GameManager.in_game or map_pause_modal.dialog.visible:
+		return
+	if event is InputEventKey and event.keycode == KEY_R and not event.pressed:
+		if _r_down:
+			var was_long := _r_long_fired
+			_reset_r_hold()
+			if not was_long and not GameManager.ui_modal_open and not TimeManager.paused:
+				if world.player.can_change_mount():
+					if world.ranch.riding != "":
+						world.ranch.mount(world.ranch.riding)
+					else:
+						world.ranch.summon_mount(world.ranch.bound)
+				get_viewport().set_input_as_handled()
+		return
+	if inv_modal.visible and inv_modal.catalog.editing() and event is InputEventKey:
 		return
 	if transition != null and transition.is_active():
+		return
+	if intro_cards != null and intro_cards.is_active():
 		return
 
 	if event is InputEventKey and event.pressed and not event.echo:
@@ -114,8 +166,10 @@ func _unhandled_input(event: InputEvent) -> void:
 				world.ranch.forage()
 				return
 			if event.keycode==KEY_R:
-				if world.player._pending.is_empty() and not world.player._charging_tool and world.player.fishing.state.is_empty():
-					world.ranch.mount(world.ranch.bound)
+				_r_down = true
+				_r_hold_time = 0.0
+				_r_long_fired = false
+				get_viewport().set_input_as_handled()
 				return
 			if event.keycode==KEY_Q:
 				world.player.drop_selected_item(Input.is_key_pressed(KEY_SHIFT))
@@ -214,11 +268,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 
 func _is_any_modal_open() -> bool:
-	return inv_modal.visible or container_shop_modal.visible or map_pause_modal.visible or almanac.visible or cookbook.visible or pasture.visible or (transition != null and transition._dialog_open)
+	return inv_modal.visible or container_shop_modal.visible or map_pause_modal.visible or almanac.visible or cookbook.visible or pasture.visible or mount_picker.visible or (transition != null and transition._dialog_open)
 
 func _close_all_modals() -> void:
+	_reset_r_hold()
 	if transition != null:
 		transition.cancel_dialog()
+	mount_picker.close_modal()
 	pasture.close_modal()
 	cookbook.close_modal()
 	almanac.close_modal()
@@ -235,19 +291,51 @@ func _on_start_new_game(seed_val: int, save_slot: int) -> void:
 
 	title_screen.visible = false
 	world.visible = true
-	hud.visible = true
+	hud.visible = false
 	GameManager.in_game = true
-	TimeManager.paused = false
+	TimeManager.paused = true
+	GameManager.ui_modal_open = true
 
 	world.start_world(seed_val, {})
 	hud.refresh_all()
-	SaveManager.save_game(save_slot, true)
-	EventBus.toast_requested.emit("欢迎来到荒野小农庄！按住左键可连续采集树枝碎石，按 Tab 穿戴防具或制作工具吧。", Color("#ffe082"))
+	if not SaveManager.save_game(save_slot, true):
+		hud.visible = true
+		TimeManager.paused = false
+		GameManager.ui_modal_open = false
+		map_pause_modal.open_pause()
+		map_pause_modal.dialog.alert(SaveManager.last_error + "新世界尚未保存，请重试或选择其他槽位。")
+		return
+	intro_cards.play(func():
+		hud.visible = true
+		TimeManager.paused = false
+		GameManager.ui_modal_open = false
+		hud.refresh_all()
+		EventBus.toast_requested.emit("欢迎来到翠汐初岛！先捡取身旁的树枝碎石，按 Tab 手搓工具，入夜前记得点亮篝火。", Color("#ffe082"))
+	, false)
 
-func _on_load_game(save_slot: int) -> void:
-	var data := SaveManager.load_save_data(save_slot)
+func _on_replay_intro_from_title() -> void:
+	title_screen.visible = false
+	intro_cards.play(func():
+		title_screen.visible = true
+	, true)
+
+func _on_replay_intro_in_game() -> void:
+	_close_all_modals()
+	hud.visible = false
+	TimeManager.paused = true
+	GameManager.ui_modal_open = true
+	intro_cards.play(func():
+		hud.visible = true
+		TimeManager.paused = false
+		GameManager.ui_modal_open = false
+		hud.refresh_all()
+	, true)
+
+func _on_load_game(save_slot: int, copy: int = 0) -> void:
+	var data := SaveManager.load_save_data(save_slot, copy)
 	if data.is_empty():
-		EventBus.toast_requested.emit("读取存档失败！", Color("#ef5350"))
+		var dialog = title_screen.dialog if title_screen.visible else map_pause_modal.dialog
+		dialog.alert("读取失败，请检查文件或从标题画面的历史备份中恢复。")
 		return
 	_close_all_modals()
 	GameManager.active_save_slot = save_slot
@@ -266,7 +354,10 @@ func _on_load_game(save_slot: int) -> void:
 
 	world.start_world(seed_val, data)
 	hud.refresh_all()
-	EventBus.toast_requested.emit("已读取 存档槽 %d（%s 第 %d 天）" % [save_slot, TimeManager.get_season_cn(), TimeManager.get_season_day()], Color("#81c784"))
+	var source := "槽位 %d" % save_slot
+	if SaveManager.loaded_backup > 0:
+		source += " 的备份 %d" % SaveManager.loaded_backup
+	EventBus.toast_requested.emit("已读取%s（%s 第 %d 天）" % [source, TimeManager.get_season_cn(), TimeManager.get_season_day()], Color("#81c784"))
 
 func _return_to_title() -> void:
 	_close_all_modals()

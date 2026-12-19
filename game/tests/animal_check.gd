@@ -145,6 +145,13 @@ func run() -> void:
 	await snap("ride")
 	key(KEY_R)
 	check(not farm.flying and farm.riding=="","dismount")
+	check(horse.mode=="stay" and farm.views.has(horse.uid) and farm.views[horse.uid].global_position.distance_to(world.player.global_position)<40.0,"dismount stays in place")
+	check(farm.summon_mount(horse.uid) and farm.summoning_uid==horse.uid and world.player.motion.action=="whistle","summon mount triggers whistle")
+	for _s in 40:
+		farm._process(0.05)
+	check(farm.riding==horse.uid and farm.summoning_uid=="","whistle summon mounts player")
+	farm.stop_ride()
+	check(farm.riding=="" and horse.mode=="stay","stop_ride parks mount")
 	gm.add_item("falcon_egg")
 	check(farm.hatch("101,96","falcon_egg"),"falcon egg")
 	next_day(4)

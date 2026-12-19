@@ -14,6 +14,8 @@
 
 ## 目录结构
 
+- [操作与存档指南](./game/README.md)　查看配方搜索、收藏、缩放和历史备份的用法。
+- [模块维护指南](./docs/模块维护指南.md)　按功能定位脚本，了解 JSON 配方、存档和界面更新流程。
 - [`game/`](./game/)：Godot 4 游戏工程根目录（含 `project.godot`、GDScript 源码、Shader、JSON 数据配置表与无头回归测试套件 `tests/`）
 - [`CHANGELOG.md`](./CHANGELOG.md)：各版本更新日志（玩法新增、优化调整与 Bug 修复记录）
 - [`docs/`](./docs/)：玩法设计文档与参考手册

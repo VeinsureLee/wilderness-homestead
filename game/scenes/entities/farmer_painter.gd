@@ -41,6 +41,33 @@ func _leg(x: float, lift: float, side_stride: float, far: bool) -> void:
 	_part("leg_"+_pants,knee-Vector2(3,3),tint)
 	_part("boot_"+_boots+"_"+_face,foot-Vector2(3,0),tint)
 
+func _riding_legs(body: Vector2, mount_id: String, side: bool, _back: bool) -> void:
+	var spread := 9.2 if mount_id == "ox" else (5.8 if mount_id == "falcon" else 7.6)
+	var trim_col := Color("#e9c46a")
+	if side:
+		# 侧面骑姿：近侧腿屈膝前踩马镫，自然贴合坐骑腹侧鞍毯（鞍垫已由 MountPainter 分层绘制）
+		var hip := body + Vector2(0.0, -12.0)
+		var knee := body + Vector2(5.5, -8.5)
+		var foot := body + Vector2(4.0, -1.5)
+		_canvas.draw_line(hip, knee, Color("#32233b") * _color, 5.2)
+		_canvas.draw_line(knee, foot, Color("#32233b") * _color, 4.2)
+		_part("leg_" + _pants, knee - Vector2(3, 3))
+		_part("boot_" + _boots + "_right", foot - Vector2(3, 1))
+		# 垂挂镫皮与金属马镫
+		if mount_id != "falcon":
+			_canvas.draw_line(hip + Vector2(1, 0), foot + Vector2(0, 1.5), Color("#4a2d1b") * _color, 1.2)
+			_canvas.draw_rect(Rect2(foot + Vector2(-1.5, 2.0), Vector2(4.5, 2.0)), trim_col * _color)
+	else:
+		# 正面/背面骑姿：双腿自然分跨坐骑两侧
+		for s in [-1.0, 1.0]:
+			var hip := body + Vector2(s * 3.0, -12)
+			var knee := body + Vector2(s * spread, -8.5)
+			var foot := body + Vector2(s * (spread + 0.8), -2.5)
+			_canvas.draw_line(hip, knee, Color("#32233b") * _color, 4.8)
+			_canvas.draw_line(knee, foot, Color("#32233b") * _color, 3.8)
+			_part("leg_" + _pants, knee - Vector2(3, 3))
+			_part("boot_" + _boots + "_" + _face, foot - Vector2(3, 1))
+
 func _arm(from: Vector2, end: Vector2, far: bool, show_hand: bool = true) -> void:
 	var shade := Color("#c7b4bf") if far else Color.WHITE
 	var elbow := from.lerp(end,0.47).round()
@@ -121,10 +148,12 @@ func _pose_hand(id: String, kind: String, body: Vector2, swing: float, action: S
 		"bow":
 			_hand = Vector2(0,-17) + aim*(11.0-4.0*sin(u*PI))
 			_grip = aim.angle()
-		"plant","pick","place","eat","punch":
+		"plant","pick","place","eat","punch","whistle":
 			var at := Vector2(6,-5)+aim*5
 			if action=="eat":
 				at = Vector2(5,-23)
+			elif action=="whistle":
+				at = Vector2(3,-25) + Vector2(sin(u*TAU*3.0)*1.0, -absf(sin(u*PI))*2.0)
 			elif action=="punch":
 				at = REST+aim*15
 			_hand = _hand.lerp(at,sin(u*PI))
@@ -188,8 +217,11 @@ func paint(canvas: CanvasItem, origin: Vector2, direction: String, equipment: Di
 	var hat := _slot(equipment,"hat")
 	var cloak := _slot(equipment,"cloak")
 	var elapsed := float(pose.get("time",0.0))
-	var step := int(pose.get("step",-1))
+	var riding := String(pose.get("riding",""))
+	var mounted := not riding.is_empty()
+	var step := -1 if mounted else int(pose.get("step",-1))
 	var running := bool(pose.get("sprint",false))
+	var ride_moving := bool(pose.get("ride_moving",false))
 	var dash := float(pose.get("dash",0.0))
 	var u := float(pose.get("progress",0.0))
 	var action := String(pose.get("action",""))
@@ -199,9 +231,11 @@ func paint(canvas: CanvasItem, origin: Vector2, direction: String, equipment: Di
 	aim.x *= mirror
 	var side := _face=="right"
 	var back := _face=="up"
-	var swing := float(STRIDE[step]) if step>=0 else 0.0
-	var jump := float(BOUNCE[step]) * (2 if running else 1) if step>=0 else 0.0
+	var swing := 0.0 if mounted else (float(STRIDE[step]) if step>=0 else 0.0)
+	var jump := 0.0 if mounted else (float(BOUNCE[step]) * (2 if running else 1) if step>=0 else 0.0)
 	var lean := 2.0 if running else 0.0
+	if mounted:
+		lean = (2.8 if (running or riding=="falcon") else (1.4 if ride_moving else 0.5))
 	var crouch := 0.0
 	if action in ["plant","pick","place","refill"]:
 		crouch = 4.0*sin(u*PI)
@@ -211,36 +245,69 @@ func paint(canvas: CanvasItem, origin: Vector2, direction: String, equipment: Di
 		lean += crouch
 	elif action=="charge":
 		crouch = u*2.0
+	elif action=="whistle":
+		crouch = -1.5*sin(u*PI)
 	if dash>0.0:
 		lean += 4
 		crouch += 4
 	var body := Vector2(lean if side else 0.0,crouch-jump).round()
-	var breath := 1 if step==-1 and sin(elapsed*3.15)>0.32 else 0
-	var head := body + Vector2(1 if side and running else 0, -40-breath)
+	var breath := 1 if (step==-1 and not ride_moving and sin(elapsed*3.15)>0.32) else 0
+	var head := body + Vector2(1 if side and (running or (mounted and ride_moving)) else 0, -40-breath)
 	var blink := int(fmod(elapsed+0.4,3.71)<0.11 or pose.get("hurt",false))
 	var hair_key := "hair_%s_%d_%d" % [_face,int(look.style),int(look.hair)]
-	_part("foot_shadow",Vector2(-12,-5))
-	var tail := body + Vector2(-10 - (4 if side else 0) - roundf(swing*1.4),-22)
+	if not mounted:
+		_part("foot_shadow",Vector2(-12,-5))
+	var cloak_sway := sin(elapsed * 9.0) * (3.2 if running else 1.8) if (mounted and ride_moving) else roundf(swing*1.4)
+	var tail := body + Vector2(-10 - (4 if side else 0) - cloak_sway,-22)
 	if not cloak.is_empty() and not back:
 		_part("mantle_"+cloak,tail)
-	var feet := 5.0 if running else 3.0
-	for i in [-1,1]:
-		var lift := float(LIFT[(step+(4 if i<0 else 0))%8]) if step>=0 else 0.0
-		if running:
-			lift *= 1.5
-		if not side:
-			lift += maxf(0,-swing*i)*1.5
-		_leg(i*(1.0 if side else 3.0),lift,swing*i*feet if side else 0.0,i<0 and side)
+	if mounted:
+		_riding_legs(body, riding, side, back)
+	else:
+		var feet := 5.0 if running else 3.0
+		for i in [-1,1]:
+			var lift := float(LIFT[(step+(4 if i<0 else 0))%8]) if step>=0 else 0.0
+			if running:
+				lift *= 1.5
+			if not side:
+				lift += maxf(0,-swing*i)*1.5
+			_leg(i*(1.0 if side else 3.0),lift,swing*i*feet if side else 0.0,i<0 and side)
 	_pose_hand(id,kind,body,swing,action,u,aim)
 	var far_hand := body+Vector2(-8,-12-swing*2)
 	if side:
 		far_hand = body+Vector2(2+swing*5,-13)
-	if action in ["bow","charge","cast","float","bite","reel"]:
+	if mounted and action.is_empty():
+		var rein_bob := sin(elapsed * (11.0 if running else 7.0)) * (1.2 if ride_moving else 0.3)
+		if side:
+			_hand = (body + Vector2(9.5, -14.0 + rein_bob)).round()
+			far_hand = (body + Vector2(8.0, -15.0 + rein_bob)).round()
+		else:
+			_hand = (body + Vector2(6.0, -13.0 + rein_bob)).round()
+			far_hand = (body + Vector2(-6.0, -13.0 + rein_bob)).round()
+		# 绘制手握的皮质缰绳精确连接至坐骑笼头衔铁
+		var rein_col := Color("#4e2d1a") * _color
+		if pose.has("bridle_local") and (side or not back):
+			var br: Vector2 = pose["bridle_local"]
+			if side:
+				_canvas.draw_line(_hand, br, rein_col, 1.45)
+				_canvas.draw_line(far_hand, br + Vector2(0, -1), rein_col, 1.2)
+			else:
+				_canvas.draw_line(_hand, br + Vector2(4.0, 0.0), rein_col, 1.3)
+				_canvas.draw_line(far_hand, br + Vector2(-4.0, 0.0), rein_col, 1.3)
+		elif side:
+			var bridle := body + Vector2(18.0 if riding == "horse" else 16.0, -11.0)
+			_canvas.draw_line(_hand, bridle, rein_col, 1.4)
+			_canvas.draw_line(far_hand, bridle + Vector2(0, -1), rein_col, 1.2)
+		elif not back:
+			_canvas.draw_line(_hand, body + Vector2(8.0, -5.0), rein_col, 1.3)
+			_canvas.draw_line(far_hand, body + Vector2(-8.0, -5.0), rein_col, 1.3)
+	elif action in ["bow","charge","cast","float","bite","reel"]:
 		far_hand = _hand+Vector2(-4,2)
 	_arm(body+Vector2(-5,-20),far_hand,true)
 	if back:
 		_arm(body+Vector2(5,-20),_hand,false)
-		_held(id,kind,action,u,elapsed,aim)
+		if not (mounted and action.is_empty()):
+			_held(id,kind,action,u,elapsed,aim)
 	_part("coat_%s_%s" % [_shirt,_face],body+Vector2(-8,-24))
 	if back and not cloak.is_empty():
 		_part("mantle_"+cloak,tail)
@@ -250,7 +317,8 @@ func paint(canvas: CanvasItem, origin: Vector2, direction: String, equipment: Di
 		_part(hat+"_"+_face,head+Vector2(-14,-3))
 	if not back:
 		_arm(body+Vector2(2 if side else 5,-19),_hand,false,false)
-		_held(id,kind,action,u,elapsed,aim)
+		if not (mounted and action.is_empty()):
+			_held(id,kind,action,u,elapsed,aim)
 		_draw_hand()
 	elif not _ring.is_empty():
 		_draw_hand()
